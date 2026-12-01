@@ -1,0 +1,11 @@
+# Local development settings, used on every PC.
+services:
+  devcontainer:
+    # Publishes the ports that VS Code would normally forward. Bound to
+    # localhost because port 5000 has no authentication.
+    ports:
+      - "127.0.0.1:5000:5000"
+      - "127.0.0.1:8971:8971"
+      - "127.0.0.1:8554:8554"
+      - "127.0.0.1:8555:8555/tcp"
+      - "127.0.0.1:8555:8555/udp"
