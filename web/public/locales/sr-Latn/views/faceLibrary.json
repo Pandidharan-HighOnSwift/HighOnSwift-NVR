@@ -20,7 +20,7 @@
       "description": "Morate dodati najmanje jedno lice u biblioteku da bi prepoznavanje lica funkcionisalo."
     }
   },
-  "documentTitle": "Biblioteka lica - Frigate",
+  "documentTitle": "Biblioteka lica - HighOnSwift",
   "uploadFaceImage": {
     "title": "Otpremi sliku lica",
     "desc": "Otpremite sliku za skeniranje lica i uključivanje za: {{pageToggle}}"

@@ -1,13 +1,13 @@
 {
   "documentTitle": {
-    "cameras": "Statusi kamera - Frigate",
-    "storage": "Statistika skladištenja - Frigate",
+    "cameras": "Statusi kamera - HighOnSwift",
+    "storage": "Statistika skladištenja - HighOnSwift",
     "general": "Општа статистика - Фригејт",
-    "enrichments": "Statistika obogaćivanja - Frigate",
+    "enrichments": "Statistika obogaćivanja - HighOnSwift",
     "logs": {
-      "frigate": "Frigate logovi - Frigate",
-      "go2rtc": "Go2RTC dnevnici - Frigate",
-      "nginx": "Nginx logovi - Frigate"
+      "frigate": "HighOnSwift logovi - HighOnSwift",
+      "go2rtc": "Go2RTC dnevnici - HighOnSwift",
+      "nginx": "Nginx logovi - HighOnSwift"
     }
   },
   "title": "Sistem",

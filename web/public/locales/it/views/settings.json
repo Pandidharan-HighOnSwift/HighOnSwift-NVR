@@ -1,21 +1,21 @@
 {
   "documentTitle": {
-    "authentication": "Impostazioni di autenticazione - Frigate",
-    "default": "Impostazioni - Frigate",
-    "masksAndZones": "Editor di maschere e zone - Frigate",
-    "motionTuner": "Regolatore di movimento - Frigate",
-    "object": "Correzioni - Frigate",
-    "general": "Impostazioni interfaccia - Frigate",
-    "frigatePlus": "Impostazioni Frigate+ - Frigate",
-    "notifications": "Impostazioni di notifica - Frigate",
-    "enrichments": "Impostazioni di miglioramento - Frigate",
-    "cameraManagement": "Gestisci telecamere - Frigate",
-    "cameraReview": "Impostazioni revisione telecamera - Frigate",
-    "globalConfig": "Configurazione globale - Frigate",
-    "cameraConfig": "Configurazione telecamera - Frigate",
-    "maintenance": "Manutenzione - Frigate",
-    "profiles": "Profili - Frigate",
-    "detectorsAndModel": "Rilevatori e modelli - Frigate"
+    "authentication": "Impostazioni di autenticazione - HighOnSwift",
+    "default": "Impostazioni - HighOnSwift",
+    "masksAndZones": "Editor di maschere e zone - HighOnSwift",
+    "motionTuner": "Regolatore di movimento - HighOnSwift",
+    "object": "Correzioni - HighOnSwift",
+    "general": "Impostazioni interfaccia - HighOnSwift",
+    "frigatePlus": "Impostazioni Frigate+ - HighOnSwift",
+    "notifications": "Impostazioni di notifica - HighOnSwift",
+    "enrichments": "Impostazioni di miglioramento - HighOnSwift",
+    "cameraManagement": "Gestisci telecamere - HighOnSwift",
+    "cameraReview": "Impostazioni revisione telecamera - HighOnSwift",
+    "globalConfig": "Configurazione globale - HighOnSwift",
+    "cameraConfig": "Configurazione telecamera - HighOnSwift",
+    "maintenance": "Manutenzione - HighOnSwift",
+    "profiles": "Profili - HighOnSwift",
+    "detectorsAndModel": "Rilevatori e modelli - HighOnSwift"
   },
   "frigatePlus": {
     "snapshotConfig": {
@@ -59,12 +59,12 @@
     },
     "toast": {
       "error": "Impossibile salvare le modifiche alla configurazione: {{errorMessage}}",
-      "success": "Le impostazioni di Frigate+ sono state salvate. Riavvia Frigate per applicare le modifiche."
+      "success": "Le impostazioni di Frigate+ sono state salvate. Riavvia HighOnSwift per applicare le modifiche."
     },
     "title": "Impostazioni Frigate+",
     "restart_required": "Riavvio richiesto (modello Frigate+ modificato)",
     "unsavedChanges": "Modifiche alle impostazioni di Frigate+ non salvate",
-    "description": "Frigate+ è un servizio in abbonamento che offre accesso a funzionalità e capacità aggiuntive per la tua istanza di Frigate, tra cui la possibilità di utilizzare modelli di rilevamento oggetti personalizzati addestrati sui tuoi dati. Puoi gestire le impostazioni del tuo modello Frigate+ qui.",
+    "description": "Frigate+ è un servizio in abbonamento che offre accesso a funzionalità e capacità aggiuntive per la tua istanza di HighOnSwift, tra cui la possibilità di utilizzare modelli di rilevamento oggetti personalizzati addestrati sui tuoi dati. Puoi gestire le impostazioni del tuo modello Frigate+ qui.",
     "cardTitles": {
       "api": "API",
       "currentModel": "Modello attuale",
@@ -86,7 +86,7 @@
       "score": "Punteggio",
       "ratio": "Rapporto"
     },
-    "detectorDesc": "Frigate utilizza i tuoi rilevatori ({{detectors}}) per rilevare oggetti nel flusso video della tua telecamera.",
+    "detectorDesc": "HighOnSwift utilizza i tuoi rilevatori ({{detectors}}) per rilevare oggetti nel flusso video della tua telecamera.",
     "boundingBoxes": {
       "colors": {
         "info": "<li>All'avvio, a ciascuna etichetta dell'oggetto verranno assegnati colori diversi</li><li>Una linea sottile blu scuro indica che l'oggetto non è stato rilevato in questo momento</li><li>Una linea sottile grigia indica che l'oggetto è stato rilevato come stazionario</li><li>Una linea spessa indica che l'oggetto è oggetto di tracciamento automatico (se abilitato)</li>",
@@ -151,7 +151,7 @@
       "point_one": "{{count}} punto",
       "point_many": "{{count}} punti",
       "point_other": "{{count}} punti",
-      "documentTitle": "Modifica maschera movimento - Frigate",
+      "documentTitle": "Modifica maschera movimento - HighOnSwift",
       "add": "Nuova maschera di movimento",
       "toast": {
         "success": {
@@ -283,7 +283,7 @@
       "point_many": "{{count}} punti",
       "point_other": "{{count}} punti",
       "label": "Zone",
-      "documentTitle": "Modifica zona - Frigate",
+      "documentTitle": "Modifica zona - HighOnSwift",
       "inertia": {
         "title": "Inerzia",
         "desc": "Specifica quanti fotogrammi deve avere un oggetto in una zona prima di essere considerato nella zona. <em>Predefinito: 3</em>"
@@ -329,7 +329,7 @@
         }
       },
       "label": "Maschere di oggetti",
-      "documentTitle": "Modifica maschera oggetti - Frigate",
+      "documentTitle": "Modifica maschera oggetti - HighOnSwift",
       "name": {
         "title": "Nome",
         "placeholder": "Inserisci un nome...",
@@ -484,7 +484,7 @@
         }
       },
       "createUser": {
-        "desc": "Aggiungi un nuovo account utente e specifica un ruolo per l'accesso alle aree dell'interfaccia utente di Frigate.",
+        "desc": "Aggiungi un nuovo account utente e specifica un ruolo per l'accesso alle aree dell'interfaccia utente di HighOnSwift.",
         "title": "Crea nuovo utente",
         "usernameOnlyInclude": "Il nome utente può contenere solo lettere, numeri, . o _",
         "confirmPassword": "Conferma la password"
@@ -528,7 +528,7 @@
     "title": "Utenti",
     "management": {
       "title": "Gestione utenti",
-      "desc": "Gestisci gli account utente di questa istanza Frigate."
+      "desc": "Gestisci gli account utente di questa istanza HighOnSwift."
     },
     "addUser": "Aggiungi utente",
     "updatePassword": "Reimposta password"
@@ -603,7 +603,7 @@
       "desc": "Migliora il contrasto nelle scene più scure. <em>Predefinito: ATTIVO</em>"
     },
     "desc": {
-      "title": "Frigate utilizza il rilevamento del movimento come primo controllo per verificare se nell'inquadratura si verifica qualcosa che valga la pena verificare tramite il rilevamento degli oggetti.",
+      "title": "HighOnSwift utilizza il rilevamento del movimento come primo controllo per verificare se nell'inquadratura si verifica qualcosa che valga la pena verificare tramite il rilevamento degli oggetti.",
       "documentation": "Leggi la Guida alla Regolazione del Movimento"
     },
     "title": "Regolatore di rilevamento del movimento",
@@ -651,13 +651,13 @@
     },
     "registerDevice": "Registra questo dispositivo",
     "notificationUnavailable": {
-      "desc": "Le notifiche push web richiedono un contesto sicuro (<code>https://...</code>). Questa è una limitazione del browser. Accedi a Frigate in modo sicuro per utilizzare le notifiche.",
-      "descPwa": "Su iOS, le notifiche push web sono disponibili solo se Frigate è installato sulla schermata Home. Apri il menu <strong>Condividi</strong>, scegli <strong>Aggiungi alla schermata Home</strong>, quindi apri Frigate dalla nuova icona per registrare questo dispositivo per le notifiche."
+      "desc": "Le notifiche push web richiedono un contesto sicuro (<code>https://...</code>). Questa è una limitazione del browser. Accedi a HighOnSwift in modo sicuro per utilizzare le notifiche.",
+      "descPwa": "Su iOS, le notifiche push web sono disponibili solo se HighOnSwift è installato sulla schermata Home. Apri il menu <strong>Condividi</strong>, scegli <strong>Aggiungi alla schermata Home</strong>, quindi apri HighOnSwift dalla nuova icona per registrare questo dispositivo per le notifiche."
     },
     "deviceSpecific": "Impostazioni specifiche del dispositivo",
     "toast": {
       "success": {
-        "registered": "Registrazione per le notifiche completata con successo. È necessario riavviare Frigate prima di poter inviare qualsiasi notifica (inclusa una notifica di prova).",
+        "registered": "Registrazione per le notifiche completata con successo. È necessario riavviare HighOnSwift prima di poter inviare qualsiasi notifica (inclusa una notifica di prova).",
         "settingSaved": "Le impostazioni di notifica sono state salvate."
       },
       "error": {
@@ -667,7 +667,7 @@
     "title": "Notifiche",
     "notificationSettings": {
       "title": "Impostazioni di notifica",
-      "desc": "Frigate può inviare notifiche push in modo nativo al tuo dispositivo quando è in esecuzione nel browser o installato come PWA."
+      "desc": "HighOnSwift può inviare notifiche push in modo nativo al tuo dispositivo quando è in esecuzione nel browser o installato come PWA."
     },
     "cancelSuspension": "Annulla sospensione",
     "unsavedRegistrations": "Registrazioni di notifiche non salvate",
@@ -675,7 +675,7 @@
   },
   "enrichments": {
     "toast": {
-      "success": "Le impostazioni di miglioramento sono state salvate. Riavvia Frigate per applicare le modifiche.",
+      "success": "Le impostazioni di miglioramento sono state salvate. Riavvia HighOnSwift per applicare le modifiche.",
       "error": "Impossibile salvare le modifiche alla configurazione: {{errorMessage}}"
     },
     "title": "Impostazioni di miglioramento",
@@ -703,10 +703,10 @@
         }
       },
       "title": "Ricerca semantica",
-      "desc": "La ricerca semantica in Frigate consente di trovare gli oggetti tracciati all'interno degli elementi della recensione utilizzando l'immagine stessa, una descrizione testuale definita dall'utente o una generata automaticamente."
+      "desc": "La ricerca semantica in HighOnSwift consente di trovare gli oggetti tracciati all'interno degli elementi della recensione utilizzando l'immagine stessa, una descrizione testuale definita dall'utente o una generata automaticamente."
     },
     "faceRecognition": {
-      "desc": "Il riconoscimento facciale consente di assegnare un nome alle persone e, quando il volto viene riconosciuto, Frigate assegnerà il nome della persona come sottoetichetta. Queste informazioni sono incluse nell'interfaccia utente, nei filtri e nelle notifiche.",
+      "desc": "Il riconoscimento facciale consente di assegnare un nome alle persone e, quando il volto viene riconosciuto, HighOnSwift assegnerà il nome della persona come sottoetichetta. Queste informazioni sono incluse nell'interfaccia utente, nei filtri e nelle notifiche.",
       "title": "Riconoscimento facciale",
       "modelSize": {
         "label": "Dimensioni del modello",
@@ -726,7 +726,7 @@
       "title": "Classificazione uccelli"
     },
     "licensePlateRecognition": {
-      "desc": "Frigate può riconoscere le targhe dei veicoli e aggiungere automaticamente i caratteri rilevati al campo recognized_license_plate o un nome noto come sub_label agli oggetti di tipo automobile (car). Un caso d'uso comune potrebbe essere la lettura delle targhe delle auto che entrano in un vialetto o che transitano lungo una strada.",
+      "desc": "HighOnSwift può riconoscere le targhe dei veicoli e aggiungere automaticamente i caratteri rilevati al campo recognized_license_plate o un nome noto come sub_label agli oggetti di tipo automobile (car). Un caso d'uso comune potrebbe essere la lettura delle targhe delle auto che entrano in un vialetto o che transitano lungo una strada.",
       "title": "Riconoscimento targhe"
     },
     "unsavedChanges": "Modifiche alle impostazioni di miglioramento non salvate",
@@ -812,7 +812,7 @@
         },
         "actions": {
           "title": "Azioni",
-          "desc": "Per impostazione predefinita, Frigate invia un messaggio MQTT per tutti gli attivatori. Le sottoetichette aggiungono il nome dell'attivatore all'etichetta dell'oggetto. Gli attributi sono metadati ricercabili, memorizzati separatamente nei metadati dell'oggetto tracciato.",
+          "desc": "Per impostazione predefinita, HighOnSwift invia un messaggio MQTT per tutti gli attivatori. Le sottoetichette aggiungono il nome dell'attivatore all'etichetta dell'oggetto. Gli attributi sono metadati ricercabili, memorizzati separatamente nei metadati dell'oggetto tracciato.",
           "error": {
             "min": "È necessario selezionare almeno un'azione."
           }
@@ -855,7 +855,7 @@
   "roles": {
     "management": {
       "title": "Gestione del ruolo visualizzatore",
-      "desc": "Gestisci i ruoli di visualizzatori personalizzati e le relative autorizzazioni di accesso alla telecamera per questa istanza Frigate."
+      "desc": "Gestisci i ruoli di visualizzatori personalizzati e le relative autorizzazioni di accesso alla telecamera per questa istanza HighOnSwift."
     },
     "addRole": "Aggiungi ruolo",
     "table": {
@@ -918,21 +918,21 @@
     "title": "Impostazioni revisione telecamera",
     "object_descriptions": {
       "title": "Descrizioni oggetti IA Generativa",
-      "desc": "Abilita/disabilita temporaneamente le descrizioni degli oggetti generate dall'IA per questa telecamera fino al riavvio di Frigate. Se disabilitate, le descrizioni generate dall'IA non verranno richieste per gli oggetti tracciati su questa telecamera."
+      "desc": "Abilita/disabilita temporaneamente le descrizioni degli oggetti generate dall'IA per questa telecamera fino al riavvio di HighOnSwift. Se disabilitate, le descrizioni generate dall'IA non verranno richieste per gli oggetti tracciati su questa telecamera."
     },
     "review_descriptions": {
       "title": "Descrizioni revisioni IA Generativa",
-      "desc": "Abilita/disabilita temporaneamente le descrizioni di revisione generate dall'IA per questa telecamera fino al riavvio di Frigate. Se disabilitate, le descrizioni generate dall'IA non saranno richieste per gli elementi di revisione su questa telecamera."
+      "desc": "Abilita/disabilita temporaneamente le descrizioni di revisione generate dall'IA per questa telecamera fino al riavvio di HighOnSwift. Se disabilitate, le descrizioni generate dall'IA non saranno richieste per gli elementi di revisione su questa telecamera."
     },
     "review": {
       "title": "Revisiona",
-      "desc": "Abilita/disabilita temporaneamente avvisi e rilevamenti per questa telecamera fino al riavvio di Frigate. Se disabilitato, non verranno generati nuovi elementi di revisione. ",
+      "desc": "Abilita/disabilita temporaneamente avvisi e rilevamenti per questa telecamera fino al riavvio di HighOnSwift. Se disabilitato, non verranno generati nuovi elementi di revisione. ",
       "alerts": "Avvisi ",
       "detections": "Rilevamenti "
     },
     "reviewClassification": {
       "title": "Classificazione revisione",
-      "desc": "Frigate categorizza gli elementi di revisione come Avvisi e Rilevamenti. Per impostazione predefinita, tutti gli oggetti <em>persona</em> e <em>auto</em> sono considerati Avvisi. È possibile perfezionare la categorizzazione degli elementi di revisione configurando le zone richieste per ciascuno di essi.",
+      "desc": "HighOnSwift categorizza gli elementi di revisione come Avvisi e Rilevamenti. Per impostazione predefinita, tutti gli oggetti <em>persona</em> e <em>auto</em> sono considerati Avvisi. È possibile perfezionare la categorizzazione degli elementi di revisione configurando le zone richieste per ciascuno di essi.",
       "noDefinedZones": "Per questa telecamera non sono definite zone.",
       "objectAlertsTips": "Tutti gli oggetti {{alertsLabels}} su {{cameraName}} verranno mostrati come Avvisi.",
       "zoneObjectAlertsTips": "Tutti gli oggetti {{alertsLabels}} rilevati in {{zone}} su {{cameraName}} verranno mostrati come Avvisi.",
@@ -947,7 +947,7 @@
       "selectDetectionsZones": "Seleziona le zone per i Rilevamenti",
       "limitDetections": "Limita i rilevamenti a zone specifiche",
       "toast": {
-        "success": "La configurazione della classificazione di revisione è stata salvata. Riavvia Frigate per applicare le modifiche."
+        "success": "La configurazione della classificazione di revisione è stata salvata. Riavvia HighOnSwift per applicare le modifiche."
       }
     }
   },
@@ -995,7 +995,7 @@
       }
     },
     "title": "Aggiungi telecamera",
-    "description": "Per aggiungere una nuova telecamera alla tua installazione Frigate, segui i passaggi indicati di seguito.",
+    "description": "Per aggiungere una nuova telecamera alla tua installazione HighOnSwift, segui i passaggi indicati di seguito.",
     "steps": {
       "nameAndConnection": "Nome e connessione",
       "streamConfiguration": "Configurazione flusso",
@@ -1110,7 +1110,7 @@
       "estimatedBandwidth": "Larghezza di banda stimata",
       "roles": "Ruoli",
       "ffmpegModule": "Utilizza la modalità di compatibilità del flusso",
-      "ffmpegModuleDescription": "Se il flusso non si carica dopo diversi tentativi, prova ad abilitare questa opzione. Se abilitata, Frigate utilizzerà il modulo ffmpeg con go2rtc. Questo potrebbe garantire una migliore compatibilità con alcuni flussi di telecamere.",
+      "ffmpegModuleDescription": "Se il flusso non si carica dopo diversi tentativi, prova ad abilitare questa opzione. Se abilitata, HighOnSwift utilizzerà il modulo ffmpeg con go2rtc. Questo potrebbe garantire una migliore compatibilità con alcuni flussi di telecamere.",
       "none": "Nessuna",
       "error": "Errore",
       "streamValidated": "Flusso {{number}} convalidato con successo",
@@ -1149,16 +1149,16 @@
     "backToSettings": "Torna alle impostazioni della telecamera",
     "streams": {
       "title": "Stato e dettagli della telecamera",
-      "enableSuccess": "{{cameraName}} abilitata. Riavvia Frigate per applicare le modifiche.",
+      "enableSuccess": "{{cameraName}} abilitata. Riavvia HighOnSwift per applicare le modifiche.",
       "reorderHandle": "Trascina per riordinare",
       "saving": "Salvataggio…",
       "saved": "Salvato",
       "details": {
         "edit": "Modifica i dettagli della telecamera",
         "title": "Modifica i dettagli della telecamera",
-        "description": "Aggiorna il nome visualizzato, l'URL esterno e la visibilità utilizzati per questa telecamera nell'interfaccia utente di Frigate.",
+        "description": "Aggiorna il nome visualizzato, l'URL esterno e la visibilità utilizzati per questa telecamera nell'interfaccia utente di HighOnSwift.",
         "friendlyNameLabel": "Nome da visualizzare",
-        "friendlyNameHelp": "Nome descrittivo visualizzato per questa telecamera nell'interfaccia utente di Frigate. Lasciare vuoto per utilizzare l'ID della telecamera.",
+        "friendlyNameHelp": "Nome descrittivo visualizzato per questa telecamera nell'interfaccia utente di HighOnSwift. Lasciare vuoto per utilizzare l'ID della telecamera.",
         "webuiUrlLabel": "URL dell'interfaccia web della telecamera",
         "webuiUrlHelp": "URL per accedere direttamente all'interfaccia web della telecamera dalla vista Correzioni. Lasciare vuoto per disabilitare il collegamento.",
         "webuiUrlInvalid": "Deve essere un URL valido (ad esempio, https://esempio.com).",
@@ -1168,7 +1168,7 @@
         "reviewHelp": "Mostra questa telecamera in Revisione, incluso il filtro della telecamera, la revisione del movimento e la visualizzazione della cronologia."
       },
       "label": "Stato della telecamera",
-      "description": "Imposta lo stato operativo per ciascuna telecamera.<br /><br /><strong>Accesa</strong>: i flussi vengono elaborati normalmente.<br /><strong>Spenta</strong>: mette temporaneamente in pausa l'elaborazione. Non viene mantenuta dopo il riavvio di Frigate.<br /><strong>Disabilitata</strong>: interrompe l'elaborazione e salva la modifica nella configurazione. È necessario riavviare Frigate per riattivare una telecamera disabilitata.<br /><br /><em>Nota: la disabilitazione non influisce sulle ritrasmissioni go2rtc.</em><br /><br />Trascina la maniglia per riordinare le telecamere attive nell'interfaccia utente, inclusi il pannello di controllo Dal vivo e i menu a tendina di selezione della telecamera.",
+      "description": "Imposta lo stato operativo per ciascuna telecamera.<br /><br /><strong>Accesa</strong>: i flussi vengono elaborati normalmente.<br /><strong>Spenta</strong>: mette temporaneamente in pausa l'elaborazione. Non viene mantenuta dopo il riavvio di HighOnSwift.<br /><strong>Disabilitata</strong>: interrompe l'elaborazione e salva la modifica nella configurazione. È necessario riavviare HighOnSwift per riattivare una telecamera disabilitata.<br /><br /><em>Nota: la disabilitazione non influisce sulle ritrasmissioni go2rtc.</em><br /><br />Trascina la maniglia per riordinare le telecamere attive nell'interfaccia utente, inclusi il pannello di controllo Dal vivo e i menu a tendina di selezione della telecamera.",
       "disabledSubheading": "Disabilitata nella configurazione",
       "status": {
         "on": "Accesa",
@@ -1233,7 +1233,7 @@
       "description": "Imposta il tipo per ogni telecamera. Le telecamere LPR dedicate sono telecamere monouso con un potente zoom ottico per acquisire le targhe dei veicoli distanti. La maggior parte delle telecamere dovrebbe utilizzare il tipo di telecamera normale, a meno che non siano specificamente progettate per il riconoscimento delle targhe e abbiano una visuale molto ravvicinata sulle targhe.",
       "normal": "Normale",
       "dedicatedLpr": "LPR dedicata",
-      "saveSuccess": "Tipo di telecamera aggiornato per {{cameraName}}. Riavviare Frigate per applicare le modifiche."
+      "saveSuccess": "Tipo di telecamera aggiornato per {{cameraName}}. Riavviare HighOnSwift per applicare le modifiche."
     },
     "clone": {
       "sectionTitle": "Clona impostazioni",
@@ -1309,13 +1309,13 @@
       },
       "toast": {
         "success": "Impostazioni copiate in {{cameraName}}",
-        "successWithRestart": "Impostazioni copiate in {{cameraName}}. Riavvia Frigate per applicare tutte le modifiche.",
+        "successWithRestart": "Impostazioni copiate in {{cameraName}}. Riavvia HighOnSwift per applicare tutte le modifiche.",
         "successMulti_one": "Impostazioni copiate su {{count}} telecamera",
         "successMulti_many": "Impostazioni copiate su {{count}} telecamere",
         "successMulti_other": "Impostazioni copiate su {{count}} telecamere",
-        "successMultiWithRestart_one": "Impostazioni copiate su {{count}} telecamera. Riavvia Frigate per applicare tutte le modifiche.",
-        "successMultiWithRestart_many": "Impostazioni copiate su {{count}} telecamere. Riavvia Frigate per applicare tutte le modifiche.",
-        "successMultiWithRestart_other": "Impostazioni copiate su {{count}} telecamere. Riavvia Frigate per applicare tutte le modifiche.",
+        "successMultiWithRestart_one": "Impostazioni copiate su {{count}} telecamera. Riavvia HighOnSwift per applicare tutte le modifiche.",
+        "successMultiWithRestart_many": "Impostazioni copiate su {{count}} telecamere. Riavvia HighOnSwift per applicare tutte le modifiche.",
+        "successMultiWithRestart_other": "Impostazioni copiate su {{count}} telecamere. Riavvia HighOnSwift per applicare tutte le modifiche.",
         "partialFailure": "{{successCount}} sezioni applicate; '{{failedSection}}' non riuscita: {{errorMessage}}",
         "partialFailureMulti": "Copiato su {{successCount}} telecamera(e); errore per {{failed}}: {{errorMessage}}",
         "newCameraPartialFailure": "La telecamera {{cameraName}} è stata creata, ma alcune impostazioni non sono state copiate: {{errorMessage}}",
@@ -1707,7 +1707,7 @@
     "title": "Manutenzione",
     "sync": {
       "title": "Sincronizzazione multimediale",
-      "desc": "Frigate pulirà periodicamente i supporti di memorizzazione secondo una pianificazione regolare, in base alla configurazione di conservazione. È normale che Frigate visualizzi alcuni file orfani durante il suo funzionamento. Utilizza questa funzione per rimuovere dal disco i file multimediali orfani che non sono più referenziati nel database.",
+      "desc": "HighOnSwift pulirà periodicamente i supporti di memorizzazione secondo una pianificazione regolare, in base alla configurazione di conservazione. È normale che HighOnSwift visualizzi alcuni file orfani durante il suo funzionamento. Utilizza questa funzione per rimuovere dal disco i file multimediali orfani che non sono più referenziati nel database.",
       "started": "Sincronizzazione multimediale avviata.",
       "alreadyRunning": "È già in corso un'operazione di sincronizzazione",
       "error": "Impossibile avviare la sincronizzazione",
@@ -1754,10 +1754,10 @@
     },
     "regionGrid": {
       "title": "Griglia di regioni",
-      "desc": "La griglia di regioni è un algoritmo di ottimizzazione che apprende dove gli oggetti di diverse dimensioni appaiono tipicamente nel campo visivo di ciascuna telecamera. Frigate utilizza questi dati per dimensionare in modo efficiente le regioni di rilevamento. La griglia viene creata automaticamente nel tempo a partire dai dati degli oggetti tracciati.",
+      "desc": "La griglia di regioni è un algoritmo di ottimizzazione che apprende dove gli oggetti di diverse dimensioni appaiono tipicamente nel campo visivo di ciascuna telecamera. HighOnSwift utilizza questi dati per dimensionare in modo efficiente le regioni di rilevamento. La griglia viene creata automaticamente nel tempo a partire dai dati degli oggetti tracciati.",
       "clear": "Pulisci griglia di regioni",
       "clearConfirmTitle": "Pulisci griglia di regioni",
-      "clearConfirmDesc": "La pulizia della griglia delle regioni non è consigliata, a meno che non sia stata modificata di recente la dimensione del modello del rilevatore, oppure sia stata cambiata la posizione fisica della telecamera e si riscontrino problemi di tracciamento degli oggetti. La griglia verrà ricostruita automaticamente nel tempo man mano che gli oggetti vengono tracciati. È richiesto un riavvio di Frigate affinché le modifiche abbiano effetto.",
+      "clearConfirmDesc": "La pulizia della griglia delle regioni non è consigliata, a meno che non sia stata modificata di recente la dimensione del modello del rilevatore, oppure sia stata cambiata la posizione fisica della telecamera e si riscontrino problemi di tracciamento degli oggetti. La griglia verrà ricostruita automaticamente nel tempo man mano che gli oggetti vengono tracciati. È richiesto un riavvio di HighOnSwift affinché le modifiche abbiano effetto.",
       "clearSuccess": "Griglia delle regioni pulita con successo",
       "clearError": "Impossibile pulire la griglia delle regioni",
       "restartRequired": "È necessario riavviare il sistema affinché le modifiche alla griglia delle regioni abbiano effetto"
@@ -1780,7 +1780,7 @@
   "toast": {
     "success": "Impostazioni salvate correttamente",
     "applied": "Impostazioni applicate correttamente",
-    "successRestartRequired": "Impostazioni salvate correttamente. Riavvia Frigate per applicare le modifiche.",
+    "successRestartRequired": "Impostazioni salvate correttamente. Riavvia HighOnSwift per applicare le modifiche.",
     "error": "Impossibile salvare le impostazioni",
     "validationError": "Validazione non riuscita: {{message}}",
     "resetSuccess": "Ripristina le impostazioni predefinite globali",
@@ -1792,9 +1792,9 @@
     "saveAllPartial_many": "{{successCount}} sezioni su {{totalCount}} salvate. {{failCount}} errori.",
     "saveAllPartial_other": "{{successCount}} sezioni su {{totalCount}} salvate. {{failCount}} errori.",
     "saveAllFailure": "Impossibile salvare tutte le sezioni.",
-    "saveAllSuccessRestartRequired_one": "Salvata {{count}} sezione correttamente. Riavvia Frigate per applicare le modifiche.",
-    "saveAllSuccessRestartRequired_many": "Salvate {{count}} sezioni correttamente. Riavvia Frigate per applicare le modifiche.",
-    "saveAllSuccessRestartRequired_other": "Salvate {{count}} sezioni correttamente. Riavvia Frigate per applicare le modifiche."
+    "saveAllSuccessRestartRequired_one": "Salvata {{count}} sezione correttamente. Riavvia HighOnSwift per applicare le modifiche.",
+    "saveAllSuccessRestartRequired_many": "Salvate {{count}} sezioni correttamente. Riavvia HighOnSwift per applicare le modifiche.",
+    "saveAllSuccessRestartRequired_other": "Salvate {{count}} sezioni correttamente. Riavvia HighOnSwift per applicare le modifiche."
   },
   "unsavedChanges": "Hai delle modifiche non salvate",
   "confirmReset": "Conferma il ripristino",
@@ -1853,7 +1853,7 @@
       "recordDisabled": "La registrazione è disabilitata, pertanto non verranno generati elementi di revisione.",
       "detectDisabled": "Il rilevamento degli oggetti è disabilitato. Gli elementi di revisione richiedono la presenza di oggetti rilevati per poter classificare avvisi e rilevamenti.",
       "allNonAlertDetections": "Tutte le attività non di avviso saranno incluse tra i rilevamenti.",
-      "genaiImageSourceRecordingsRecordDisabled": "La sorgente dell'immagine è impostata su 'registrazioni', ma la registrazione è disabilitata. Frigate utilizzerà le immagini di anteprima."
+      "genaiImageSourceRecordingsRecordDisabled": "La sorgente dell'immagine è impostata su 'registrazioni', ma la registrazione è disabilitata. HighOnSwift utilizzerà le immagini di anteprima."
     },
     "audio": {
       "noAudioRole": "Nessun flusso ha il ruolo audio definito. È necessario abilitare il ruolo audio affinché il rilevamento audio funzioni."
@@ -1897,7 +1897,7 @@
       "autotrackingNoZones": "Il tracciamento automatico richiede almeno una zona. Definisci una zona per questa telecamera in Maschere/Zone, quindi impostala come zona obbligatoria qui sotto."
     },
     "model": {
-      "optimizedFor320": "Frigate è ottimizzato per un modello 320x320, che rappresenta la scelta migliore per la maggior parte delle configurazioni. Un modello 640x640 è più lento e risulta utile solo in scenari specifici.",
+      "optimizedFor320": "HighOnSwift è ottimizzato per un modello 320x320, che rappresenta la scelta migliore per la maggior parte delle configurazioni. Un modello 640x640 è più lento e risulta utile solo in scenari specifici.",
       "inputDimensionsNotDetectResolution": "La larghezza e l'altezza di ingresso del modello sono le dimensioni di ingresso del modello di rilevamento oggetti, non la risoluzione di rilevamento della telecamera. Devono corrispondere alle dimensioni del modello in uso — in genere una dimensione quadrata come 320x320 o 640x640."
     },
     "ffmpeg": {

@@ -1,21 +1,21 @@
 {
   "documentTitle": {
-    "default": "設定 - Frigate",
-    "authentication": "認證設定 - Frigate",
-    "enrichments": "增強功能設定 - Frigate",
-    "general": "使用者介面設定 - Frigate",
-    "frigatePlus": "Frigate+ 設定 - Frigate",
-    "notifications": "通知設定 - Frigate",
-    "masksAndZones": "遮罩與區域編輯器 - Frigate",
-    "motionTuner": "移動偵測調教器 - Frigate",
-    "object": "除錯 - Frigate",
-    "cameraManagement": "管理攝影機 - Frigate",
-    "cameraReview": "攝影機審閱設定 - Frigate",
-    "globalConfig": "全域組態設定 - Frigate",
-    "cameraConfig": "攝影機配置 - Frigate",
-    "detectorsAndModel": "偵測器與模型 - Frigate",
-    "maintenance": "維護 - Frigate",
-    "profiles": "設定檔 - Frigate"
+    "default": "設定 - HighOnSwift",
+    "authentication": "認證設定 - HighOnSwift",
+    "enrichments": "增強功能設定 - HighOnSwift",
+    "general": "使用者介面設定 - HighOnSwift",
+    "frigatePlus": "Frigate+ 設定 - HighOnSwift",
+    "notifications": "通知設定 - HighOnSwift",
+    "masksAndZones": "遮罩與區域編輯器 - HighOnSwift",
+    "motionTuner": "移動偵測調教器 - HighOnSwift",
+    "object": "除錯 - HighOnSwift",
+    "cameraManagement": "管理攝影機 - HighOnSwift",
+    "cameraReview": "攝影機審閱設定 - HighOnSwift",
+    "globalConfig": "全域組態設定 - HighOnSwift",
+    "cameraConfig": "攝影機配置 - HighOnSwift",
+    "detectorsAndModel": "偵測器與模型 - HighOnSwift",
+    "maintenance": "維護 - HighOnSwift",
+    "profiles": "設定檔 - HighOnSwift"
   },
   "menu": {
     "ui": "使用者介面",
@@ -175,7 +175,7 @@
         }
       },
       "title": "語意搜尋",
-      "desc": "Frigate 中的語意搜尋功能可讓您使用影像本身、使用者定義的文字描述或自動產生的描述，在審閱項目中尋找追蹤物件。",
+      "desc": "HighOnSwift 中的語意搜尋功能可讓您使用影像本身、使用者定義的文字描述或自動產生的描述，在審閱項目中尋找追蹤物件。",
       "reindexNow": {
         "label": "立即重新索引",
         "desc": "重新索引會為所有追蹤物件重新產生嵌入向量。此過程在背景運行，可能會佔用大量 CPU 資源，並且耗時較長，具體取決於追蹤物件的數量。",
@@ -189,7 +189,7 @@
     },
     "faceRecognition": {
       "title": "人臉識別",
-      "desc": "人臉辨識功能允許為人物分配名稱，當辨識到他們的面孔時，Frigate 會將人物的名字作為子標籤進行分配。這些資訊會顯示在介面、過濾器以及通知中。",
+      "desc": "人臉辨識功能允許為人物分配名稱，當辨識到他們的面孔時，HighOnSwift 會將人物的名字作為子標籤進行分配。這些資訊會顯示在介面、過濾器以及通知中。",
       "modelSize": {
         "label": "模型大小",
         "desc": "用於人臉辨識的模型大小。",
@@ -209,11 +209,11 @@
     },
     "licensePlateRecognition": {
       "title": "車牌辨識",
-      "desc": "Frigate 可以辨識車輛的車牌，並自動將偵測到的字元新增到 辨識的車牌（recognized_license_plate）欄位中，或將已知車牌對應的名稱作為子標籤新增到該車輛物件中。該功能常用於辨識駛入車道的車輛車牌或經過街道的車輛車牌。"
+      "desc": "HighOnSwift 可以辨識車輛的車牌，並自動將偵測到的字元新增到 辨識的車牌（recognized_license_plate）欄位中，或將已知車牌對應的名稱作為子標籤新增到該車輛物件中。該功能常用於辨識駛入車道的車輛車牌或經過街道的車輛車牌。"
     },
     "restart_required": "需要重新啟動（已變更增強功能設定）",
     "toast": {
-      "success": "已儲存增強功能設定。請重新啟動 Frigate 以套用變更。",
+      "success": "已儲存增強功能設定。請重新啟動 HighOnSwift 以套用變更。",
       "error": "無法儲存變更設定：{{errorMessage}}"
     }
   },
@@ -264,7 +264,7 @@
         "customUrlRtspRequired": "自訂 URL 必須以「rtsp://」或「rtsps://」開頭。如需其他串流格式，請先使用 RTSP 完成設定，然後在設定中修改攝影機配置。"
       }
     },
-    "description": "請按照以下步驟新增攝影機至 Frigate 中。",
+    "description": "請按照以下步驟新增攝影機至 HighOnSwift 中。",
     "steps": {
       "nameAndConnection": "名稱與連線",
       "probeOrSnapshot": "探測或快照",
@@ -376,7 +376,7 @@
       "estimatedBandwidth": "預估頻寬",
       "roles": "功能",
       "ffmpegModule": "使用影片串流相容模式",
-      "ffmpegModuleDescription": "若多次嘗試後仍無法載入影片串流，可嘗試啟用此功能。啟用後，Frigate 將透過 go2rtc 呼叫 ffmpeg 模組。這可能會提升與部分攝影機影片串流的相容性。",
+      "ffmpegModuleDescription": "若多次嘗試後仍無法載入影片串流，可嘗試啟用此功能。啟用後，HighOnSwift 將透過 go2rtc 呼叫 ffmpeg 模組。這可能會提升與部分攝影機影片串流的相容性。",
       "none": "無",
       "error": "錯誤",
       "streamValidated": "影片串流 {{number}} 驗證成功",
@@ -502,7 +502,7 @@
         },
         "actions": {
           "title": "動作",
-          "desc": "預設情況下，Frigate 會為所有觸發器傳送 MQTT 訊息。子標籤會將觸發器名稱新增到物件標籤中。屬性是可搜尋的中繼資料，獨立儲存在追蹤物件的中繼資料中。",
+          "desc": "預設情況下，HighOnSwift 會為所有觸發器傳送 MQTT 訊息。子標籤會將觸發器名稱新增到物件標籤中。屬性是可搜尋的中繼資料，獨立儲存在追蹤物件的中繼資料中。",
           "error": {
             "min": "必須至少選擇一項動作。"
           }
@@ -585,9 +585,9 @@
     "backToSettings": "返回攝影機設定",
     "streams": {
       "title": "開啟或關閉攝影機",
-      "enableSuccess": "已啟用 {{cameraName}}。請重新啟動 Frigate 以套用變更。",
+      "enableSuccess": "已啟用 {{cameraName}}。請重新啟動 HighOnSwift 以套用變更。",
       "label": "攝影機狀態",
-      "description": "設定各攝影機的運作狀態。<br /><br /><strong>開啟</strong>：正常處理串流。<br /><strong>關閉</strong>：暫時停止處理。重新啟動 Frigate 後不會保留此狀態。<br /><strong>停用</strong>：停止處理並將變更儲存至您的設定中。需要重新啟動才能重新啟用已停用的攝影機。<br /><br /><em>備註：停用不會影響 go2rtc 的轉流功能。</em><br /><br />拖曳控制鍵可調整現用攝影機在整個 UI 中顯示的順序，包括即時儀錶板和攝影機選擇下拉選單。",
+      "description": "設定各攝影機的運作狀態。<br /><br /><strong>開啟</strong>：正常處理串流。<br /><strong>關閉</strong>：暫時停止處理。重新啟動 HighOnSwift 後不會保留此狀態。<br /><strong>停用</strong>：停止處理並將變更儲存至您的設定中。需要重新啟動才能重新啟用已停用的攝影機。<br /><br /><em>備註：停用不會影響 go2rtc 的轉流功能。</em><br /><br />拖曳控制鍵可調整現用攝影機在整個 UI 中顯示的順序，包括即時儀錶板和攝影機選擇下拉選單。",
       "disabledSubheading": "在設定中禁用",
       "status": {
         "on": "開啟",
@@ -601,9 +601,9 @@
       "details": {
         "edit": "編輯攝影機詳細資料",
         "title": "編輯攝影機詳細資料",
-        "description": "更新此攝影機在整個 Frigate UI 中使用的顯示名稱、外部 URL 和可見度。",
+        "description": "更新此攝影機在整個 HighOnSwift UI 中使用的顯示名稱、外部 URL 和可見度。",
         "friendlyNameLabel": "顯示名稱",
-        "friendlyNameHelp": "在整個 Frigate UI 中顯示此攝影機的顯示名稱。留空則會使用攝影機 ID。",
+        "friendlyNameHelp": "在整個 HighOnSwift UI 中顯示此攝影機的顯示名稱。留空則會使用攝影機 ID。",
         "webuiUrlLabel": "攝影機網頁介面網址",
         "webuiUrlHelp": "可從「偵錯」檢視中直接造訪攝影機網頁介面的網址。留空以停用此連結。",
         "webuiUrlInvalid": "必須是有效的網址（例如：https://example.com）。",
@@ -656,7 +656,7 @@
       "description": "為每個攝影機設定類型。專用車牌辨識 (LPR) 攝影機為單用途裝置，配備高倍光學變焦，可捕捉遠處車輛的車牌。絕大部分攝影機應選用通用類型；只有專為車牌辨識部署、且畫面聚焦對準車牌的攝影機，才需選擇專用 LPR 類型。",
       "normal": "通用",
       "dedicatedLpr": "車牌辨識專用",
-      "saveSuccess": "已更新 {{cameraName}} 的攝影機類型，請重新啟動 Frigate 以套用變更。"
+      "saveSuccess": "已更新 {{cameraName}} 的攝影機類型，請重新啟動 HighOnSwift 以套用變更。"
     },
     "clone": {
       "sectionTitle": "複製設定",
@@ -730,9 +730,9 @@
       },
       "toast": {
         "success": "設定已複製到 {{cameraName}}",
-        "successWithRestart": "設定已複製到 {{cameraName}}。請重新啟動 Frigate 以套用所有變更。",
+        "successWithRestart": "設定已複製到 {{cameraName}}。請重新啟動 HighOnSwift 以套用所有變更。",
         "successMulti_other": "設定已複製到 {{count}} 台攝影機",
-        "successMultiWithRestart_other": "設定已複製到 {{count}} 台攝影機。請重新啟動 Frigate 以套用所有變更。",
+        "successMultiWithRestart_other": "設定已複製到 {{count}} 台攝影機。請重新啟動 HighOnSwift 以套用所有變更。",
         "partialFailure": "已套用 {{successCount}} 個區段；「{{failedSection}}」失敗：{{errorMessage}}",
         "partialFailureMulti": "設定已複製到 {{successCount}} 台攝影機；{{failed}} 失敗：{{errorMessage}}",
         "newCameraPartialFailure": "攝影機 {{cameraName}} 已建立，但部分設定複製失敗：{{errorMessage}}",
@@ -745,21 +745,21 @@
     "title": "攝影機審閱設定",
     "object_descriptions": {
       "title": "生成式AI物件描述",
-      "desc": "在此攝影機上臨時啟用／停用生成式 AI 物件描述（設定在 Frigate 重新啟動前有效）。若停用，系統將不再針對該攝影機所追蹤的物件請求生成式 AI 描述。"
+      "desc": "在此攝影機上臨時啟用／停用生成式 AI 物件描述（設定在 HighOnSwift 重新啟動前有效）。若停用，系統將不再針對該攝影機所追蹤的物件請求生成式 AI 描述。"
     },
     "review_descriptions": {
       "title": "生成式 AI 審閱總結",
-      "desc": "在此攝影機上臨時啟用／停用生成式 AI 審閱描述（設定在 Frigate 重新啟動前有效）。若停用，系統將不再針對該攝影機的審閱項目請求生成式 AI 描述。"
+      "desc": "在此攝影機上臨時啟用／停用生成式 AI 審閱描述（設定在 HighOnSwift 重新啟動前有效）。若停用，系統將不再針對該攝影機的審閱項目請求生成式 AI 描述。"
     },
     "review": {
       "title": "審閱",
-      "desc": "臨時開關該攝影機的警報與偵測項生成功能，直到 Frigate 重新啟動後復原。停用期間，系統將不再生成新的審閱項目。 ",
+      "desc": "臨時開關該攝影機的警報與偵測項生成功能，直到 HighOnSwift 重新啟動後復原。停用期間，系統將不再生成新的審閱項目。 ",
       "alerts": "警報 ",
       "detections": "偵測 "
     },
     "reviewClassification": {
       "title": "審閱分類",
-      "desc": "Frigate 將審閱項目分類為警報與偵測。預設情況下，所有 <em>人</em> 與 <em>汽車</em> 物件都會被視為警報。您可以透過為其設定所需的區域，來進一步精確分類您的審閱項目。",
+      "desc": "HighOnSwift 將審閱項目分類為警報與偵測。預設情況下，所有 <em>人</em> 與 <em>汽車</em> 物件都會被視為警報。您可以透過為其設定所需的區域，來進一步精確分類您的審閱項目。",
       "noDefinedZones": "此攝影機未設定任何監控區。",
       "objectAlertsTips": "所有 {{alertsLabels}} 類物件在 {{cameraName}} 下都將視為警報。",
       "zoneObjectAlertsTips": "所有 {{alertsLabels}} 類物件在 {{cameraName}} 下的 {{zone}} 區域內都將視為警報。",
@@ -870,7 +870,7 @@
     },
     "zones": {
       "label": "區域",
-      "documentTitle": "編輯區域 - Frigate",
+      "documentTitle": "編輯區域 - HighOnSwift",
       "desc": {
         "title": "該功能允許你定義特定區域，以便你可以確定特定物件是否在該區域內。",
         "documentation": "文件"
@@ -925,7 +925,7 @@
     },
     "motionMasks": {
       "label": "移動遮罩",
-      "documentTitle": "編輯移動遮罩 - Frigate",
+      "documentTitle": "編輯移動遮罩 - HighOnSwift",
       "desc": {
         "title": "移動遮罩用於防止觸發不必要的移動偵測。過度的設定遮罩將使物件更加難以被追蹤。",
         "documentation": "文件"
@@ -956,7 +956,7 @@
     },
     "objectMasks": {
       "label": "物件遮罩",
-      "documentTitle": "編輯物件遮罩 - Frigate",
+      "documentTitle": "編輯物件遮罩 - HighOnSwift",
       "desc": {
         "title": "物件過濾器用於防止特定位置出現對某個物件的誤報。",
         "documentation": "文件"
@@ -994,7 +994,7 @@
     "title": "移動偵測調整",
     "unsavedChanges": "{{camera}} 的移動調整設定未儲存",
     "desc": {
-      "title": "Frigate 將首先使用移動偵測來確認每一幀畫面中是否有變動的區域，然後再對該區域使用物件偵測。",
+      "title": "HighOnSwift 將首先使用移動偵測來確認每一幀畫面中是否有變動的區域，然後再對該區域使用物件偵測。",
       "documentation": "閱讀有關移動偵測的文件"
     },
     "Threshold": {
@@ -1015,7 +1015,7 @@
   },
   "debug": {
     "title": "除錯",
-    "detectorDesc": "Frigate 將使用偵測器（{{detectors}}）來偵測攝影機影片串流中的物件。",
+    "detectorDesc": "HighOnSwift 將使用偵測器（{{detectors}}）來偵測攝影機影片串流中的物件。",
     "desc": "除錯介面將即時顯示被追蹤的物件以及統計資訊，物件清單將顯示偵測到的物件和延遲顯示的概覽。",
     "openCameraWebUI": "開啟 {{camera}} 的管理頁面",
     "debugging": "除錯選項",
@@ -1082,7 +1082,7 @@
     "title": "使用者",
     "management": {
       "title": "使用者管理",
-      "desc": "管理此 Frigate 實例的使用者帳戶。"
+      "desc": "管理此 HighOnSwift 實例的使用者帳戶。"
     },
     "addUser": "新增使用者",
     "updatePassword": "修改密碼",
@@ -1148,7 +1148,7 @@
       },
       "createUser": {
         "title": "建立新使用者",
-        "desc": "建立一個新使用者帳戶，並指定一個角色以控制存取 Frigate 頁面的權限。",
+        "desc": "建立一個新使用者帳戶，並指定一個角色以控制存取 HighOnSwift 頁面的權限。",
         "usernameOnlyInclude": "使用者名稱只能包含字母、數字、. 或 _",
         "confirmPassword": "請確認你的密碼"
       },
@@ -1187,7 +1187,7 @@
   "roles": {
     "management": {
       "title": "檢視者角色管理",
-      "desc": "管理此 Frigate 實例的自訂角色及其攝影機存取權限。"
+      "desc": "管理此 HighOnSwift 實例的自訂角色及其攝影機存取權限。"
     },
     "addRole": "新增角色",
     "table": {
@@ -1248,11 +1248,11 @@
     "title": "通知",
     "notificationSettings": {
       "title": "通知設定",
-      "desc": "Frigate 在瀏覽器中執行或作為 PWA 安裝時，可以原生向您的裝置傳送推送通知。"
+      "desc": "HighOnSwift 在瀏覽器中執行或作為 PWA 安裝時，可以原生向您的裝置傳送推送通知。"
     },
     "notificationUnavailable": {
-      "desc": "網頁推送通知需要安全連線（https://…）。這是瀏覽器的限制。請透過安全方式存取 Frigate 以使用通知功能。",
-      "descPwa": "在 iOS 上，只有將 Frigate 加到主畫面後，才能使用網頁推播通知。請開啟「分享」選單，選擇「加入主畫面」，然後從新圖示開啟 Frigate，即可為此裝置註冊通知功能。"
+      "desc": "網頁推送通知需要安全連線（https://…）。這是瀏覽器的限制。請透過安全方式存取 HighOnSwift 以使用通知功能。",
+      "descPwa": "在 iOS 上，只有將 HighOnSwift 加到主畫面後，才能使用網頁推播通知。請開啟「分享」選單，選擇「加入主畫面」，然後從新圖示開啟 HighOnSwift，即可為此裝置註冊通知功能。"
     },
     "globalSettings": {
       "title": "全域設定",
@@ -1289,7 +1289,7 @@
     "cancelSuspension": "取消暫停",
     "toast": {
       "success": {
-        "registered": "已成功註冊通知。需要重新啟動 Frigate 才能傳送任何通知（包括測試通知）。",
+        "registered": "已成功註冊通知。需要重新啟動 HighOnSwift 才能傳送任何通知（包括測試通知）。",
         "settingSaved": "通知設定已儲存。"
       },
       "error": {
@@ -1299,7 +1299,7 @@
   },
   "frigatePlus": {
     "title": "Frigate+ 設定",
-    "description": "Frigate+ 是一項訂閱服務，可為你的 Frigate 實例提供額外的功能和能力，包括使用基於你自己的資料訓練的自訂物件偵測模型。你可以在此管理 Frigate+ 的模型設定。",
+    "description": "Frigate+ 是一項訂閱服務，可為你的 HighOnSwift 實例提供額外的功能和能力，包括使用基於你自己的資料訓練的自訂物件偵測模型。你可以在此管理 Frigate+ 的模型設定。",
     "cardTitles": {
       "api": "API",
       "currentModel": "目前模型",
@@ -1349,7 +1349,7 @@
     "unsavedChanges": "未儲存Frigate+變更設定",
     "restart_required": "需要重新啟動（已變更 Frigate+ 模型）",
     "toast": {
-      "success": "已儲存 Frigate+ 設定。請重新啟動 Frigate 以套用變更。",
+      "success": "已儲存 Frigate+ 設定。請重新啟動 HighOnSwift 以套用變更。",
       "error": "無法儲存變更設定：{{errorMessage}}"
     }
   },
@@ -1357,7 +1357,7 @@
     "title": "維護",
     "sync": {
       "title": "媒體同步",
-      "desc": "Frigate 會根據您的保留配置定期清理媒體檔案。出現少量孤立檔案是正常現象。使用此功能可以刪除磁碟上不再被資料庫引用的孤立媒體檔案。",
+      "desc": "HighOnSwift 會根據您的保留配置定期清理媒體檔案。出現少量孤立檔案是正常現象。使用此功能可以刪除磁碟上不再被資料庫引用的孤立媒體檔案。",
       "started": "媒體同步已啟動。",
       "alreadyRunning": "同步任務已在執行中",
       "error": "啟動同步失敗",
@@ -1404,10 +1404,10 @@
     },
     "regionGrid": {
       "title": "區域網格",
-      "desc": "區域網格是一種最佳化功能，它會學習不同大小的物件通常出現在每個攝影機視野中的位置。Frigate 利用這些資料來高效地確定偵測區域的大小。該網格會根據追蹤物件資料自動構建。",
+      "desc": "區域網格是一種最佳化功能，它會學習不同大小的物件通常出現在每個攝影機視野中的位置。HighOnSwift 利用這些資料來高效地確定偵測區域的大小。該網格會根據追蹤物件資料自動構建。",
       "clear": "清除區域網格",
       "clearConfirmTitle": "清除區域網格",
-      "clearConfirmDesc": "除非您最近變更了偵測器模型大小或攝影機的物理位置，並且遇到了物件追蹤問題，否則不建議清除區域網格。網格會隨著物件的追蹤自動重建。變更需要重新啟動 Frigate 才能生效。",
+      "clearConfirmDesc": "除非您最近變更了偵測器模型大小或攝影機的物理位置，並且遇到了物件追蹤問題，否則不建議清除區域網格。網格會隨著物件的追蹤自動重建。變更需要重新啟動 HighOnSwift 才能生效。",
       "clearSuccess": "區域網格清除成功",
       "clearError": "清除區域網格失敗",
       "restartRequired": "需要重新啟動以使區域網格變更生效"
@@ -1666,7 +1666,7 @@
   "toast": {
     "success": "設定儲存成功",
     "applied": "設定應用成功",
-    "successRestartRequired": "設定儲存成功。請重新啟動 Frigate 以套用變更。",
+    "successRestartRequired": "設定儲存成功。請重新啟動 HighOnSwift 以套用變更。",
     "error": "儲存設定失敗",
     "validationError": "驗證失敗：{{message}}",
     "resetSuccess": "已重設為全域預設值",
@@ -1674,7 +1674,7 @@
     "saveAllSuccess_other": "所有 {{count}} 個部分儲存成功。",
     "saveAllPartial_other": "已儲存 {{successCount}} / {{totalCount}} 個部分。{{failCount}} 個失敗。",
     "saveAllFailure": "儲存所有部分失敗。",
-    "saveAllSuccessRestartRequired_other": "已成功儲存 {{count}} 個區塊。請重新啟動 Frigate 以套用變更。"
+    "saveAllSuccessRestartRequired_other": "已成功儲存 {{count}} 個區塊。請重新啟動 HighOnSwift 以套用變更。"
   },
   "profiles": {
     "title": "設定檔",
@@ -1839,7 +1839,7 @@
       "recordDisabled": "錄製已停用，不會生成審閱記錄項。",
       "detectDisabled": "物件偵測已停用。審閱記錄需要依靠偵測到的物件來對警報和偵測事件進行分類。",
       "allNonAlertDetections": "所有非警報類活動都將被記錄為偵測事件。",
-      "genaiImageSourceRecordingsRecordDisabled": "影像來源雖然設定為「錄製」，但錄製功能已關閉。Frigate 將自動降級使用預覽圖片。"
+      "genaiImageSourceRecordingsRecordDisabled": "影像來源雖然設定為「錄製」，但錄製功能已關閉。HighOnSwift 將自動降級使用預覽圖片。"
     },
     "audio": {
       "noAudioRole": "暫無任何串流已開啟音訊（audio）功能（role）。必須在影片串流上啟用音訊功能，音訊偵測才能正常運作。"
@@ -1880,7 +1880,7 @@
       "jinav2SmallModelSize": "Jina V2 的小型模型版本記憶體佔用與推論開銷較高，建議搭配獨立顯示卡使用大型模型。"
     },
     "model": {
-      "optimizedFor320": "Frigate 已針對 320x320 模型進行最佳化，這是大部分環境下的最佳選擇。640x640 模型速度較慢，且僅在特定情境下有所幫助。",
+      "optimizedFor320": "HighOnSwift 已針對 320x320 模型進行最佳化，這是大部分環境下的最佳選擇。640x640 模型速度較慢，且僅在特定情境下有所幫助。",
       "inputDimensionsNotDetectResolution": "模型輸入的寬度與高度是物件偵測模型的輸入尺寸，而不是攝影機的偵測解析度。它們應該與您使用的模型尺寸相符 — 通常是像 320x320 或 640x640 這樣的正方形尺寸。"
     },
     "ffmpeg": {

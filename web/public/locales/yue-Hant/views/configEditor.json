@@ -1,5 +1,5 @@
 {
-  "documentTitle": "設定編輯器 - Frigate",
+  "documentTitle": "設定編輯器 - HighOnSwift",
   "configEditor": "設定編輯器",
   "copyConfig": "複製設定",
   "saveAndRestart": "儲存並重新啟動",
@@ -14,5 +14,5 @@
   },
   "confirm": "是否不儲存就離開？",
   "safeConfigEditor": "設定編輯器 (安全模式)",
-  "safeModeDescription": "Frigate 因配置驗證錯誤而進入安全模式。"
+  "safeModeDescription": "HighOnSwift 因配置驗證錯誤而進入安全模式。"
 }

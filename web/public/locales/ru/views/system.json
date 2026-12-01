@@ -1,14 +1,14 @@
 {
   "documentTitle": {
-    "cameras": "Статистика камер - Frigate",
-    "storage": "Статистика хранилища - Frigate",
-    "general": "Общая статистика - Frigate",
-    "enrichments": "Статистика обогащений - Frigate",
+    "cameras": "Статистика камер - HighOnSwift",
+    "storage": "Статистика хранилища - HighOnSwift",
+    "general": "Общая статистика - HighOnSwift",
+    "enrichments": "Статистика обогащений - HighOnSwift",
     "logs": {
-      "frigate": "Логи Frigate - Frigate",
-      "go2rtc": "Логи Go2RTC - Frigate",
-      "nginx": "Логи Nginx - Frigate",
-      "websocket": "Логи сообщений - Frigate"
+      "frigate": "Логи HighOnSwift - HighOnSwift",
+      "go2rtc": "Логи Go2RTC - HighOnSwift",
+      "nginx": "Логи Nginx - HighOnSwift",
+      "websocket": "Логи сообщений - HighOnSwift"
     }
   },
   "title": "Система",
@@ -127,7 +127,7 @@
     "overview": "Обзор",
     "recordings": {
       "title": "Записи",
-      "tips": "Это значение показывает, сколько места в хранилище занимают записи из базы данных Frigate. Frigate не учитывает другие файлы на диске.",
+      "tips": "Это значение показывает, сколько места в хранилище занимают записи из базы данных HighOnSwift. HighOnSwift не учитывает другие файлы на диске.",
       "earliestRecording": "Первая запись:"
     },
     "cameraStorage": {
@@ -139,7 +139,7 @@
       "bandwidth": "Пропускная способность",
       "unused": {
         "title": "Не используется",
-        "tips": "Это значение может неточно отражать свободное место, доступное Frigate, если на вашем диске есть другие файлы помимо записей Frigate. Frigate не отслеживает использование хранилища за пределами своих записей."
+        "tips": "Это значение может неточно отражать свободное место, доступное HighOnSwift, если на вашем диске есть другие файлы помимо записей HighOnSwift. HighOnSwift не отслеживает использование хранилища за пределами своих записей."
       }
     },
     "shm": {

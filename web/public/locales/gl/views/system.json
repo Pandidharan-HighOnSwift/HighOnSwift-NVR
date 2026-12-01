@@ -1,11 +1,11 @@
 {
   "documentTitle": {
-    "cameras": "Estatísticas de cámaras - Frigate",
-    "storage": "Estatísticas de Almacenamento - Frigate",
-    "general": "Estatísticas Xerais - Frigate",
-    "enrichments": "Estatísticas complementarias - Frigate",
+    "cameras": "Estatísticas de cámaras - HighOnSwift",
+    "storage": "Estatísticas de Almacenamento - HighOnSwift",
+    "general": "Estatísticas Xerais - HighOnSwift",
+    "enrichments": "Estatísticas complementarias - HighOnSwift",
     "logs": {
-      "frigate": "Rexistros de Frigate - Frigate"
+      "frigate": "Rexistros de HighOnSwift - HighOnSwift"
     }
   },
   "title": "Sistema",

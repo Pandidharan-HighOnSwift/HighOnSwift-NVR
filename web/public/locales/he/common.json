@@ -1,7 +1,7 @@
 {
   "time": {
     "justNow": "כעת",
-    "untilForRestart": "עד לאתחול של Frigate.",
+    "untilForRestart": "עד לאתחול של HighOnSwift.",
     "untilRestart": "עד לאתחול",
     "ago": "לפני {{timeAgo}}",
     "today": "היום",
@@ -286,7 +286,7 @@
     "title": "תפקיד",
     "admin": "מנהל מערכת",
     "viewer": "צופה",
-    "desc": "למנהלי מערכת יש גישה מלאה לכל התכונות בממשק המשתמש של Frigate. צופים מוגבלים לצפייה במצלמות, סקירת פריטים וצילומים היסטוריים בממשק המשתמש."
+    "desc": "למנהלי מערכת יש גישה מלאה לכל התכונות בממשק המשתמש של HighOnSwift. צופים מוגבלים לצפייה במצלמות, סקירת פריטים וצילומים היסטוריים בממשק המשתמש."
   },
   "pagination": {
     "next": {
@@ -303,10 +303,10 @@
   "accessDenied": {
     "title": "הגישה נדחתה",
     "desc": "אין לך הרשאה לצפות בדף הזה.",
-    "documentTitle": "גישה נדחתה - Frigate"
+    "documentTitle": "גישה נדחתה - HighOnSwift"
   },
   "notFound": {
-    "documentTitle": "לא נמצא - Frigate",
+    "documentTitle": "לא נמצא - HighOnSwift",
     "title": "404",
     "desc": "עמוד לא נמצא"
   },
@@ -319,7 +319,7 @@
   },
   "field": {
     "optional": "אופציונלי",
-    "internalID": "המזהה הפנימי ש־Frigate משתמש בו בהגדרות ובמסד הנתונים"
+    "internalID": "המזהה הפנימי ש־HighOnSwift משתמש בו בהגדרות ובמסד הנתונים"
   },
   "information": {
     "pixels": "{{area}}px"

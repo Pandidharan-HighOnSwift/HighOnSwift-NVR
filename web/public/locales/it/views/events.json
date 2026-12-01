@@ -20,7 +20,7 @@
   },
   "markTheseItemsAsReviewed": "Segna questi elementi come visti",
   "markAsReviewed": "Segna come visto",
-  "documentTitle": "Revisiona - Frigate",
+  "documentTitle": "Revisiona - HighOnSwift",
   "allCameras": "Tutte le telecamere",
   "timeline": {
     "label": "Linea temporale"
@@ -32,7 +32,7 @@
     "noFoundForTimePeriod": "Nessun evento trovato per questo intervallo."
   },
   "recordings": {
-    "documentTitle": "Registrazioni - Frigate",
+    "documentTitle": "Registrazioni - HighOnSwift",
     "invalidSharedLink": "Impossibile aprire il collegamento alla registrazione con orario a causa di un errore di analisi.",
     "invalidSharedCamera": "Impossibile aprire il collegamento alla registrazione con orario a causa di una telecamera sconosciuta o non autorizzata."
   },

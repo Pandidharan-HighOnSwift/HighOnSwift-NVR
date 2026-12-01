@@ -6,7 +6,7 @@
     },
     "friendly_name": {
         "label": "Kutsumanimi",
-        "description": "Kutsumanimi jota käytetään Frigaten käyttöliittymässä"
+        "description": "Kutsumanimi jota käytetään HighOnSwiftn käyttöliittymässä"
     },
     "enabled": {
         "description": "Käytössä",

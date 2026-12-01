@@ -1,5 +1,5 @@
 {
-  "documentTitle": "瀏覽 - Frigate",
+  "documentTitle": "瀏覽 - HighOnSwift",
   "generativeAI": "生成式人工智能",
   "exploreIsUnavailable": {
     "title": "無法使用瀏覽功能",
@@ -18,8 +18,8 @@
       "tips": {
         "context": "下載完成後，你可能需要重新索引追蹤物件的嵌入。"
       },
-      "error": "發生錯誤。請檢查 Frigate 日誌。",
-      "context": "Frigate 正在下載必要的嵌入模型以支援語意搜尋功能。這可能需要幾分鐘，視乎你的網絡速度。",
+      "error": "發生錯誤。請檢查 HighOnSwift 日誌。",
+      "context": "HighOnSwift 正在下載必要的嵌入模型以支援語意搜尋功能。這可能需要幾分鐘，視乎你的網絡速度。",
       "setup": {
         "textTokenizer": "文字分詞器",
         "textModel": "文字模型",
@@ -49,14 +49,14 @@
       },
       "tips": {
         "mismatch_other": "偵測到 {{count}} 個不可用的物件並包含在此審查項目中。這些物件可能未符合警報或偵測標準，或已被清除/刪除。",
-        "hasMissingObjects": "如果你想讓 Frigate 保存下列標籤的追蹤物件，請調整設定：<em>{{objects}}</em>"
+        "hasMissingObjects": "如果你想讓 HighOnSwift 保存下列標籤的追蹤物件，請調整設定：<em>{{objects}}</em>"
       },
       "toast": {
         "success": {
           "updatedSublabel": "成功更新子標籤。",
           "updatedLPR": "成功更新車牌號碼。",
           "regenerate": "已從 {{provider}} 請求新的描述。根據提供者的速度，生成新的描述可能需要一些時間。",
-          "audioTranscription": "成功請求音訊轉錄。視乎你的 Frigate 伺服器速度，轉錄可能需要一些時間完成。",
+          "audioTranscription": "成功請求音訊轉錄。視乎你的 HighOnSwift 伺服器速度，轉錄可能需要一些時間完成。",
           "updatedAttributes": "已成功更新屬性。"
         },
         "error": {
@@ -90,7 +90,7 @@
     "description": {
       "label": "描述",
       "placeholder": "追蹤物件的描述",
-      "aiTips": "Frigate 會等到追蹤物件生命周期結束後，才向你的生成式 AI 提供者請求描述。"
+      "aiTips": "HighOnSwift 會等到追蹤物件生命周期結束後，才向你的生成式 AI 提供者請求描述。"
     },
     "editLPR": {
       "descNoLabel": "為此追蹤物件輸入新的車牌號碼",

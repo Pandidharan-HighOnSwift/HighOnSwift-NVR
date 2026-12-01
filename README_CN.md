@@ -2,7 +2,9 @@
   <img align="center" alt="logo" src="docs/static/img/branding/frigate.png">
 </p>
 
-# Frigate NVR™ - 一个具有实时目标检测的本地 NVR
+# HighOnSwift NVR - 一个具有实时目标检测的本地 NVR
+
+> HighOnSwift NVR 是 [Frigate NVR](https://github.com/blakeblackshear/frigate) 的分支项目，与 Frigate, Inc. 无关联，也未获得其认可。
 
 <a href="https://hosted.weblate.org/engage/frigate-nvr/-/zh_Hans/">
 <img src="https://hosted.weblate.org/widget/frigate-nvr/-/zh_Hans/svg-badge.svg" alt="翻译状态" />

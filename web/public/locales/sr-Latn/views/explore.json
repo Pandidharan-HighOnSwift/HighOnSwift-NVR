@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Istraži - Frigate",
+  "documentTitle": "Istraži - HighOnSwift",
   "generativeAI": "Generativni AI",
   "exploreMore": "Istražite više objekata tipa {{label}}",
   "exploreIsUnavailable": {
@@ -16,7 +16,7 @@
       }
     },
     "downloadingModels": {
-      "context": "Frigate preuzima neophodne modele ugnježdenih podataka kako bi podržao funkciju semantičke pretrage. Ovo može potrajati nekoliko minuta u zavisnosti od brzine vaše mrežne veze.",
+      "context": "HighOnSwift preuzima neophodne modele ugnježdenih podataka kako bi podržao funkciju semantičke pretrage. Ovo može potrajati nekoliko minuta u zavisnosti od brzine vaše mrežne veze.",
       "setup": {
         "visionModel": "Vizuelni model",
         "visionModelFeatureExtractor": "Ekstraktor funkcija vizuelnog modela",
@@ -26,7 +26,7 @@
       "tips": {
         "context": "Možda ćete želeti da ponovo indeksirate ugnježdene podatke (embeddings) vaših praćenih objekata kada se modeli preuzmu."
       },
-      "error": "Došlo je do greške. Proverite Frigate dnevnike."
+      "error": "Došlo je do greške. Proverite HighOnSwift dnevnike."
     }
   },
   "trackedObjectDetails": "Detalji o praćenom objektu",
@@ -101,7 +101,7 @@
         "mismatch_one": "{{count}} nedostupan objekat je detektovan i uključen u ovu stavku pregleda. Ti objekti ili nisu ispunili uslove za upozorenje ili detekciju, ili su već očišćeni/obrisani.",
         "mismatch_few": "{{count}} nedostupana objekta su detektovana i uključena u ovu stavku pregleda. Ti objekti ili nisu ispunili uslove za upozorenje ili detekciju, ili su već očišćeni/obrisani.",
         "mismatch_other": "{{count}} nedostupanih objekata je detektovano i uključeno u ovu stavku pregleda. Ti objekti ili nisu ispunili uslove za upozorenje ili detekciju, ili su već očišćeni/obrisani.",
-        "hasMissingObjects": "Prilagodite vašu konfiguraciju ako želite da Frigate čuva praćene objekte za sledeće oznake: <em>{{objects}}</em>"
+        "hasMissingObjects": "Prilagodite vašu konfiguraciju ako želite da HighOnSwift čuva praćene objekte za sledeće oznake: <em>{{objects}}</em>"
       },
       "toast": {
         "success": {
@@ -109,7 +109,7 @@
           "updatedSublabel": "Podoznaka je uspešno ažurirana.",
           "updatedLPR": "Registarska tablica je uspešno ažurirana.",
           "updatedAttributes": "Atributi su uspešno ažurirani.",
-          "audioTranscription": "Uspešno je zatražena transkripcija zvuka. U zavisnosti od brzine vašeg Frigate servera, transkripcija može potrajati."
+          "audioTranscription": "Uspešno je zatražena transkripcija zvuka. U zavisnosti od brzine vašeg HighOnSwift servera, transkripcija može potrajati."
         },
         "error": {
           "regenerate": "Neuspelo pozivanje provajdera {{provider}} za novi opis: {{errorMessage}}",
@@ -162,7 +162,7 @@
     "description": {
       "label": "Opis",
       "placeholder": "Opis praćenog objekta",
-      "aiTips": "Frigate neće zatražiti opis od vašeg provajdera generativne veštačke inteligencije dok se životni ciklus praćenog objekta ne završi."
+      "aiTips": "HighOnSwift neće zatražiti opis od vašeg provajdera generativne veštačke inteligencije dok se životni ciklus praćenog objekta ne završi."
     },
     "expandRegenerationMenu": "Proširi meni za ponovno generisanje",
     "regenerateFromSnapshot": "Ponovo generiši iz snimka kadra",

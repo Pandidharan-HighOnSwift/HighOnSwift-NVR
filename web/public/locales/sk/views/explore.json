@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Preskúmať - Frigate",
+  "documentTitle": "Preskúmať - HighOnSwift",
   "generativeAI": "Generatívna AI",
   "details": {
     "timestamp": "Časová pečiatka",
@@ -14,14 +14,14 @@
         "mismatch_one": "Bol zistený a zahrnutý do tejto položky kontroly nedostupný objekt ({{count}}). Tieto objekty buď neboli kvalifikované ako upozornenie alebo detekcia, alebo už boli vyčistené/odstránené.",
         "mismatch_few": "Bolo zistených a zahrnutých do tejto položky kontroly {{count}} nedostupných objektov. Tieto objekty buď neboli kvalifikované ako upozornenie alebo detekcia, alebo už boli vyčistené/odstránené.",
         "mismatch_other": "Bolo zistených a zahrnutých do tejto položky kontroly {{count}} nedostupných objektov. Tieto objekty buď neboli kvalifikované ako upozornenie alebo detekcia, alebo už boli vyčistené/odstránené.",
-        "hasMissingObjects": "Upravte si konfiguráciu, ak chcete, aby Frigate ukladal sledované objekty pre nasledujúce označenia: <em>{{objects}}<em>"
+        "hasMissingObjects": "Upravte si konfiguráciu, ak chcete, aby HighOnSwift ukladal sledované objekty pre nasledujúce označenia: <em>{{objects}}<em>"
       },
       "toast": {
         "success": {
           "regenerate": "Od poskytovateľa {{provider}} bol vyžiadaný nový popis. V závislosti od rýchlosti vášho poskytovateľa môže jeho obnovenie chvíľu trvať.",
           "updatedSublabel": "Podštítok bol úspešne aktualizovaný.",
           "updatedLPR": "ŠPZ bola úspešne aktualizovaná.",
-          "audioTranscription": "Úspešne požiadané o prepis zvuku. V závislosti od rýchlosti vášho servera Frigate môže dokončenie prepisu trvať určitý čas."
+          "audioTranscription": "Úspešne požiadané o prepis zvuku. V závislosti od rýchlosti vášho servera HighOnSwift môže dokončenie prepisu trvať určitý čas."
         },
         "error": {
           "regenerate": "Nepodarilo sa zavolať od {{provider}} pre nový popis: {{errorMessage}}",
@@ -66,7 +66,7 @@
     },
     "description": {
       "placeholder": "Popis sledovaného objektu",
-      "aiTips": "Frigate si od vášho poskytovateľa generatívnej umelej inteligencie nevyžiada popis, kým sa neukončí životný cyklus sledovaného objektu.",
+      "aiTips": "HighOnSwift si od vášho poskytovateľa generatívnej umelej inteligencie nevyžiada popis, kým sa neukončí životný cyklus sledovaného objektu.",
       "label": "Popis"
     },
     "expandRegenerationMenu": "Rozbaľte ponuku regenerácie",
@@ -92,7 +92,7 @@
       }
     },
     "downloadingModels": {
-      "context": "Frigate sťahuje potrebné modely vkladania na podporu funkcie sémantického vyhľadávania. V závislosti od rýchlosti vášho sieťového pripojenia to môže trvať niekoľko minút.",
+      "context": "HighOnSwift sťahuje potrebné modely vkladania na podporu funkcie sémantického vyhľadávania. V závislosti od rýchlosti vášho sieťového pripojenia to môže trvať niekoľko minút.",
       "setup": {
         "visionModel": "Model vízie",
         "visionModelFeatureExtractor": "Extraktor prvkov modelu videnia",

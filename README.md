@@ -2,7 +2,9 @@
   <img align="center" alt="logo" src="docs/static/img/branding/frigate.png">
 </p>
 
-# Frigate NVR™ - Realtime Object Detection for IP Cameras
+# HighOnSwift NVR - Realtime Object Detection for IP Cameras
+
+> HighOnSwift NVR is a fork of [Frigate NVR](https://github.com/blakeblackshear/frigate). It is not affiliated with or endorsed by Frigate, Inc.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

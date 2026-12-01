@@ -44,9 +44,9 @@
     "trackedPoint": "Praćena tačka",
     "clickToSeek": "Kliknite da premotate na ovo vreme"
   },
-  "documentTitle": "Pregled - Frigate",
+  "documentTitle": "Pregled - HighOnSwift",
   "recordings": {
-    "documentTitle": "Snimci - Frigate",
+    "documentTitle": "Snimci - HighOnSwift",
     "invalidSharedLink": "Nije moguće otvoriti vezu ka snimku sa vremenskom oznakom zbog greške u parsiranju.",
     "invalidSharedCamera": "Nije moguće otvoriti vezu ka snimku sa vremenskom oznakom zbog nepoznate ili neovlašćene kamere."
   },

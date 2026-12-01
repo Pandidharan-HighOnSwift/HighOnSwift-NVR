@@ -1,10 +1,10 @@
 {
   "restart": {
-    "title": "Da li ste sigurni da želite da ponovo pokrenete Frigate?",
-    "description": "Ovo će nakratko zaustaviti Frigate dok se ponovo pokreće.",
+    "title": "Da li ste sigurni da želite da ponovo pokrenete HighOnSwift?",
+    "description": "Ovo će nakratko zaustaviti HighOnSwift dok se ponovo pokreće.",
     "button": "Ponovo pokreni",
     "restarting": {
-      "title": "Frigate se ponovo pokreće",
+      "title": "HighOnSwift se ponovo pokreće",
       "content": "Ova stranica će se ponovo učitati za {{countdown}} sekundi.",
       "button": "Osveži odmah"
     }
@@ -17,7 +17,7 @@
       },
       "review": {
         "question": {
-          "label": "Potvrdite ovu oznaku za Frigate Plu",
+          "label": "Potvrdite ovu oznaku za HighOnSwift Plu",
           "ask_a": "Da li je ovaj objekat <code>{{label}}</code>?",
           "ask_an": "Da li je ovaj objekat <code>{{label}}</code>?",
           "ask_full": "Da li je ovaj objekat <code>{{untranslatedLabel}}</code> ({{translatedLabel}})?"
@@ -182,10 +182,10 @@
     "shareTimestamp": {
       "label": "Deli vremensku oznaku",
       "title": "Deli vremensku oznaku",
-      "description": "Podelite URL sa vremenskom oznakom trenutne pozicije plejera ili izaberite prilagođenu vremensku oznaku. Napomena: ovo nije javni URL za deljenje i dostupan je samo korisnicima koji imaju pristup Frigate-u i ovoj kameri.",
+      "description": "Podelite URL sa vremenskom oznakom trenutne pozicije plejera ili izaberite prilagođenu vremensku oznaku. Napomena: ovo nije javni URL za deljenje i dostupan je samo korisnicima koji imaju pristup HighOnSwift-u i ovoj kameri.",
       "custom": "Prilagođena vremenska oznaka",
       "button": "URL za deljenje vremenske oznake",
-      "shareTitle": "Frigate pregled vremenske oznake: {{camera}}"
+      "shareTitle": "HighOnSwift pregled vremenske oznake: {{camera}}"
     },
     "confirmDelete": {
       "title": "Potvrdite brisanje",

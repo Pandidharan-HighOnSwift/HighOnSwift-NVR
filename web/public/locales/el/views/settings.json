@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "default": "Ρυθμίσεις - Frigate",
-    "authentication": "Ρυθμίσεις ελέγχου ταυτοποίησης - Frigate",
-    "enrichments": "Ρυθμίσεις εμπλουτισμού - Frigate",
-    "masksAndZones": "Ρυθμίσεις Μασκών και Ζωνών - Frigate",
-    "motionTuner": "Ρύθμιση Κίνησης - Frigate",
-    "object": "Επίλυση σφαλμάτων - Frigate",
-    "general": "Ρυθμίσεις UI - Frigate",
-    "frigatePlus": "Ρυθμίσεις Frigate+ - Frigate",
+    "default": "Ρυθμίσεις - HighOnSwift",
+    "authentication": "Ρυθμίσεις ελέγχου ταυτοποίησης - HighOnSwift",
+    "enrichments": "Ρυθμίσεις εμπλουτισμού - HighOnSwift",
+    "masksAndZones": "Ρυθμίσεις Μασκών και Ζωνών - HighOnSwift",
+    "motionTuner": "Ρύθμιση Κίνησης - HighOnSwift",
+    "object": "Επίλυση σφαλμάτων - HighOnSwift",
+    "general": "Ρυθμίσεις UI - HighOnSwift",
+    "frigatePlus": "Ρυθμίσεις Frigate+ - HighOnSwift",
     "notifications": "Ρυθμίσεις Ειδοποιήσεων",
-    "cameraManagement": "Διαχείριση καμερών - Frigate",
-    "cameraReview": "Ρυθμίσεις αξιολόγησης κάμερας - Frigate"
+    "cameraManagement": "Διαχείριση καμερών - HighOnSwift",
+    "cameraReview": "Ρυθμίσεις αξιολόγησης κάμερας - HighOnSwift"
   },
   "masksAndZones": {
     "zones": {

@@ -14,8 +14,8 @@
       "context": "Explorar puede usarse después de que las incrustaciones de objetos rastreados hayan terminado de reindexarse."
     },
     "downloadingModels": {
-      "context": "Frigate está descargando los modelos de incrustaciones necesarios para soportar la función de Búsqueda Semántica. Esto puede tomar varios minutos dependiendo de la velocidad de tu conexión de red.",
-      "error": "Ha ocurrido un error. Revisa los registros de Frigate.",
+      "context": "HighOnSwift está descargando los modelos de incrustaciones necesarios para soportar la función de Búsqueda Semántica. Esto puede tomar varios minutos dependiendo de la velocidad de tu conexión de red.",
+      "error": "Ha ocurrido un error. Revisa los registros de HighOnSwift.",
       "setup": {
         "visionModelFeatureExtractor": "Extractor de características del modelo de visión",
         "visionModel": "Modelo de visión",
@@ -41,7 +41,7 @@
           "updatedSublabel": "Subetiqueta actualizada con éxito.",
           "regenerate": "Se ha solicitado una nueva descripción a {{provider}}. Dependiendo de la velocidad de tu proveedor, la nueva descripción puede tardar algún tiempo en regenerarse.",
           "updatedLPR": "Matrícula actualizada con éxito.",
-          "audioTranscription": "Se solicitó correctamente la transcripción de audio. Dependiendo de la velocidad de su servidor Frigate, la transcripción puede tardar un tiempo.",
+          "audioTranscription": "Se solicitó correctamente la transcripción de audio. Dependiendo de la velocidad de su servidor HighOnSwift, la transcripción puede tardar un tiempo.",
           "updatedAttributes": "Atributos actualizados correctamente."
         },
         "error": {
@@ -56,7 +56,7 @@
         "mismatch_one": "Se detectó y se incluyó en este elemento de revisión un objeto {{count}} no disponible. Esos objetos no calificaron como alerta o detección o ya han sido limpiados/eliminados.",
         "mismatch_many": "Se detectaron y se incluyeron en este elemento de revisión {{count}} objetos no disponibles. Esos objetos no calificaron como alerta o detección o ya han sido limpiados/eliminados.",
         "mismatch_other": "Se detectaron y se incluyeron en este elemento de revisión {{count}} objetos no disponibles. Esos objetos no calificaron como alerta o detección o ya han sido limpiados/eliminados.",
-        "hasMissingObjects": "Ajusta tu configuración si quieres que Frigate guarde los objetos rastreados para las siguientes etiquetas: <em>{{objects}}</em>"
+        "hasMissingObjects": "Ajusta tu configuración si quieres que HighOnSwift guarde los objetos rastreados para las siguientes etiquetas: <em>{{objects}}</em>"
       }
     },
     "topScore": {
@@ -64,7 +64,7 @@
       "info": "La puntuación máxima es la mediana más alta para el objeto rastreado, por lo que puede diferir de la puntuación mostrada en la miniatura del resultado de búsqueda."
     },
     "description": {
-      "aiTips": "Frigate no solicitará una descripción a tu proveedor de Inteligencia Artificial Generativa hasta que el ciclo de vida del objeto rastreado haya terminado.",
+      "aiTips": "HighOnSwift no solicitará una descripción a tu proveedor de Inteligencia Artificial Generativa hasta que el ciclo de vida del objeto rastreado haya terminado.",
       "placeholder": "Descripción del objeto rastreado",
       "label": "Descripción"
     },
@@ -114,7 +114,7 @@
     },
     "scoreInfo": "Información de confianza"
   },
-  "documentTitle": "Explorar - Frigate",
+  "documentTitle": "Explorar - HighOnSwift",
   "trackedObjectDetails": "Detalles del objeto rastreado",
   "type": {
     "snapshot": "captura instantánea",

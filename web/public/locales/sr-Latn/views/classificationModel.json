@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Klasifikacioni modeli - Frigate",
+  "documentTitle": "Klasifikacioni modeli - HighOnSwift",
   "disabled": "Onemogućeno",
   "details": {
     "scoreInfo": "Rezultat predstavlja prosečnu pouzdanost klasifikacije kroz sve detekcije ovog objekta.",
@@ -45,7 +45,7 @@
       "deleteCategoryFailed": "Brisanje klase nije uspelo: {{errorMessage}}",
       "deleteModelFailed": "Brisanje modela nije uspelo: {{errorMessage}}",
       "categorizeFailed": "Kategorizacija slike nije uspela: {{errorMessage}}",
-      "trainingFailed": "Treniranje modela nije uspelo. Proverite Frigate dnevnike za detalje.",
+      "trainingFailed": "Treniranje modela nije uspelo. Proverite HighOnSwift dnevnike za detalje.",
       "trainingFailedToStart": "Pokretanje treniranja modela nije uspelo: {{errorMessage}}",
       "updateModelFailed": "Ažuriranje modela nije uspelo: {{errorMessage}}",
       "renameCategoryFailed": "Preimenovanje klase nije uspelo: {{errorMessage}}",
@@ -186,7 +186,7 @@
       "allImagesRequired_other": "Molimo klasifikujte sve slike. Preostala je još {{count}} slika.",
       "generating": {
         "title": "Generisanje uzoraka slika",
-        "description": "Frigate preuzima reprezentativne slike iz vaših snimaka. Ovo može potrajati..."
+        "description": "HighOnSwift preuzima reprezentativne slike iz vaših snimaka. Ovo može potrajati..."
       },
       "training": {
         "title": "Treniranje modela",

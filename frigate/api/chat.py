@@ -386,7 +386,7 @@ async def _execute_find_similar_objects(
             "error": "semantic_search_disabled",
             "message": (
                 "Semantic search must be enabled to find similar objects. "
-                "Enable it in the Frigate config under semantic_search."
+                "Enable it in the HighOnSwift config under semantic_search."
             ),
         }
 
@@ -1457,7 +1457,7 @@ async def _execute_pending_tools(
     summary="Chat completion with tool calling",
     description=(
         "Send a chat message to the configured GenAI provider with tool calling support. "
-        "The LLM can call Frigate tools to answer questions about your cameras and events."
+        "The LLM can call HighOnSwift tools to answer questions about your cameras and events."
     ),
 )
 async def chat_completion(

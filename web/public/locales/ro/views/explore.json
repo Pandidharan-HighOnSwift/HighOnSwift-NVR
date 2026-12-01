@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Căutare - Frigate",
+  "documentTitle": "Căutare - HighOnSwift",
   "generativeAI": "AI Generativ",
   "exploreIsUnavailable": {
     "title": "Explorarea este Indisponibila",
@@ -15,7 +15,7 @@
       "context": "Funcția de căutare poate fi utilizată după ce reindexarea obiectelor înglobate este finalizată."
     },
     "downloadingModels": {
-      "context": "Frigate descarcă modelele de înglobare necesare pentru a susține funcția de Căutare Semantică. Acest lucru poate dura câteva minute, în funcție de viteza conexiunii rețelei dvs.",
+      "context": "HighOnSwift descarcă modelele de înglobare necesare pentru a susține funcția de Căutare Semantică. Acest lucru poate dura câteva minute, în funcție de viteza conexiunii rețelei dvs.",
       "setup": {
         "visionModel": "Model viziune",
         "visionModelFeatureExtractor": "Extractor de caracteristici pentru modelul de viziune",
@@ -25,7 +25,7 @@
       "tips": {
         "context": "S-ar putea să dorești să reindexezi înglobările obiectelor urmărite odată ce modelele sunt descărcate."
       },
-      "error": "A apărut o eroare. Verifică jurnalele Frigate."
+      "error": "A apărut o eroare. Verifică jurnalele HighOnSwift."
     }
   },
   "type": {
@@ -51,14 +51,14 @@
         "mismatch_one": "{{count}} obiect indisponibil a fost detectat și inclus în acest element de revizuire. Acest obiect fie nu s-a calificat ca alertă sau detecție, fie a fost deja curățat/șters.",
         "mismatch_few": "{{count}} obiecte indisponibile au fost detectate și incluse în acest element de revizuire. Aceste obiecte fie nu s-au calificat ca alertă sau detecție, fie au fost deja curățate/șterse.",
         "mismatch_other": "{{count}} de obiecte indisponibile au fost detectate și incluse în acest element de revizuire. Aceste obiecte fie nu s-au calificat ca alertă sau detecție, fie au fost deja curățate/șterse.",
-        "hasMissingObjects": "Ajustează-ți configurația dacă vrei ca Frigate să salveze obiectele urmărite pentru următoarele etichete: <em>{{objects}}</em>"
+        "hasMissingObjects": "Ajustează-ți configurația dacă vrei ca HighOnSwift să salveze obiectele urmărite pentru următoarele etichete: <em>{{objects}}</em>"
       },
       "toast": {
         "success": {
           "regenerate": "O nouă descriere a fost solicitată de la {{provider}}. În funcție de viteza furnizorului tău, regenerarea noii descrieri poate dura ceva timp.",
           "updatedSublabel": "Subeticheta a fost actualizată cu succes.",
           "updatedLPR": "Plăcuța de înmatriculare a fost actualizată cu succes.",
-          "audioTranscription": "Transcrierea audio a fost solicitată cu succes. În funcție de viteza serverului dumneavoastră Frigate, transcrierea poate dura ceva timp până la finalizare.",
+          "audioTranscription": "Transcrierea audio a fost solicitată cu succes. În funcție de viteza serverului dumneavoastră HighOnSwift, transcrierea poate dura ceva timp până la finalizare.",
           "updatedAttributes": "Atributele au fost actualizate cu succes."
         },
         "error": {
@@ -107,7 +107,7 @@
     "description": {
       "label": "Descriere",
       "placeholder": "Descrierea obiectului urmărit",
-      "aiTips": "Frigate nu va solicita o descriere de la furnizorul tău de AI până când ciclul de viață al obiectului urmărit nu se încheie."
+      "aiTips": "HighOnSwift nu va solicita o descriere de la furnizorul tău de AI până când ciclul de viață al obiectului urmărit nu se încheie."
     },
     "expandRegenerationMenu": "Extinde meniul de regenerare",
     "regenerateFromSnapshot": "Regenerează din snapshot",

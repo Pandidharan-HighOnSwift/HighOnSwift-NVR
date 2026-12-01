@@ -37,7 +37,7 @@
     "second_many": "{{time}} segundos",
     "second_other": "{{time}} segundos",
     "untilForTime": "Até {{time}}",
-    "untilForRestart": "Até que o Frigate reinicie.",
+    "untilForRestart": "Até que o HighOnSwift reinicie.",
     "untilRestart": "Até reiniciar",
     "ago": "há {{timeAgo}}",
     "d": "{{time}}d",
@@ -249,7 +249,7 @@
       "title": "Documentação",
       "label": "Documentação do Frigate"
     },
-    "restart": "Reiniciar Frigate",
+    "restart": "Reiniciar HighOnSwift",
     "live": {
       "title": "Ao vivo",
       "allCameras": "Todas as Câmaras",
@@ -286,7 +286,7 @@
     "admin": "Administrador",
     "viewer": "Visualizador",
     "title": "Função",
-    "desc": "Os administradores têm acesso completo a todas as funcionalidades da IU do Frigate. Os visualizadores estão limitados a visualizar as câmeras, rever itens, e o histórico de gravaçoes na IU."
+    "desc": "Os administradores têm acesso completo a todas as funcionalidades da IU do HighOnSwift. Os visualizadores estão limitados a visualizar as câmeras, rever itens, e o histórico de gravaçoes na IU."
   },
   "toast": {
     "copyUrlToClipboard": "URL copiado para a área de transferência.",
@@ -300,12 +300,12 @@
     }
   },
   "accessDenied": {
-    "documentTitle": "Frigate - Acesso Negado",
+    "documentTitle": "HighOnSwift - Acesso Negado",
     "title": "Acesso Negado",
     "desc": "Não tem permissão para ver esta página."
   },
   "notFound": {
-    "documentTitle": "Frigate - Não Encontrado",
+    "documentTitle": "HighOnSwift - Não Encontrado",
     "desc": "Página não encontrada",
     "title": "404"
   },
@@ -321,7 +321,7 @@
   },
   "field": {
     "optional": "Opcional",
-    "internalID": "o Frigate utiliza o ID na configuração e no banco de dados"
+    "internalID": "o HighOnSwift utiliza o ID na configuração e no banco de dados"
   },
   "no_items": "Sem elementos",
   "validation_errors": "Erros de validação",

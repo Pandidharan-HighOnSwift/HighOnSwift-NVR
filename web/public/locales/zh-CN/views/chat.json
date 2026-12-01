@@ -1,6 +1,6 @@
 {
-    "documentTitle": "聊天 - Frigate",
-    "title": "Frigate 聊天",
+    "documentTitle": "聊天 - HighOnSwift",
+    "title": "HighOnSwift 聊天",
     "subtitle": "你的摄像头管理与智能分析 AI 助手",
     "placeholder": "尝试问我任何事儿…",
     "error": "出现错误，请稍后重试。",
@@ -77,7 +77,7 @@
     },
     "approval": {
         "title": "允许 {{tool}} 吗？",
-        "desc": "此操作会更改 Frigate 中的内容。请先查看详情，再决定是否允许。",
+        "desc": "此操作会更改 HighOnSwift 中的内容。请先查看详情，再决定是否允许。",
         "approve": "允许",
         "always_allow": "始终允许",
         "reject": "拒绝",

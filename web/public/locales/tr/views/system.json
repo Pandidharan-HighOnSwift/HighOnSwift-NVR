@@ -1,16 +1,16 @@
 {
   "documentTitle": {
     "logs": {
-      "frigate": "Frigate Günlükleri - Frigate",
-      "go2rtc": "Go2RTC Günlükleri - Frigate",
-      "nginx": "Nginx Günlükleri - Frigate",
-      "websocket": "Mesaj Günlükleri - Frigate"
+      "frigate": "HighOnSwift Günlükleri - HighOnSwift",
+      "go2rtc": "Go2RTC Günlükleri - HighOnSwift",
+      "nginx": "Nginx Günlükleri - HighOnSwift",
+      "websocket": "Mesaj Günlükleri - HighOnSwift"
     },
-    "general": "Genel İstatistikler - Frigate",
-    "storage": "Depolama İstatistikleri - Frigate",
-    "cameras": "Kamera İstatistikleri - Frigate",
-    "enrichments": "Zenginleştirme İstatistikleri - Frigate",
-    "health": "Sağlık - Frigate"
+    "general": "Genel İstatistikler - HighOnSwift",
+    "storage": "Depolama İstatistikleri - HighOnSwift",
+    "cameras": "Kamera İstatistikleri - HighOnSwift",
+    "enrichments": "Zenginleştirme İstatistikleri - HighOnSwift",
+    "health": "Sağlık - HighOnSwift"
   },
   "metrics": "Sistem metrikleri",
   "general": {
@@ -78,13 +78,13 @@
     "recordings": {
       "title": "Kayıtlar",
       "earliestRecording": "Mevcut en erken kayıt:",
-      "tips": "Bu değer Frigate veritabanındaki kayıtların kullandığı toplam depolama alanını ifade eder. Frigate, diskinizdeki tüm dosyaların alan kullanımını takip etmez."
+      "tips": "Bu değer HighOnSwift veritabanındaki kayıtların kullandığı toplam depolama alanını ifade eder. HighOnSwift, diskinizdeki tüm dosyaların alan kullanımını takip etmez."
     },
     "cameraStorage": {
       "title": "Kamera Depolaması",
       "camera": "Kamera",
       "unused": {
-        "tips": "Eğer sürücünüzde Frigate'in kayıtları dışında dosyalar varsa bu değer boş alanı doğru olarak göstermeyebilir. Frigate kendi kayıtları dışındaki depolama kullanımını takip etmez.",
+        "tips": "Eğer sürücünüzde HighOnSwift'in kayıtları dışında dosyalar varsa bu değer boş alanı doğru olarak göstermeyebilir. HighOnSwift kendi kayıtları dışındaki depolama kullanımını takip etmez.",
         "title": "Kullanılmayan"
       },
       "percentageOfTotalUsed": "Yüzde",
@@ -281,7 +281,7 @@
     "title": "Sağlık",
     "notices": {
       "title": "Bilgilendirmeler",
-      "empty": "Frigate kurulumunuz sağlıklı",
+      "empty": "HighOnSwift kurulumunuz sağlıklı",
       "openSettings": "Ayarları aç",
       "openLink": "Bağlantıyı aç",
       "noMatches": "Filtreye uygun bilgilendirme yok",
@@ -302,7 +302,7 @@
         "update_available": "Frigate {{version}} sürümü çıkmış",
         "ffmpeg_high_cpu": "FFmpeg CPU kullanımı yüksek (ortalama %{{cpu}})",
         "detect_high_cpu": "Algılama CPU kullanımı yüksek (ortalama %{{cpu}})",
-        "object_processing_behind": "Takipli nesneler eş zamanlı işlenemediği için kamera kareleri atlandı. CPU kullanımını kontrol edin. Konteyner ya da sanal makine (VM) üzerindeki CPU limitleri veya sabitlemeleri (pinning) de Frigate'e çok az CPU bırakıyor olabilir",
+        "object_processing_behind": "Takipli nesneler eş zamanlı işlenemediği için kamera kareleri atlandı. CPU kullanımını kontrol edin. Konteyner ya da sanal makine (VM) üzerindeki CPU limitleri veya sabitlemeleri (pinning) de HighOnSwift'e çok az CPU bırakıyor olabilir",
         "analytics_prompt": "Geliştiricilerin Frigate'i iyileştirmesine yardımcı olmak için anonim kullanım istatistiklerini paylaşmayı düşünebilirsiniz"
       },
       "streamPrefix": "{{index}}. yayın: {{message}}",
@@ -342,7 +342,7 @@
       "nothingConfigured": "Hiçbir şey yapılandırılmamış",
       "allCameras": "Tüm kameralar",
       "probeUnavailable": "Donanım tespiti kullanılamıyor",
-      "justStarted": "Frigate başladı",
+      "justStarted": "HighOnSwift başladı",
       "deviceNotFound": "{{devices}} bu sistemde bulunamadı",
       "detectorNotRunning": "Algılayıcı işlemi çalışmıyor",
       "inferenceVerySlow": "Çıkarım çok yavaş ({{speed}} ms)",

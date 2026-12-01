@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "storage": "Lagringsstatistik - Frigate",
-    "general": "Allmän statistik - Frigate",
-    "cameras": "Kamerastatistik - Frigate",
+    "storage": "Lagringsstatistik - HighOnSwift",
+    "general": "Allmän statistik - HighOnSwift",
+    "cameras": "Kamerastatistik - HighOnSwift",
     "logs": {
-      "frigate": "Frigate-loggar - Frigate",
-      "go2rtc": "go2rtc-loggar - Frigate",
-      "nginx": "Nginx-loggar - Frigate",
-      "websocket": "Meddelandeloggar - Frigate"
+      "frigate": "HighOnSwift-loggar - HighOnSwift",
+      "go2rtc": "go2rtc-loggar - HighOnSwift",
+      "nginx": "Nginx-loggar - HighOnSwift",
+      "websocket": "Meddelandeloggar - HighOnSwift"
     },
-    "enrichments": "Berikningsstatistik - Frigate",
-    "health": "Systemhälsa - Frigate"
+    "enrichments": "Berikningsstatistik - HighOnSwift",
+    "health": "Systemhälsa - HighOnSwift"
   },
   "logs": {
     "copy": {
@@ -130,7 +130,7 @@
       "bandwidth": "Bandbredd",
       "unused": {
         "title": "Oanvänt",
-        "tips": "Det här värdet kanske inte korrekt motsvarar det lediga utrymme som är tillgängligt för Frigate om hårddisken även innehåller andra filer än Frigates inspelningar. Frigate spårar inte lagringsanvändning utanför sina egna inspelningar."
+        "tips": "Det här värdet kanske inte korrekt motsvarar det lediga utrymme som är tillgängligt för HighOnSwift om hårddisken även innehåller andra filer än HighOnSwifts inspelningar. HighOnSwift spårar inte lagringsanvändning utanför sina egna inspelningar."
       },
       "title": "Kameralagring",
       "camera": "Kamera",
@@ -144,7 +144,7 @@
     "overview": "Översikt",
     "recordings": {
       "title": "Inspelningar",
-      "tips": "Detta värde representerar den totala lagringsmängden som används av inspelningarna i Frigates databas. Frigate spårar inte lagringsanvändningen för alla filer på din disk.",
+      "tips": "Detta värde representerar den totala lagringsmängden som används av inspelningarna i HighOnSwifts databas. HighOnSwift spårar inte lagringsanvändningen för alla filer på din disk.",
       "earliestRecording": "Tidigast tillgängliga inspelning:"
     },
     "shm": {
@@ -281,7 +281,7 @@
     "title": "Systemhälsa",
     "notices": {
       "title": "Meddelanden",
-      "empty": "Frigate-installationen fungerar som den ska",
+      "empty": "HighOnSwift-installationen fungerar som den ska",
       "openSettings": "Öppna inställningar",
       "openLink": "Öppna länk",
       "noMatches": "Inga meddelanden matchar filtret",
@@ -302,7 +302,7 @@
         "update_available": "Frigate {{version}} är tillgänglig",
         "ffmpeg_high_cpu": "FFmpeg använder mycket CPU ({{cpu}} % i genomsnitt)",
         "detect_high_cpu": "Detekteringen använder mycket CPU ({{cpu}} % i genomsnitt)",
-        "object_processing_behind": "Bearbetningen av spårade objekt hann inte med, så kamerabildrutor tappades. Kontrollera CPU-användningen och om CPU-gränser eller processorbindning för behållaren eller VM:n ger Frigate för lite CPU",
+        "object_processing_behind": "Bearbetningen av spårade objekt hann inte med, så kamerabildrutor tappades. Kontrollera CPU-användningen och om CPU-gränser eller processorbindning för behållaren eller VM:n ger HighOnSwift för lite CPU",
         "analytics_prompt": "Överväg att dela anonym användningsstatistik för att hjälpa utvecklarna att förbättra Frigate"
       },
       "streamPrefix": "Ström {{index}}: {{message}}",
@@ -342,7 +342,7 @@
       "nothingConfigured": "Ingenting har konfigurerats",
       "allCameras": "Alla kameror",
       "probeUnavailable": "Maskinvaruidentifiering är inte tillgänglig",
-      "justStarted": "Frigate har just startat",
+      "justStarted": "HighOnSwift har just startat",
       "deviceNotFound": "{{devices}} hittades inte på det här systemet",
       "detectorNotRunning": "Detektorprocessen körs inte",
       "inferenceVerySlow": "Inferens är mycket långsam ({{speed}} ms)",

@@ -1,6 +1,6 @@
 {
-    "documentTitle": "Ćaskanje - Frigate",
-    "title": "Frigate ćaskanje",
+    "documentTitle": "Ćaskanje - HighOnSwift",
+    "title": "HighOnSwift ćaskanje",
     "subtitle": "Vaš AI asistent za upravljanje kamerama i uvođenje u detalje",
     "placeholder": "Pitajte bilo šta...",
     "error": "Nešto je pošlo po zlu. Pokušajte ponovo.",
@@ -77,7 +77,7 @@
     },
     "approval": {
         "title": "Odobriti {{tool}}?",
-        "desc": "Ova akcija menja nešto u Frigate-u. Pregledajte detalje pre odobravanja.",
+        "desc": "Ova akcija menja nešto u HighOnSwift-u. Pregledajte detalje pre odobravanja.",
         "approve": "Odobri",
         "always_allow": "Uvek dozvoli",
         "reject": "Odbij",

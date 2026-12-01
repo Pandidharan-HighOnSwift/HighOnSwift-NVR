@@ -3,7 +3,7 @@
     "lastWeek": "Geçen Hafta",
     "thisWeek": "Bu Hafta",
     "lastMonth": "Geçen Ay",
-    "untilForRestart": "Frigate yeniden başlatılana kadar.",
+    "untilForRestart": "HighOnSwift yeniden başlatılana kadar.",
     "untilRestart": "Yeniden başlatmaya kadar",
     "ago": "{{timeAgo}} önce",
     "justNow": "Az önce",
@@ -203,7 +203,7 @@
       "nord": "Kuzey",
       "highcontrast": "Yüksek Kontrast"
     },
-    "restart": "Frigate'i yeniden başlat",
+    "restart": "HighOnSwift'i yeniden başlat",
     "live": {
       "title": "Canlı",
       "allCameras": "Tüm Kameralar",
@@ -252,7 +252,7 @@
     "other": "Diğer"
   },
   "notFound": {
-    "documentTitle": "Bulunamadı - Frigate",
+    "documentTitle": "Bulunamadı - HighOnSwift",
     "desc": "Sayfa bulunamadı",
     "title": "404"
   },
@@ -289,7 +289,7 @@
   "accessDenied": {
     "title": "Erişim Reddedildi",
     "desc": "Bu sayfayı görüntüleme yetkiniz yok.",
-    "documentTitle": "Erişim Reddedildi - Frigate"
+    "documentTitle": "Erişim Reddedildi - HighOnSwift"
   },
   "toast": {
     "copyUrlToClipboard": "URL panoya kopyalandı.",
@@ -307,7 +307,7 @@
     "title": "Rol",
     "viewer": "Görüntüleyici",
     "admin": "Yönetici",
-    "desc": "Yöneticiler Frigate arayüzündeki tüm özelliklere tam erişim sahibidir. Görüntüleyiciler ise yalnızca kameraları, eski görüntüleri ve inceleme öğelerini görüntüleyebilirler."
+    "desc": "Yöneticiler HighOnSwift arayüzündeki tüm özelliklere tam erişim sahibidir. Görüntüleyiciler ise yalnızca kameraları, eski görüntüleri ve inceleme öğelerini görüntüleyebilirler."
   },
   "readTheDocumentation": "Dökümantasyonu oku",
   "list": {
@@ -317,7 +317,7 @@
   },
   "field": {
     "optional": "İsteğe bağlı",
-    "internalID": "Frigate’ın yapılandırma ve veritabanında kullandığı Dahili Kimlik"
+    "internalID": "HighOnSwift’ın yapılandırma ve veritabanında kullandığı Dahili Kimlik"
   },
   "information": {
     "pixels": "{{area}}px"
@@ -331,7 +331,7 @@
     "title": "Bu sayfanın çalışması durdu",
     "desc": "Sayfada beklenmedik bir hata oluştu. Sayfayı yenilemek genelde sorunu çözer. Sürekli devam ederse ayrıntıları kopyalayıp GitHub'da bir tartışmaya iliştirin.",
     "staleTitle": "Yenilenmesi gerekiyor",
-    "staleDesc": "Arayüzün bir kısmı yüklenemedi. Bu genelde sekme açıkken Frigate güncellendiği için olur. Yeni sürümü edinmek için sayfayı yenileyin.",
+    "staleDesc": "Arayüzün bir kısmı yüklenemedi. Bu genelde sekme açıkken HighOnSwift güncellendiği için olur. Yeni sürümü edinmek için sayfayı yenileyin.",
     "partial": "Arayüzün bir kısmının çalışması durdu.",
     "copyDetails": "Ayrıntıları kopyala",
     "copyFailed": "Ayrıntılar panoya kopyalanamadı"

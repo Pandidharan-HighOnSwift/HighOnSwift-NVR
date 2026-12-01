@@ -1,6 +1,6 @@
 {
     "title": "디버그 리플레이",
-    "description": "디버깅을 위해 카메라 녹화본을 다시 재생합니다. 객체 목록에는 감지된 객체의 시간 지연 요약이 표시되며, 메시지 탭에는 리플레이 영상에 대한 Frigate 내부 메시지 스트림이 표시됩니다.",
+    "description": "디버깅을 위해 카메라 녹화본을 다시 재생합니다. 객체 목록에는 감지된 객체의 시간 지연 요약이 표시되며, 메시지 탭에는 리플레이 영상에 대한 HighOnSwift 내부 메시지 스트림이 표시됩니다.",
     "websocket_messages": "메시지",
     "dialog": {
         "title": "디버그 리플레이 시작",
@@ -31,7 +31,7 @@
         "noSessionDesc": "기록(History) 보기 툴바에서 작업(Actions) 버튼을 클릭하고 '디버그 리플레이'를 선택하여 시작하세요.",
         "goToRecordings": "기록으로 이동",
         "preparingClip": "클립 준비 중…",
-        "preparingClipDesc": "Frigate이 선택한 시간 범위의 녹화본을 이어 붙이는 중입니다. 긴 시간 범위의 경우 약 1분 정도 소요될 수 있습니다.",
+        "preparingClipDesc": "HighOnSwift이 선택한 시간 범위의 녹화본을 이어 붙이는 중입니다. 긴 시간 범위의 경우 약 1분 정도 소요될 수 있습니다.",
         "startingCamera": "디버그 리플레이 시작 중…",
         "startError": {
             "title": "디버그 리플레이 시작 실패",
@@ -55,6 +55,6 @@
         "activeTracking": "활성 추적 중",
         "noActiveTracking": "활성 추적 없음",
         "configuration": "설정",
-        "configurationDesc": "디버그 리플레이 카메라의 움직임 감지 및 객체 추적 설정을 미세 조정합니다. Frigate 설정 파일에는 변경 사항이 저장되지 않습니다."
+        "configurationDesc": "디버그 리플레이 카메라의 움직임 감지 및 객체 추적 설정을 미세 조정합니다. HighOnSwift 설정 파일에는 변경 사항이 저장되지 않습니다."
     }
 }

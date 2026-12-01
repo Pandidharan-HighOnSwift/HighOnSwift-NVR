@@ -24,9 +24,9 @@
     "aria": "Выбрати події",
     "noFoundForTimePeriod": "За цей період подій не знайдено."
   },
-  "documentTitle": "Перегляд подiя - Frigate",
+  "documentTitle": "Перегляд подiя - HighOnSwift",
   "recordings": {
-    "documentTitle": "Записи - Frigate"
+    "documentTitle": "Записи - HighOnSwift"
   },
   "calendarFilter": {
     "last24Hours": "Останні 24 години"

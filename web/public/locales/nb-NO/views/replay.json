@@ -1,6 +1,6 @@
 {
     "title": "Feilsøkingsavspilling",
-    "description": "Spill av kameraopptak for feilsøking. Objektlisten viser et tidsforsinket sammendrag av detekterte objekter, og fanen Meldinger viser en strøm av Frigates interne meldinger fra avspillingen.",
+    "description": "Spill av kameraopptak for feilsøking. Objektlisten viser et tidsforsinket sammendrag av detekterte objekter, og fanen Meldinger viser en strøm av HighOnSwifts interne meldinger fra avspillingen.",
     "websocket_messages": "Meldinger",
     "dialog": {
         "title": "Start feilsøkingsavspilling",
@@ -31,7 +31,7 @@
         "noSessionDesc": "Start en feilsøkingsavspilling fra Historikk-visningen ved å klikke på Handlinger-knappen i verktøylinjen og velge Feilsøkingsavspilling.",
         "goToRecordings": "Gå til historikk",
         "preparingClip": "Forbereder klipp…",
-        "preparingClipDesc": "Frigate syr sammen opptak for det valgte tidsrommet. Dette kan ta et minutt for lengre perioder.",
+        "preparingClipDesc": "HighOnSwift syr sammen opptak for det valgte tidsrommet. Dette kan ta et minutt for lengre perioder.",
         "startingCamera": "Starter feilsøkingsavspilling…",
         "startError": {
             "title": "Kunne ikke starte feilsøkingsavspilling",
@@ -55,6 +55,6 @@
         "activeTracking": "Aktiv sporing",
         "noActiveTracking": "Ingen aktiv sporing",
         "configuration": "Konfigurasjon",
-        "configurationDesc": "Finjuster innstillinger for bevegelsesdeteksjon og objektsporing for feilsøkingskameraet. Ingen endringer lagres i din Frigate-konfigurasjonsfil."
+        "configurationDesc": "Finjuster innstillinger for bevegelsesdeteksjon og objektsporing for feilsøkingskameraet. Ingen endringer lagres i din HighOnSwift-konfigurasjonsfil."
     }
 }

@@ -1,6 +1,6 @@
 {
     "title": "Felsökningsuppspelning",
-    "description": "Spela upp kamerainspelningar för felsökning. Objektlistan visar en tidsfördröjd sammanfattning av upptäckta objekt och fliken Meddelanden visar en ström av Frigates interna meddelanden från det uppspelade materialet.",
+    "description": "Spela upp kamerainspelningar för felsökning. Objektlistan visar en tidsfördröjd sammanfattning av upptäckta objekt och fliken Meddelanden visar en ström av HighOnSwifts interna meddelanden från det uppspelade materialet.",
     "websocket_messages": "Meddelanden",
     "dialog": {
         "title": "Starta felsökningsuppspelning",
@@ -31,7 +31,7 @@
         "noSessionDesc": "Starta en felsökningsuppspelning från historikvyn genom att klicka på knappen Åtgärder i verktygsfältet och välja Felsökningsuppspelning.",
         "goToRecordings": "Gå till historik",
         "preparingClip": "Förbereder klipp…",
-        "preparingClipDesc": "Frigate sammanfogar inspelningar för det valda tidsintervallet. Det kan ta en minut för längre intervall.",
+        "preparingClipDesc": "HighOnSwift sammanfogar inspelningar för det valda tidsintervallet. Det kan ta en minut för längre intervall.",
         "startingCamera": "Startar felsökningsuppspelning…",
         "startError": {
             "title": "Det gick inte att starta felsökningsuppspelning",
@@ -55,6 +55,6 @@
         "activeTracking": "Aktiv spårning",
         "noActiveTracking": "Ingen aktiv spårning",
         "configuration": "Konfiguration",
-        "configurationDesc": "Finjustera inställningarna för rörelsedetektering och objektspårning för felsökningsuppspelningskameran. Inga ändringar sparas i Frigates konfigurationsfil."
+        "configurationDesc": "Finjustera inställningarna för rörelsedetektering och objektspårning för felsökningsuppspelningskameran. Inga ändringar sparas i HighOnSwifts konfigurationsfil."
     }
 }

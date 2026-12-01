@@ -1,6 +1,6 @@
 {
-    "documentTitle": "Chat – Frigate",
-    "title": "Chat Frigate",
+    "documentTitle": "Chat – HighOnSwift",
+    "title": "Chat HighOnSwift",
     "subtitle": "Váš AI asistent pro správu kamer a přehled o dění",
     "placeholder": "Zeptejte se na cokoli…",
     "error": "Něco se pokazilo. Zkuste to prosím znovu.",
@@ -77,7 +77,7 @@
     },
     "approval": {
         "title": "Schválit {{tool}}?",
-        "desc": "Tato akce provede změnu ve Frigate. Před schválením zkontrolujte podrobnosti.",
+        "desc": "Tato akce provede změnu ve HighOnSwift. Před schválením zkontrolujte podrobnosti.",
         "approve": "Schválit",
         "always_allow": "Vždy povolit",
         "reject": "Zamítnout",

@@ -10,7 +10,7 @@
     "scoreInfo": "Skor, tüm yüz skorlarının her bir görseldeki yüzün büyüklüğüne göre ağırlıklandırılmış ortalamasıdır.",
     "unknown": "Bilinmiyor"
   },
-  "documentTitle": "Yüz Kütüphanesi - Frigate",
+  "documentTitle": "Yüz Kütüphanesi - HighOnSwift",
   "uploadFaceImage": {
     "title": "Yüz Resmi Yükle",
     "desc": "Yüzleri taramak ve {{pageToggle}} için dahil etmek üzere bir görsel yükleyin"

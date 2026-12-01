@@ -1,14 +1,14 @@
 {
   "documentTitle": {
-    "cameras": "Statistika kamere - Frigate",
-    "storage": "Statistika skladišta - Frigate",
-    "general": "Opća statistika - Frigate",
-    "enrichments": "Statistika bogatstva - Frigate",
+    "cameras": "Statistika kamere - HighOnSwift",
+    "storage": "Statistika skladišta - HighOnSwift",
+    "general": "Opća statistika - HighOnSwift",
+    "enrichments": "Statistika bogatstva - HighOnSwift",
     "logs": {
-      "frigate": "Zapisi Frigate - Frigate",
-      "go2rtc": "Zapisi Go2RTC - Frigate",
-      "nginx": "Zapisi Nginx - Frigate",
-      "websocket": "Zapisi poruka - Frigate"
+      "frigate": "Zapisi HighOnSwift - HighOnSwift",
+      "go2rtc": "Zapisi Go2RTC - HighOnSwift",
+      "nginx": "Zapisi Nginx - HighOnSwift",
+      "websocket": "Zapisi poruka - HighOnSwift"
     }
   },
   "title": "Sistem",
@@ -127,7 +127,7 @@
     "overview": "Pregled",
     "recordings": {
       "title": "Snimci",
-      "tips": "Ova vrijednost predstavlja ukupno skladište koje se koristi za snimke u bazi podataka Frigate. Frigate ne praćenje korišćenje skladišta za sve datoteke na vašem disku.",
+      "tips": "Ova vrijednost predstavlja ukupno skladište koje se koristi za snimke u bazi podataka HighOnSwift. HighOnSwift ne praćenje korišćenje skladišta za sve datoteke na vašem disku.",
       "earliestRecording": "Najstariji dostupni snimak:"
     },
     "shm": {
@@ -147,7 +147,7 @@
       "bandwidth": "Širina pojasa",
       "unused": {
         "title": "Neiskorišćeno",
-        "tips": "Ova vrijednost može nepravilno predstavljati slobodno prostor dostupan Frigate ako imate druge datoteke pohranjene na vašem disku izvan snimaka Frigate. Frigate ne praćenje korišćenje skladišta izvan svojih snimaka."
+        "tips": "Ova vrijednost može nepravilno predstavljati slobodno prostor dostupan HighOnSwift ako imate druge datoteke pohranjene na vašem disku izvan snimaka HighOnSwift. HighOnSwift ne praćenje korišćenje skladišta izvan svojih snimaka."
       }
     }
   },

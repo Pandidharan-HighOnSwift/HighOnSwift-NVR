@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Models de classificació - Frigate",
+  "documentTitle": "Models de classificació - HighOnSwift",
   "button": {
     "deleteClassificationAttempts": "Suprimeix les imatges de classificació",
     "renameCategory": "Reanomena la classe",
@@ -32,7 +32,7 @@
       "deleteImageFailed": "No s'ha pogut suprimir: {{errorMessage}}",
       "deleteCategoryFailed": "No s'ha pogut suprimir la classe: {{errorMessage}}",
       "categorizeFailed": "No s'ha pogut categoritzar la imatge: {{errorMessage}}",
-      "trainingFailed": "Ha fallat l'entrenament del model. Comproveu els registres de Frigate per a més detalls.",
+      "trainingFailed": "Ha fallat l'entrenament del model. Comproveu els registres de HighOnSwift per a més detalls.",
       "deleteModelFailed": "No s'ha pogut suprimir el model: {{errorMessage}}",
       "updateModelFailed": "No s'ha pogut actualitzar el model: {{errorMessage}}",
       "renameCategoryFailed": "No s'ha pogut canviar el nom de la classe: {{errorMessage}}",
@@ -139,7 +139,7 @@
       "selectImagesDescription": "Feu clic a les imatges per a seleccionar-les. Feu clic a Continua quan hàgiu acabat amb aquesta classe.",
       "generating": {
         "title": "S'estan generant imatges de mostra",
-        "description": "Frigate està traient imatges representatives dels vostres enregistraments. Això pot trigar un moment..."
+        "description": "HighOnSwift està traient imatges representatives dels vostres enregistraments. Això pot trigar un moment..."
       },
       "training": {
         "title": "Model d'entrenament",

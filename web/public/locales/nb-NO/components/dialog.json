@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Er du sikker på at du vil starte Frigate på nytt?",
+    "title": "Er du sikker på at du vil starte HighOnSwift på nytt?",
     "button": "Start på nytt",
     "restarting": {
-      "title": "Frigate starter på nytt",
+      "title": "HighOnSwift starter på nytt",
       "button": "Tving omlasting nå",
       "content": "Denne siden vil lastes inn på nytt om {{countdown}} sekunder."
     },
-    "description": "Dette vil stoppe Frigate et øyeblikk mens det starter på nytt."
+    "description": "Dette vil stoppe HighOnSwift et øyeblikk mens det starter på nytt."
   },
   "explore": {
     "plus": {
@@ -176,12 +176,12 @@
       "markAsUnreviewed": "Merk som ikke inspisert"
     },
     "shareTimestamp": {
-      "description": "Del en tidsstemplet URL fra avspillerens nåværende posisjon, eller velg et egendefinert tidsstempel. Merk at dette ikke er en offentlig delingslenke, og at den kun er tilgjengelig for brukere med tilgang til Frigate og dette kameraet.",
+      "description": "Del en tidsstemplet URL fra avspillerens nåværende posisjon, eller velg et egendefinert tidsstempel. Merk at dette ikke er en offentlig delingslenke, og at den kun er tilgjengelig for brukere med tilgang til HighOnSwift og dette kameraet.",
       "custom": "Egendefinert tidsstempel",
       "title": "Del tidsstempel",
       "label": "Del tidsstempel",
       "button": "Del URL med tidsstempel",
-      "shareTitle": "Tidsstempel for Frigate-inspeksjon: {{camera}}"
+      "shareTitle": "Tidsstempel for HighOnSwift-inspeksjon: {{camera}}"
     }
   },
   "imagePicker": {

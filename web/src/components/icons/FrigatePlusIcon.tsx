@@ -16,7 +16,7 @@ const FrigatePlusIcon = forwardRef<HTMLDivElement, FrigatePlusIconProps>(
         className={cn("relative flex items-center", className)}
         onClick={onClick}
       >
-        <Logo className="size-full" />
+        <Logo className="size-full" markOnly />
         <LuPlus className="absolute size-2 translate-x-3 translate-y-3/4" />
       </div>
     );

@@ -131,7 +131,7 @@
       "tips": "Živý náhled je v režimu nízké přenosové rychlosti kvůli načítání do vyrovnávací paměti nebo chybám streamu.",
       "force": {
         "label": "Vynutit režim nízké přenosové rychlosti",
-        "desc": "Vždy přehrávat vestavěný stream Frigate s nízkou přenosovou rychlostí místo vybraného streamu. Funguje na jakémkoli připojení, ale má nižší kvalitu a nemá zvuk."
+        "desc": "Vždy přehrávat vestavěný stream HighOnSwift s nízkou přenosovou rychlostí místo vybraného streamu. Funguje na jakémkoli připojení, ale má nižší kvalitu a nemá zvuk."
       }
     },
     "playInBackground": {
@@ -157,7 +157,7 @@
     },
     "mode": "Technologie streamování",
     "technology": {
-      "description": "Vyberte preferovanou technologii streamování. Při chybě přehrávání nebo sítě může Frigate přesto přejít do režimu nízké přenosové rychlosti.",
+      "description": "Vyberte preferovanou technologii streamování. Při chybě přehrávání nebo sítě může HighOnSwift přesto přejít do režimu nízké přenosové rychlosti.",
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
@@ -220,7 +220,7 @@
     "downloadStarted": "Stažení snímku spuštěno."
   },
   "documentTitle": {
-    "default": "Živě – Frigate"
+    "default": "Živě – HighOnSwift"
   },
   "camera": {
     "turnOn": "Zapnout kameru",
@@ -228,7 +228,7 @@
   },
   "noCameras": {
     "title": "Nejsou nastaveny žádné kamery",
-    "description": "Začněte připojením kamery k Frigate.",
+    "description": "Začněte připojením kamery k HighOnSwift.",
     "buttonText": "Přidat kameru",
     "restricted": {
       "title": "Nejsou dostupné žádné kamery",
@@ -236,7 +236,7 @@
     },
     "default": {
       "title": "Nejsou nastaveny žádné kamery",
-      "description": "Začněte připojením kamery k Frigate.",
+      "description": "Začněte připojením kamery k HighOnSwift.",
       "buttonText": "Přidat kameru"
     },
     "group": {

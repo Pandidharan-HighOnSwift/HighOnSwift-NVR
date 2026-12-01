@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Kas oled kindel, et soovid Frigate'i uuesti käivitada?",
+    "title": "Kas oled kindel, et soovid HighOnSwift'i uuesti käivitada?",
     "button": "Käivita uuesti",
     "restarting": {
-      "title": "Frigate käivitub uuesti",
+      "title": "HighOnSwift käivitub uuesti",
       "content": "See leht laaditakse uuesti {{countdown}} sekundi pärast.",
       "button": "Laadi uuesti kohe"
     },
-    "description": "Järgnevaga Frigate uuesti käivitamise ajaks lõpetab korraks töö."
+    "description": "Järgnevaga HighOnSwift uuesti käivitamise ajaks lõpetab korraks töö."
   },
   "search": {
     "saveSearch": {
@@ -191,10 +191,10 @@
     "shareTimestamp": {
       "label": "Jaotise ajatempel",
       "title": "Jaotise ajatempel",
-      "description": "Jaga praeguse esituskoha ajatempliga URL-i või vali kohandatud ajatempel. Arvesta, et see ei ole avalik jagamislink ja on kättesaadav ainult kasutajatele, kellel on ligipääs Frigate'ile ja sellele kaamerale.",
+      "description": "Jaga praeguse esituskoha ajatempliga URL-i või vali kohandatud ajatempel. Arvesta, et see ei ole avalik jagamislink ja on kättesaadav ainult kasutajatele, kellel on ligipääs HighOnSwift'ile ja sellele kaamerale.",
       "custom": "Kohandatud ajatempel",
       "button": "Jaga ajatempliga linki",
-      "shareTitle": "Frigate ülevaate ajatempel: {{camera}}"
+      "shareTitle": "HighOnSwift ülevaate ajatempel: {{camera}}"
     },
     "genaiDescription": {
       "toast": {

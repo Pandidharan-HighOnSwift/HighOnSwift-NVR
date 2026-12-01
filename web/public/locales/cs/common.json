@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "Do {{time}}",
-    "untilForRestart": "Do restartu Frigate.",
+    "untilForRestart": "Do restartu HighOnSwift.",
     "untilRestart": "Do restartu",
     "justNow": "Teď",
     "today": "Dnes",
@@ -245,7 +245,7 @@
       "red": "Červená"
     },
     "help": "Nápověda",
-    "restart": "Restartovat Frigate",
+    "restart": "Restartovat HighOnSwift",
     "user": {
       "logout": "Odhlásit",
       "setPassword": "Nastavit heslo",
@@ -290,13 +290,13 @@
     "more": "Více stran"
   },
   "accessDenied": {
-    "documentTitle": "Přístup odepřen - Frigate",
+    "documentTitle": "Přístup odepřen - HighOnSwift",
     "title": "Přístup odepřen",
     "desc": "Nemáte oprávnění zobrazit tuto stránku."
   },
   "notFound": {
     "desc": "Stránka nenalezena",
-    "documentTitle": "Nenalezeno - Frigate",
+    "documentTitle": "Nenalezeno - HighOnSwift",
     "title": "404"
   },
   "toast": {
@@ -314,7 +314,7 @@
     "title": "Role",
     "admin": "Správce",
     "viewer": "Divák",
-    "desc": "Správci mají plný přístup ke všem funkcím v uživatelském rozhraní Frigate. Diváci jsou omezeni na sledování kamer, položek revize a historických záznamů v UI."
+    "desc": "Správci mají plný přístup ke všem funkcím v uživatelském rozhraní HighOnSwift. Diváci jsou omezeni na sledování kamer, položek revize a historických záznamů v UI."
   },
   "readTheDocumentation": "Přečtěte si dokumentaci",
   "list": {
@@ -324,7 +324,7 @@
   },
   "field": {
     "optional": "Volitelné",
-    "internalID": "Interní ID, které Frigate používá v konfiguraci a databázi"
+    "internalID": "Interní ID, které HighOnSwift používá v konfiguraci a databázi"
   },
   "information": {
     "pixels": "{{area}}px"
@@ -338,7 +338,7 @@
     "title": "Tato stránka přestala odpovídat",
     "desc": "Na stránce došlo k neočekávané chybě. Opětovné načtení ji obvykle vyřeší. Pokud chyba přetrvává, zkopírujte podrobnosti a přiložte je k diskusi na GitHubu.",
     "staleTitle": "Je potřeba obnovit stránku",
-    "staleDesc": "Část rozhraní se nepodařilo načíst. Obvykle to znamená, že Frigate byl aktualizován, když byla tato karta otevřená. Znovu načtěte stránku pro použití nové verze.",
+    "staleDesc": "Část rozhraní se nepodařilo načíst. Obvykle to znamená, že HighOnSwift byl aktualizován, když byla tato karta otevřená. Znovu načtěte stránku pro použití nové verze.",
     "partial": "Část rozhraní přestala odpovídat.",
     "copyDetails": "Kopírovat detaily",
     "copyFailed": "Nebylo možné zkopírovat detaily do schránky"

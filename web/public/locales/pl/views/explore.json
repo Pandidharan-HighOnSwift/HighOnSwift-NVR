@@ -1,6 +1,6 @@
 {
   "generativeAI": "Generatywna SI",
-  "documentTitle": "Eksploruj - Frigate",
+  "documentTitle": "Eksploruj - HighOnSwift",
   "details": {
     "timestamp": "Znacznik czasu",
     "item": {
@@ -11,7 +11,7 @@
         "viewInExplore": "Zobacz w Eksploracji"
       },
       "tips": {
-        "hasMissingObjects": "Dostosuj swoją konfigurację, jeśli chcesz, aby Frigate zapisywał śledzone obiekty dla następujących etykiet: <em>{{objects}}</em>",
+        "hasMissingObjects": "Dostosuj swoją konfigurację, jeśli chcesz, aby HighOnSwift zapisywał śledzone obiekty dla następujących etykiet: <em>{{objects}}</em>",
         "mismatch_one": "{{count}} niedostępny obiekt został wykryty i uwzględniony w tym elemencie przeglądu. Ten obiekt albo nie kwalifikował się jako alert lub detekcja, albo został już wyczyszczont/usunięty.",
         "mismatch_few": "{{count}} niedostępne obiekty zostały wykryte i uwzględnione w tym elemencie przeglądu. Te obiekty albo nie kwalifikowały się jako alert lub detekcja, albo zostały już wyczyszczone/usunięte.",
         "mismatch_many": "{{count}} niedostępnych obiektów zostało wykrytych i uwzględnionych w tym elemencie przeglądu. Te obiekty albo nie kwalifikowały się jako alert lub detekcja, albo zostały już wyczyszczone/usunięte."
@@ -21,7 +21,7 @@
           "regenerate": "Zażądano nowego opisu od {{provider}}. W zależności od szybkości twojego dostawcy, wygenerowanie nowego opisu może zająć trochę czasu.",
           "updatedSublabel": "Pomyślnie zaktualizowano podetykietę.",
           "updatedLPR": "Pomyślnie zaktualizowano tablicę rejestracyjną.",
-          "audioTranscription": "Wysłano prośbę o audio transkrypcję. W zależności od szybkości serwera Frigate, transkrypcja może potrwać trochę czasu.",
+          "audioTranscription": "Wysłano prośbę o audio transkrypcję. W zależności od szybkości serwera HighOnSwift, transkrypcja może potrwać trochę czasu.",
           "updatedAttributes": "Atrybuty zostały pomyślnie zaktualizowane."
         },
         "error": {
@@ -58,7 +58,7 @@
     "description": {
       "label": "Opis",
       "placeholder": "Opis śledzonego obiektu",
-      "aiTips": "Frigate nie poprosi o opis od twojego dostawcy AI, dopóki cykl życia śledzonego obiektu nie dobiegnie końca."
+      "aiTips": "HighOnSwift nie poprosi o opis od twojego dostawcy AI, dopóki cykl życia śledzonego obiektu nie dobiegnie końca."
     },
     "editLPR": {
       "title": "Edytuj tablicę rejestracyjną",
@@ -105,7 +105,7 @@
       }
     },
     "downloadingModels": {
-      "context": "Frigate pobiera niezbędne modele osadzenia do obsługi funkcji wyszukiwania semantycznego. Może to potrwać kilka minut, w zależności od prędkości Twojego połączenia sieciowego.",
+      "context": "HighOnSwift pobiera niezbędne modele osadzenia do obsługi funkcji wyszukiwania semantycznego. Może to potrwać kilka minut, w zależności od prędkości Twojego połączenia sieciowego.",
       "setup": {
         "visionModelFeatureExtractor": "Ekstraktor cech modelu wizyjnego",
         "textModel": "Model tekstowy",
@@ -115,7 +115,7 @@
       "tips": {
         "context": "Po pobraniu modeli warto ponownie zindeksować osadzenia śledzonych obiektów."
       },
-      "error": "Wystąpił błąd. Sprawdź logi Frigate."
+      "error": "Wystąpił błąd. Sprawdź logi HighOnSwift."
     }
   },
   "trackedObjectDetails": "Szczegóły śledzonego obiektu",

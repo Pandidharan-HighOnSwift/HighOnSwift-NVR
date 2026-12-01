@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Editor nastavení - Frigate",
+  "documentTitle": "Editor nastavení - HighOnSwift",
   "configEditor": "Editor nastavení",
   "copyConfig": "Kopírovať konfiguráciu",
   "saveAndRestart": "Uložiť a reštartovať",
@@ -14,5 +14,5 @@
     }
   },
   "safeConfigEditor": "Editor konfigurácie (núdzový režim)",
-  "safeModeDescription": "Frigate je v núdzovom režime kvôli chybe overenia konfigurácie."
+  "safeModeDescription": "HighOnSwift je v núdzovom režime kvôli chybe overenia konfigurácie."
 }

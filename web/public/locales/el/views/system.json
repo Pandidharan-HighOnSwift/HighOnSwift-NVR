@@ -1,13 +1,13 @@
 {
   "documentTitle": {
-    "cameras": "Στατιστικά Καμερών - Frigate",
-    "storage": "Στατιστικά αποθήκευσης - Frigate",
-    "general": "Γενικά στατιστικά - Frigate",
-    "enrichments": "Στατιστικά Εμπλουτισμού - Frigate",
+    "cameras": "Στατιστικά Καμερών - HighOnSwift",
+    "storage": "Στατιστικά αποθήκευσης - HighOnSwift",
+    "general": "Γενικά στατιστικά - HighOnSwift",
+    "enrichments": "Στατιστικά Εμπλουτισμού - HighOnSwift",
     "logs": {
-      "frigate": "Frigate αρχέιο καταγραφών - Frigate",
-      "go2rtc": "Αρχείο καταγραφής Go2RTC - Frigate",
-      "nginx": "Αρχείο καταγραφών Nginx - Frigate"
+      "frigate": "HighOnSwift αρχέιο καταγραφών - HighOnSwift",
+      "go2rtc": "Αρχείο καταγραφής Go2RTC - HighOnSwift",
+      "nginx": "Αρχείο καταγραφών Nginx - HighOnSwift"
     }
   },
   "title": "Σύστημα",

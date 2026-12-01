@@ -1,5 +1,5 @@
 {
-  "documentTitle.withCamera": "{{camera}} – livevy - Frigate",
+  "documentTitle.withCamera": "{{camera}} – livevy - HighOnSwift",
   "twoWayTalk": {
     "enable": "Aktivera tvåvägssamtal",
     "disable": "Inaktivera tvåvägssamtal",
@@ -156,7 +156,7 @@
       "resetStream": "Återställ ström",
       "force": {
         "label": "Tvinga läge för låg bandbredd",
-        "desc": "Spela alltid Frigates inbyggda flöde för låg bandbredd i stället för den valda strömmen. Det fungerar med alla anslutningar, men har lägre kvalitet och inget ljud."
+        "desc": "Spela alltid HighOnSwifts inbyggda flöde för låg bandbredd i stället för den valda strömmen. Det fungerar med alla anslutningar, men har lägre kvalitet och inget ljud."
       }
     },
     "playInBackground": {
@@ -185,7 +185,7 @@
     },
     "mode": "Strömningsteknik",
     "technology": {
-      "description": "Välj önskad strömningsteknik. Frigate kan ändå falla tillbaka till läget för låg bandbredd vid uppspelnings- eller nätverksfel.",
+      "description": "Välj önskad strömningsteknik. HighOnSwift kan ändå falla tillbaka till läget för låg bandbredd vid uppspelnings- eller nätverksfel.",
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
@@ -215,7 +215,7 @@
   },
   "noCameras": {
     "title": "Inga kameror konfigurerade",
-    "description": "Börja med att ansluta en kamera till Frigate.",
+    "description": "Börja med att ansluta en kamera till HighOnSwift.",
     "buttonText": "Lägg till kamera",
     "restricted": {
       "title": "Inga kameror tillgängliga",
@@ -223,7 +223,7 @@
     },
     "default": {
       "title": "Ingen kamera konfigurerad",
-      "description": "Börja med att ansluta en kamera till Frigate.",
+      "description": "Börja med att ansluta en kamera till HighOnSwift.",
       "buttonText": "Lägg till kamera"
     },
     "group": {
@@ -239,7 +239,7 @@
     "downloadStarted": "Nedladdning av ögonblicksbild har startat."
   },
   "documentTitle": {
-    "default": "Live - Frigate"
+    "default": "Live - HighOnSwift"
   },
   "camera": {
     "turnOn": "Slå på kameran",

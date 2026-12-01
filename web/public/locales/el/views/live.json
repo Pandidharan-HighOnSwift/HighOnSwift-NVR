@@ -3,7 +3,7 @@
     "enable": "Ενεργοποίηση αμφίδρομης επικοινωνίας",
     "disable": "Απενεργοποίηση αμφίδρομης επικοινωνίας"
   },
-  "documentTitle.withCamera": "{{camera}} - Ζωντανή μετάδοση - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Ζωντανή μετάδοση - HighOnSwift",
   "lowBandwidthMode": "Λειτουργία χαμηλής ευρυζωνικότητας",
   "cameraAudio": {
     "enable": "Ενεργοποίηση ήχου Κάμερας",

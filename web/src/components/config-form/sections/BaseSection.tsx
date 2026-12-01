@@ -802,7 +802,7 @@ export function ConfigSection({
           t("toast.successRestartRequired", {
             ns: "views/settings",
             defaultValue:
-              "Settings saved successfully. Restart Frigate to apply your changes.",
+              "Settings saved successfully. Restart HighOnSwift to apply your changes.",
           }),
           {
             duration: 10000,

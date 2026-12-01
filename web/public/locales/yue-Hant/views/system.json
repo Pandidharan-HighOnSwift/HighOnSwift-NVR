@@ -1,13 +1,13 @@
 {
   "documentTitle": {
-    "cameras": "鏡頭統計 - Frigate",
-    "storage": "儲存裝置統計 - Frigate",
-    "general": "一般統計 - Frigate",
-    "enrichments": "進階功能統計 - Frigate",
+    "cameras": "鏡頭統計 - HighOnSwift",
+    "storage": "儲存裝置統計 - HighOnSwift",
+    "general": "一般統計 - HighOnSwift",
+    "enrichments": "進階功能統計 - HighOnSwift",
     "logs": {
-      "frigate": "Frigate 日誌 - Frigate",
-      "nginx": "Nginx 日誌 - Frigate",
-      "go2rtc": "Go2RTC 日誌 - Frigate"
+      "frigate": "HighOnSwift 日誌 - HighOnSwift",
+      "nginx": "Nginx 日誌 - HighOnSwift",
+      "go2rtc": "Go2RTC 日誌 - HighOnSwift"
     }
   },
   "title": "系統",
@@ -99,7 +99,7 @@
     "recordings": {
       "title": "錄影檔案",
       "earliestRecording": "最早可用錄影檔案：",
-      "tips": "此數值代表 Frigate 資料庫中錄影檔案的總儲存使用量。Frigate 不會追蹤磁碟上所有檔案的儲存使用量。"
+      "tips": "此數值代表 HighOnSwift 資料庫中錄影檔案的總儲存使用量。HighOnSwift 不會追蹤磁碟上所有檔案的儲存使用量。"
     },
     "cameraStorage": {
       "camera": "鏡頭",
@@ -107,7 +107,7 @@
       "storageUsed": "已使用儲存",
       "bandwidth": "每小時使用量",
       "unused": {
-        "tips": "若您的磁碟中存有其他檔案，該數值可能無法準確反映 Frigate 可用的空間。Frigate 只追蹤其錄影檔案的儲存使用量。",
+        "tips": "若您的磁碟中存有其他檔案，該數值可能無法準確反映 HighOnSwift 可用的空間。HighOnSwift 只追蹤其錄影檔案的儲存使用量。",
         "title": "未使用"
       },
       "title": "鏡頭儲存",

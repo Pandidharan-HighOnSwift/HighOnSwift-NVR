@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "Suora - Frigate"
+    "default": "Suora - HighOnSwift"
   },
-  "documentTitle.withCamera": "{{camera}} - Suora - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Suora - HighOnSwift",
   "lowBandwidthMode": "Pienen kaistanleveyden tila",
   "twoWayTalk": {
     "enable": "Ota käyttöön kaksisuuntainen puhe",

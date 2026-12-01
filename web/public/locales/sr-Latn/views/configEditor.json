@@ -1,8 +1,8 @@
 {
-  "documentTitle": "Editor konfiguracije - Frigate",
+  "documentTitle": "Editor konfiguracije - HighOnSwift",
   "configEditor": "Editor konfiguracije",
   "safeConfigEditor": "Editor konfiguracije (Bezbedan režim)",
-  "safeModeDescription": "Frigate je u bezbednom režimu zbog greške u validaciji konfiguracije.",
+  "safeModeDescription": "HighOnSwift je u bezbednom režimu zbog greške u validaciji konfiguracije.",
   "copyConfig": "Kopiraj konfiguraciju",
   "saveAndRestart": "Sačuvaj i ponovo pokreni",
   "saveOnly": "Samo sačuvaj",

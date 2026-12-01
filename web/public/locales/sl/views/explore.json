@@ -8,11 +8,11 @@
         "textModel": "Besedilni model",
         "textTokenizer": "Besedilni razčlenjevalnik (tokenizer)"
       },
-      "context": "Frigate prenaša potrebne modele vdelav za podporo funkcije semantičnega iskanja. To lahko traja nekaj minut, odvisno od hitrosti tvoje omrežne povezave.",
+      "context": "HighOnSwift prenaša potrebne modele vdelav za podporo funkcije semantičnega iskanja. To lahko traja nekaj minut, odvisno od hitrosti tvoje omrežne povezave.",
       "tips": {
         "context": "Morda boš želel ponovno indeksirati vdelave sledenih objektov, ko bodo modeli preneseni."
       },
-      "error": "Prišlo je do napake. Preveri Frigate dnevnike (logs)."
+      "error": "Prišlo je do napake. Preveri HighOnSwift dnevnike (logs)."
     },
     "embeddingsReindexing": {
       "step": {
@@ -26,7 +26,7 @@
       "finishingShortly": "Kmalu bo končano"
     }
   },
-  "documentTitle": "Raziskovanje - Frigate",
+  "documentTitle": "Raziskovanje - HighOnSwift",
   "generativeAI": "Generativna UI",
   "exploreMore": "Razišči več objektov vrste {{label}}",
   "details": {
@@ -42,7 +42,7 @@
     "description": {
       "placeholder": "Opis sledenega objekta",
       "label": "Opis",
-      "aiTips": "Frigate ne bo zahteval opisa od tvojega ponudnika generativne UI, dokler se življenjski cikel sledenega objekta ne zaključi."
+      "aiTips": "HighOnSwift ne bo zahteval opisa od tvojega ponudnika generativne UI, dokler se življenjski cikel sledenega objekta ne zaključi."
     },
     "recognizedLicensePlate": "Prepoznana registrska tablica",
     "objects": "Objekti",
@@ -54,7 +54,7 @@
         "viewInExplore": "Ogled v Raziskovanju"
       },
       "tips": {
-        "hasMissingObjects": "Prilagodi svojo konfiguracijo, če želiš, da Frigate shranjuje sledene objekte za naslednje oznake: <em>{{objects}}</em>",
+        "hasMissingObjects": "Prilagodi svojo konfiguracijo, če želiš, da HighOnSwift shranjuje sledene objekte za naslednje oznake: <em>{{objects}}</em>",
         "mismatch_one": "{{count}} nedostopen objekt je bil zaznan in vključen v to postavko. Ti objekti niso izpolnili pogojev za opozorilo ali zaznavo ali pa so bili že izbrisani.",
         "mismatch_two": "{{count}} nedostopna objekta sta bila zaznana in vključena v to postavko.",
         "mismatch_few": "{{count}} nedostopni objekti so bili zaznani in vključeni v to postavko.",

@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "general": "Üldine statistika - Frigate",
-    "cameras": "Kaamerate statistika - Frigate",
-    "storage": "Andmeruumi statistika - Frigate",
+    "general": "Üldine statistika - HighOnSwift",
+    "cameras": "Kaamerate statistika - HighOnSwift",
+    "storage": "Andmeruumi statistika - HighOnSwift",
     "logs": {
-      "frigate": "Frigate logid - Frigate",
-      "go2rtc": "Go2RTC logid - Frigate",
-      "nginx": "Nginx logid - Frigate",
-      "websocket": "Sõnumite logid - Frigate"
+      "frigate": "HighOnSwift logid - HighOnSwift",
+      "go2rtc": "Go2RTC logid - HighOnSwift",
+      "nginx": "Nginx logid - HighOnSwift",
+      "websocket": "Sõnumite logid - HighOnSwift"
     },
-    "enrichments": "Rikastus statistika - Frigate",
-    "health": "Süsteemi korrasolek - Frigate"
+    "enrichments": "Rikastus statistika - HighOnSwift",
+    "health": "Süsteemi korrasolek - HighOnSwift"
   },
   "logs": {
     "download": {
@@ -145,7 +145,7 @@
       "camera": "Kaamera",
       "unused": {
         "title": "Kasutamata",
-        "tips": "See väärtus ei pruugi Frigate'i jaoks saadaolevat vaba ruumi täpselt kajastada, kui teie draivil on lisaks Frigate'i salvestistele ka muid faile. Frigate ei jälgi salvestusruumi kasutamist väljaspool oma salvestisi."
+        "tips": "See väärtus ei pruugi HighOnSwift'i jaoks saadaolevat vaba ruumi täpselt kajastada, kui teie draivil on lisaks HighOnSwift'i salvestistele ka muid faile. HighOnSwift ei jälgi salvestusruumi kasutamist väljaspool oma salvestisi."
       },
       "bandwidth": "Ribalaius",
       "storageUsed": "Salvestusmaht",
@@ -236,7 +236,7 @@
       "hardwareAcceleration": "Raudvaraline kiirendus",
       "allCameras": "Kõik kaamerad",
       "probeUnavailable": "Riistvara tuvastamine pole saadaval",
-      "justStarted": "Frigate on just käivitunud",
+      "justStarted": "HighOnSwift on just käivitunud",
       "deviceNotFound": "{{devices}} polnud siit süsteemist leitav",
       "detectorNotRunning": "Tuvastusprotsess pole töös",
       "inferenceVerySlow": "Järeldamine on väga aeglane ({{speed}} msek)",
@@ -248,7 +248,7 @@
     "title": "Korrasolek",
     "notices": {
       "title": "Teated",
-      "empty": "Sinu Frigate'i paigaldus on korras"
+      "empty": "Sinu HighOnSwift'i paigaldus on korras"
     }
   },
   "showAllTabs": "Näita kõiki vahekaarte",

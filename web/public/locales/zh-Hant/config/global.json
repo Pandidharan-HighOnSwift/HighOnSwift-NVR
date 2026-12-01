@@ -41,11 +41,11 @@
     },
     "safe_mode": {
         "label": "安全模式",
-        "description": "開啟後，Frigate 將以安全模式啟動，將會關閉部分功能，以便排查問題。"
+        "description": "開啟後，HighOnSwift 將以安全模式啟動，將會關閉部分功能，以便排查問題。"
     },
     "environment_vars": {
         "label": "環境變數",
-        "description": "用於在 Home Assistant OS 中為 Frigate 程序設定的環境變數。非 HAOS 使用者不能使用該配置項，而必須使用 Docker 的環境變數配置。"
+        "description": "用於在 Home Assistant OS 中為 HighOnSwift 程序設定的環境變數。非 HAOS 使用者不能使用該配置項，而必須使用 Docker 的環境變數配置。"
     },
     "logger": {
         "label": "日誌",
@@ -64,7 +64,7 @@
         "description": "身份驗證和工作階段相關設定，包括 Cookie 和速率限制選項。",
         "enabled": {
             "label": "開啟身份驗證",
-            "description": "為 Frigate 頁面開啟原生身份驗證。"
+            "description": "為 HighOnSwift 頁面開啟原生身份驗證。"
         },
         "reset_admin_password": {
             "label": "重設管理員密碼",
@@ -76,7 +76,7 @@
         },
         "cookie_secure": {
             "label": "安全 Cookie 標誌",
-            "description": "始終在身份驗證 Cookie 上設定安全標誌（secure flag）。Frigate 在提供 TLS 服務時會自動設定此項；當反向代理在 Frigate 前端終止 TLS 時，請啟用此選項。連線至 TLS 連接埠的代理伺服器必須透過 HTTPS 向瀏覽器提供 Frigate 服務。"
+            "description": "始終在身份驗證 Cookie 上設定安全標誌（secure flag）。HighOnSwift 在提供 TLS 服務時會自動設定此項；當反向代理在 HighOnSwift 前端終止 TLS 時，請啟用此選項。連線至 TLS 連接埠的代理伺服器必須透過 HTTPS 向瀏覽器提供 HighOnSwift 服務。"
         },
         "session_length": {
             "label": "工作階段時長",
@@ -109,10 +109,10 @@
     },
     "database": {
         "label": "資料庫",
-        "description": "Frigate 用於儲存追蹤物件和錄影中繼資料的 SQLite 資料庫設定。",
+        "description": "HighOnSwift 用於儲存追蹤物件和錄影中繼資料的 SQLite 資料庫設定。",
         "path": {
             "label": "資料庫路徑",
-            "description": "Frigate SQLite 資料庫檔案的儲存路徑。"
+            "description": "HighOnSwift SQLite 資料庫檔案的儲存路徑。"
         }
     },
     "go2rtc": {
@@ -136,7 +136,7 @@
         },
         "topic_prefix": {
             "label": "主題字首",
-            "description": "所有 Frigate 主題的 MQTT 主題字首；如果執行多個實例，必須唯一。"
+            "description": "所有 HighOnSwift 主題的 MQTT 主題字首；如果執行多個實例，必須唯一。"
         },
         "client_id": {
             "label": "用戶端 ID",
@@ -197,13 +197,13 @@
     },
     "networking": {
         "label": "網路",
-        "description": "網路相關設定，如 Frigate 端點的 IPv6 啟用。",
+        "description": "網路相關設定，如 HighOnSwift 端點的 IPv6 啟用。",
         "ipv6": {
             "label": "IPv6 配置",
-            "description": "Frigate 網路服務的 IPv6 特定設定。",
+            "description": "HighOnSwift 網路服務的 IPv6 特定設定。",
             "enabled": {
                 "label": "開啟 IPv6",
-                "description": "在適用的情況下為 Frigate 服務（API 和 UI）啟用 IPv6 支援。"
+                "description": "在適用的情況下為 HighOnSwift 服務（API 和 UI）啟用 IPv6 支援。"
             }
         },
         "listen": {
@@ -211,20 +211,20 @@
             "description": "內部和外部監聽埠的設定。此選項適用於進階使用者。對於大部分案例，建議在 Docker compose 檔案的 ports 部分進行變更。",
             "internal": {
                 "label": "內部埠",
-                "description": "Frigate 的內部監聽埠（預設 5000）。"
+                "description": "HighOnSwift 的內部監聽埠（預設 5000）。"
             },
             "external": {
                 "label": "外部埠",
-                "description": "Frigate 的外部監聽埠（預設 8971）。"
+                "description": "HighOnSwift 的外部監聽埠（預設 8971）。"
             }
         }
     },
     "proxy": {
         "label": "代理",
-        "description": "用於將 Frigate 整合到傳遞已認證使用者頭的反向代理後面的設定。",
+        "description": "用於將 HighOnSwift 整合到傳遞已認證使用者頭的反向代理後面的設定。",
         "header_map": {
             "label": "請求頭對應",
-            "description": "將傳入的代理請求頭對應到 Frigate 使用者和角色欄位，用於基於代理的身份驗證。",
+            "description": "將傳入的代理請求頭對應到 HighOnSwift 使用者和角色欄位，用於基於代理的身份驗證。",
             "user": {
                 "label": "使用者請求頭",
                 "description": "包含上游代理提供的已認證使用者名稱的請求頭。"
@@ -235,7 +235,7 @@
             },
             "role_map": {
                 "label": "角色對應",
-                "description": "將上游組值對應到 Frigate 角色（例如將管理員組對應到管理員角色）。"
+                "description": "將上游組值對應到 HighOnSwift 角色（例如將管理員組對應到管理員角色）。"
             }
         },
         "logout_url": {
@@ -284,15 +284,15 @@
         },
         "version_check": {
             "label": "版本檢查",
-            "description": "啟用出站檢查以偵測是否有更新版本的 Frigate 可用。"
+            "description": "啟用出站檢查以偵測是否有更新版本的 HighOnSwift 可用。"
         }
     },
     "tls": {
         "label": "TLS",
-        "description": "Frigate Web 端點（埠 8971）的 TLS 設定。",
+        "description": "HighOnSwift Web 端點（埠 8971）的 TLS 設定。",
         "enabled": {
             "label": "啟用 TLS",
-            "description": "為 Frigate 的網頁頁面和 API 的埠開啟 TLS 加密。"
+            "description": "為 HighOnSwift 的網頁頁面和 API 的埠開啟 TLS 加密。"
         }
     },
     "ui": {
@@ -1360,7 +1360,7 @@
             },
             "calibrate_on_startup": {
                 "label": "啟動時校準",
-                "description": "在啟動時測量 PTZ 馬達速度以提高追蹤精度。Frigate 將在校準後用 movement_weights 更新配置。"
+                "description": "在啟動時測量 PTZ 馬達速度以提高追蹤精度。HighOnSwift 將在校準後用 movement_weights 更新配置。"
             },
             "zooming": {
                 "label": "變焦模式",
@@ -1397,7 +1397,7 @@
         },
         "ignore_time_mismatch": {
             "label": "忽略時間不相符",
-            "description": "忽略 ONVIF 通訊中攝影機和 Frigate 伺服器之間的時間同步差異。"
+            "description": "忽略 ONVIF 通訊中攝影機和 HighOnSwift 伺服器之間的時間同步差異。"
         }
     }
 }

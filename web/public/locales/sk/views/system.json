@@ -1,13 +1,13 @@
 {
   "documentTitle": {
-    "cameras": "Štatistiky kamier - Frigate",
-    "storage": "Štatistiky úložiska - Frigate",
-    "general": "Všeobecné štatistiky - Frigate",
-    "enrichments": "Štatistiky AI funkcií - Frigate",
+    "cameras": "Štatistiky kamier - HighOnSwift",
+    "storage": "Štatistiky úložiska - HighOnSwift",
+    "general": "Všeobecné štatistiky - HighOnSwift",
+    "enrichments": "Štatistiky AI funkcií - HighOnSwift",
     "logs": {
-      "frigate": "Protokoly Frigate - Frigate",
-      "go2rtc": "Protokoly Go2RTC - Frigate",
-      "nginx": "Protokoly Ngnix - Frigate"
+      "frigate": "Protokoly HighOnSwift - HighOnSwift",
+      "go2rtc": "Protokoly Go2RTC - HighOnSwift",
+      "nginx": "Protokoly Ngnix - HighOnSwift"
     }
   },
   "title": "System",
@@ -95,7 +95,7 @@
     "overview": "Prehľad",
     "recordings": {
       "title": "Nahrávky",
-      "tips": "Táto hodnota predstavuje celkové úložisko, ktoré používajú nahrávky v databáze Frigate. Frigate nesleduje využitie úložiska pre všetky súbory na vašom disku.",
+      "tips": "Táto hodnota predstavuje celkové úložisko, ktoré používajú nahrávky v databáze HighOnSwift. HighOnSwift nesleduje využitie úložiska pre všetky súbory na vašom disku.",
       "earliestRecording": "Najstaršia dostupná nahrávka:"
     },
     "shm": {
@@ -111,7 +111,7 @@
       "bandwidth": "Šírka pásma",
       "unused": {
         "title": "Nepoužité",
-        "tips": "Táto hodnota nemusí presne zodpovedať voľnému miestu dostupnému pre Frigate, ak máte na disku uložené aj iné súbory okrem nahrávok Frigate. Frigate nesleduje využitie úložiska mimo svojich nahrávok."
+        "tips": "Táto hodnota nemusí presne zodpovedať voľnému miestu dostupnému pre HighOnSwift, ak máte na disku uložené aj iné súbory okrem nahrávok HighOnSwift. HighOnSwift nesleduje využitie úložiska mimo svojich nahrávok."
       }
     }
   },

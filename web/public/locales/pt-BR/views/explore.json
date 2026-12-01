@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Explorar - Frigate",
+  "documentTitle": "Explorar - HighOnSwift",
   "generativeAI": "IA Generativa",
   "exploreMore": "Explorar mais objetos {{label}}",
   "exploreIsUnavailable": {
@@ -16,7 +16,7 @@
       }
     },
     "downloadingModels": {
-      "context": "Frigate está baixando os modelos de embeddings necessários para oferecer suporte ao recurso de Pesquisa Semântica. Isso pode levar vários minutos, dependendo da velocidade da sua conexão de rede.",
+      "context": "HighOnSwift está baixando os modelos de embeddings necessários para oferecer suporte ao recurso de Pesquisa Semântica. Isso pode levar vários minutos, dependendo da velocidade da sua conexão de rede.",
       "setup": {
         "textModel": "Modelo de texto",
         "textTokenizer": "Tokenizador de Texto",
@@ -26,7 +26,7 @@
       "tips": {
         "context": "Você pode querer reindexar os embeddings de seus objetos rastreados uma vez que os modelos forem baixados."
       },
-      "error": "Um erro ocorreu. Verifique os registos do Frigate."
+      "error": "Um erro ocorreu. Verifique os registos do HighOnSwift."
     }
   },
   "details": {
@@ -42,14 +42,14 @@
         "mismatch_one": "{{count}} objeto indisponível foi detectado e incluido nesse item de revisão. Esse objeto ou não se qualifica para um alerta ou detecção, ou já foi limpo/deletado.",
         "mismatch_many": "{{count}} objetos indisponíveis foram detectados e incluídos nesse item de revisão. Esses objetos ou não se qualificam para um alerta ou detecção, ou já foram limpos/deletados.",
         "mismatch_other": "{{count}} objetos indisponíveis foram detectados e incluídos nesse item de revisão. Esses objetos ou não se qualificam para um alerta ou detecção, ou já foram limpos/deletados.",
-        "hasMissingObjects": "Ajustar a sua configuração se quiser que o Frigate salve objetos rastreados com os seguintes rótulos: <em>{{objects}}</em>"
+        "hasMissingObjects": "Ajustar a sua configuração se quiser que o HighOnSwift salve objetos rastreados com os seguintes rótulos: <em>{{objects}}</em>"
       },
       "toast": {
         "success": {
           "regenerate": "Uma nova descrição foi solicitada do {{provider}}. Dependendo da velocidade do seu fornecedor, a nova descrição pode levar algum tempo para regenerar.",
           "updatedSublabel": "Sub-rótulo atualizado com sucesso.",
           "updatedLPR": "Placa de identificação atualizada com sucesso.",
-          "audioTranscription": "Transcrição de áudio requisitada com sucesso. Dependendo da velocidade de seu servidor Frigate, a transcrição pode demorar um tempo para completar.",
+          "audioTranscription": "Transcrição de áudio requisitada com sucesso. Dependendo da velocidade de seu servidor HighOnSwift, a transcrição pode demorar um tempo para completar.",
           "updatedAttributes": "Atributos atualizados com sucesso."
         },
         "error": {
@@ -94,7 +94,7 @@
     "description": {
       "label": "Descrição",
       "placeholder": "Descrição do objeto rastreado",
-      "aiTips": "O Frigate não solicitará a descrição do seu fornecedor de IA Generativa até que o ciclo de vida do objeto rastreado tenha finalizado."
+      "aiTips": "O HighOnSwift não solicitará a descrição do seu fornecedor de IA Generativa até que o ciclo de vida do objeto rastreado tenha finalizado."
     },
     "expandRegenerationMenu": "Expandir menu de regeneração",
     "regenerateFromSnapshot": "Regenerar a partir de Captura de Imagem",

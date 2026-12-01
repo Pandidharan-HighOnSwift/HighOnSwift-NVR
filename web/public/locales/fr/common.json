@@ -1,6 +1,6 @@
 {
   "time": {
-    "untilForRestart": "Jusqu'à ce que Frigate redémarre.",
+    "untilForRestart": "Jusqu'à ce que HighOnSwift redémarre.",
     "untilRestart": "Jusqu'au redémarrage",
     "untilForTime": "Jusqu'à {{time}}",
     "justNow": "À l'instant",
@@ -229,7 +229,7 @@
     "systemMetrics": "Santé et Métriques système",
     "settings": "Paramètres",
     "withSystem": "Système",
-    "restart": "Redémarrer Frigate",
+    "restart": "Redémarrer HighOnSwift",
     "live": {
       "cameras": {
         "count_one": "{{count}} caméra",
@@ -264,7 +264,7 @@
     "title": "Rôle",
     "viewer": "Observateur",
     "admin": "Administrateur",
-    "desc": "Les administrateurs ont un accès complet à toutes les fonctionnalités de l'interface Frigate. Les observateurs sont limités à la consultation des caméras, des activités, et à l'historique des enregistrements dans l'interface."
+    "desc": "Les administrateurs ont un accès complet à toutes les fonctionnalités de l'interface HighOnSwift. Les observateurs sont limités à la consultation des caméras, des activités, et à l'historique des enregistrements dans l'interface."
   },
   "pagination": {
     "next": {
@@ -280,14 +280,14 @@
   },
   "notFound": {
     "title": "404",
-    "documentTitle": "Non trouvé - Frigate",
+    "documentTitle": "Non trouvé - HighOnSwift",
     "desc": "Page non trouvée"
   },
   "selectItem": "Sélectionner {{item}}",
   "readTheDocumentation": "Lire la documentation",
   "accessDenied": {
     "title": "Accès refusé",
-    "documentTitle": "Accès refusé - Frigate",
+    "documentTitle": "Accès refusé - HighOnSwift",
     "desc": "Vous n'avez pas l'autorisation de consulter cette page."
   },
   "label": {
@@ -322,7 +322,7 @@
   },
   "field": {
     "optional": "Facultatif",
-    "internalID": "L'ID interne utilisée par Frigate dans la configuration et la base de donnêes"
+    "internalID": "L'ID interne utilisée par HighOnSwift dans la configuration et la base de donnêes"
   },
   "list": {
     "two": "{{0}} et {{1}}",
@@ -338,7 +338,7 @@
     "title": "Cette page a cesser de fonctionner",
     "desc": "Une erreur inattendue s'est produite sur la page. Un rechargement permet généralement de la résoudre. Si le problème persiste, copiez les détails et joignez-les à une discussion sur GitHub.",
     "staleTitle": "Rechargement requis",
-    "staleDesc": "Une partie de l'interface n'a pas pu être chargée, ce qui signifie généralement que Frigate a été mis à jour alors que cet onglet était ouvert. Actualisez la page pour charger la nouvelle version.",
+    "staleDesc": "Une partie de l'interface n'a pas pu être chargée, ce qui signifie généralement que HighOnSwift a été mis à jour alors que cet onglet était ouvert. Actualisez la page pour charger la nouvelle version.",
     "partial": "Une partie de l'interface a cessé de fonctionner",
     "copyDetails": "Coper les détails",
     "copyFailed": "Impossible de copier les détails dans le presse-papiers"

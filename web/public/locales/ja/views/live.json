@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "ライブ - Frigate"
+    "default": "ライブ - HighOnSwift"
   },
-  "documentTitle.withCamera": "{{camera}} - ライブ - Frigate",
+  "documentTitle.withCamera": "{{camera}} - ライブ - HighOnSwift",
   "lowBandwidthMode": "低帯域モード",
   "twoWayTalk": {
     "enable": "双方向通話を有効化",
@@ -175,14 +175,14 @@
   "noCameras": {
     "title": "カメラが設定されていません",
     "buttonText": "カメラを追加",
-    "description": "開始するには、Frigateにカメラを接続してください。",
+    "description": "開始するには、HighOnSwiftにカメラを接続してください。",
     "restricted": {
       "title": "利用可能なカメラがありません",
       "description": "このグループ内のカメラを表示する権限がありません。"
     },
     "default": {
       "title": "設定済みのカメラがありません",
-      "description": "Frigate にカメラを接続して開始しましょう。",
+      "description": "HighOnSwift にカメラを接続して開始しましょう。",
       "buttonText": "カメラを追加"
     },
     "group": {

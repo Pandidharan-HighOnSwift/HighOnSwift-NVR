@@ -21,7 +21,7 @@
       "deletedName_other": "{{count}} πρόσωπα διεγράφη επιτυχημένα."
     }
   },
-  "documentTitle": "Βιβλιοθήκη προσώπων - Frigate",
+  "documentTitle": "Βιβλιοθήκη προσώπων - HighOnSwift",
   "uploadFaceImage": {
     "title": "Μεταφόρτωση Εικόνας Προσώπου",
     "desc": "Ανεβάστε μια εικόνα για να σαρώσετε πρόσωπα και να τα συμπεριλάβετε στο {{pageToggle}}"

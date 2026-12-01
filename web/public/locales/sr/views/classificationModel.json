@@ -44,7 +44,7 @@
       "deleteCategoryFailed": "Брисање класе није успело: {{errorMessage}}",
       "deleteModelFailed": "Брисање модела није успело: {{errorMessage}}",
       "categorizeFailed": "Категоризација слике није успела: {{errorMessage}}",
-      "trainingFailed": "Тренирање модела није успело. Проверите Frigate дневнике за детаље.",
+      "trainingFailed": "Тренирање модела није успело. Проверите HighOnSwift дневнике за детаље.",
       "trainingFailedToStart": "Покретање тренирања модела није успело: {{errorMessage}}",
       "updateModelFailed": "Ажурирање модела није успело: {{errorMessage}}",
       "renameCategoryFailed": "Преименовање класе није успело: {{errorMessage}}",
@@ -156,7 +156,7 @@
       "allImagesRequired_other": "Молимо класификујте све слике. Преостало је још {{count}} слика.",
       "generating": {
         "title": "Генерисање узорака слика",
-        "description": "Frigate преузима репрезентативне слике из ваших снимака. Ово може потрајати..."
+        "description": "HighOnSwift преузима репрезентативне слике из ваших снимака. Ово може потрајати..."
       },
       "training": {
         "title": "Тренирање модела",

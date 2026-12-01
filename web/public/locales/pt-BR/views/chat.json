@@ -1,5 +1,5 @@
 {
-    "documentTitle": "Frigate-Chat",
+    "documentTitle": "HighOnSwift-Chat",
     "title": "Chat-Frigate",
     "subtitle": "Seu assistente de IA para gerenciamento de câmeras e insights",
     "placeholder": "Pergunte o que quiser...",
@@ -77,7 +77,7 @@
     },
     "approval": {
         "title": "Aprovar {{tool}}?",
-        "desc": "Esta ação muda algo no Frigate. Revise os detalhes antes de aprovar.",
+        "desc": "Esta ação muda algo no HighOnSwift. Revise os detalhes antes de aprovar.",
         "approve": "Aprovar",
         "always_allow": "Sempre permitir",
         "reject": "Rejeitar",

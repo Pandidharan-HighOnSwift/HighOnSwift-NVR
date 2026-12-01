@@ -1,26 +1,26 @@
 {
   "documentTitle": {
-    "default": "Nastavení - Frigate",
-    "authentication": "Nastavení ověřování - Frigate",
-    "notifications": "Nastavení oznámení - Frigate",
-    "masksAndZones": "Editor masky a zón - Frigate",
-    "motionTuner": "Ladění detekce pohybu - Frigate",
-    "object": "Ladění - Frigate",
-    "general": "Nastavení rozhraní - Frigate",
-    "frigatePlus": "Frigate+ nastavení - Frigate",
-    "enrichments": "Nastavení obohacení – Frigate",
-    "cameraManagement": "Správa kamer - Frigate",
-    "cameraReview": "Nastavení revize kamery – Frigate",
-    "globalConfig": "Globální konfigurace – Frigate",
-    "cameraConfig": "Konfigurace kamer – Frigate",
-    "detectorsAndModel": "Detektory a model – Frigate",
-    "maintenance": "Údržba – Frigate",
-    "profiles": "Profily – Frigate"
+    "default": "Nastavení - HighOnSwift",
+    "authentication": "Nastavení ověřování - HighOnSwift",
+    "notifications": "Nastavení oznámení - HighOnSwift",
+    "masksAndZones": "Editor masky a zón - HighOnSwift",
+    "motionTuner": "Ladění detekce pohybu - HighOnSwift",
+    "object": "Ladění - HighOnSwift",
+    "general": "Nastavení rozhraní - HighOnSwift",
+    "frigatePlus": "Frigate+ nastavení - HighOnSwift",
+    "enrichments": "Nastavení obohacení – HighOnSwift",
+    "cameraManagement": "Správa kamer - HighOnSwift",
+    "cameraReview": "Nastavení revize kamery – HighOnSwift",
+    "globalConfig": "Globální konfigurace – HighOnSwift",
+    "cameraConfig": "Konfigurace kamer – HighOnSwift",
+    "detectorsAndModel": "Detektory a model – HighOnSwift",
+    "maintenance": "Údržba – HighOnSwift",
+    "profiles": "Profily – HighOnSwift"
   },
   "frigatePlus": {
     "toast": {
       "error": "Chyba při ukládání změn konfigurace: {{errorMessage}}",
-      "success": "Nastavení Frigate+ bylo uloženo. Pro aplikování změn restartujte Frigate."
+      "success": "Nastavení Frigate+ bylo uloženo. Pro aplikování změn restartujte HighOnSwift."
     },
     "modelInfo": {
       "cameras": "Kamery",
@@ -72,7 +72,7 @@
     "unsavedChanges": "Neuložené změny nastavení Frigate+",
     "title": "Nastavení Frigate+",
     "restart_required": "Vyžadován restart (model Frigate+ změněn)",
-    "description": "Frigate+ je předplacená služba poskytující další funkce pro vaši instanci Frigate, včetně vlastních modelů detekce objektů trénovaných na vašich datech. Zde můžete spravovat nastavení modelů Frigate+.",
+    "description": "Frigate+ je předplacená služba poskytující další funkce pro vaši instanci HighOnSwift, včetně vlastních modelů detekce objektů trénovaných na vašich datech. Zde můžete spravovat nastavení modelů Frigate+.",
     "cardTitles": {
       "api": "API",
       "currentModel": "Aktuální model",
@@ -129,7 +129,7 @@
       },
       "add": "Přidat Zónu",
       "edit": "Upravit Zónu",
-      "documentTitle": "Upravit Zónu - Frigate",
+      "documentTitle": "Upravit Zónu - HighOnSwift",
       "clickDrawPolygon": "Kliknutím nakreslete polygon do obrázku.",
       "point_one": "{{count}} bod",
       "point_few": "{{count}} body",
@@ -147,7 +147,7 @@
         "title": "Maska detekce pohybu pokrývá {{polygonArea}}% záběru kamery. Příliš velké masky detekce pohybu nejsou doporučovány.",
         "tips": "Masky detekce pohybu nebrání detekci objektů. Místo toho byste měli použít požadovanou zónu."
       },
-      "documentTitle": "Upravit masku pohybu – Frigate",
+      "documentTitle": "Upravit masku pohybu – HighOnSwift",
       "desc": {
         "title": "Masky detekce pohybu slouží k zabránění nežádoucím typům pohybu ve spuštění detekce. Příliš rozsáhlé maskování však může ztížit sledování objektů.",
         "documentation": "Dokumentace"
@@ -257,7 +257,7 @@
     },
     "objectMasks": {
       "label": "Masky objektů",
-      "documentTitle": "Upravit masku objektů – Frigate",
+      "documentTitle": "Upravit masku objektů – HighOnSwift",
       "desc": {
         "documentation": "Dokumentace",
         "title": "Masky filtrování objektů slouží k odfiltrování falešných detekcí daného typu objektu na základě jeho umístění."
@@ -449,8 +449,8 @@
         "exportUiSettingsFailed": "Nepodařilo se exportovat nastavení",
         "importNothingToApply": "Nepodařilo se importovat nastavení: soubor neobsahuje žádná nastavení",
         "importInvalidJson": "Nepodařilo se importovat nastavení: soubor není platný JSON",
-        "importWrongType": "Nepodařilo se importovat nastavení: soubor není exportem nastavení Frigate",
-        "importUnsupportedVersion": "Nepodařilo se importovat nastavení: soubor vyžaduje novější verzi Frigate",
+        "importWrongType": "Nepodařilo se importovat nastavení: soubor není exportem nastavení HighOnSwift",
+        "importUnsupportedVersion": "Nepodařilo se importovat nastavení: soubor vyžaduje novější verzi HighOnSwift",
         "importInvalidSchema": "Nepodařilo se importovat nastavení: soubor má nesprávnou strukturu",
         "importUiSettingsFailed": "Nepodařilo se importovat nastavení"
       }
@@ -465,8 +465,8 @@
       },
       "importDialog": {
         "title": "Importovat nastavení",
-        "desc": "Vyberte, co se má z tohoto souboru použít. Po dokončení importu se Frigate znovu načte.",
-        "exportedFrom": "Exportováno {{date}} z konfigurace Frigate verze {{version}}",
+        "desc": "Vyberte, co se má z tohoto souboru použít. Po dokončení importu se HighOnSwift znovu načte.",
+        "exportedFrom": "Exportováno {{date}} z konfigurace HighOnSwift verze {{version}}",
         "layouts_one": "Rozložení skupin kamer ({{count}} skupina)",
         "layouts_few": "Rozložení skupin kamer ({{count}} skupiny)",
         "layouts_other": "Rozložení skupin kamer ({{count}} skupin)",
@@ -500,7 +500,7 @@
       "tips": "<p><strong>Boxy oblastí zájmu</strong></p><br><p>Jasně zelené boxy budou překryty na oblastech zájmu ve snímku, které jsou odesílány detektoru objektů.</p>"
     },
     "title": "Ladění",
-    "detectorDesc": "Frigate používá vaše detektory {{detectors}} k detekci objektů ve streamu vašich kamer.",
+    "detectorDesc": "HighOnSwift používá vaše detektory {{detectors}} k detekci objektů ve streamu vašich kamer.",
     "objectList": "Seznam objektů",
     "boundingBoxes": {
       "title": "Ohraničující rámečky",
@@ -551,11 +551,11 @@
   "notification": {
     "notificationSettings": {
       "title": "Nastavení oznámení",
-      "desc": "Frigate může nativně odesílat push oznámení do vašeho zařízení, pokud běží v prohlížeči nebo je nainstalován jako PWA (progresivní webová aplikace)."
+      "desc": "HighOnSwift může nativně odesílat push oznámení do vašeho zařízení, pokud běží v prohlížeči nebo je nainstalován jako PWA (progresivní webová aplikace)."
     },
     "notificationUnavailable": {
-      "desc": "Webová push oznámení vyžadují zabezpečený kontext (https://…). Jde o omezení prohlížeče. Pro použití oznámení přistupujte k Frigate přes zabezpečené připojení.",
-      "descPwa": "Na iOS jsou webová push oznámení dostupná pouze po přidání Frigate na plochu. Otevřete nabídku sdílení, zvolte Přidat na plochu a poté otevřete Frigate přes novou ikonu pro registraci zařízení k oznámením."
+      "desc": "Webová push oznámení vyžadují zabezpečený kontext (https://…). Jde o omezení prohlížeče. Pro použití oznámení přistupujte k HighOnSwift přes zabezpečené připojení.",
+      "descPwa": "Na iOS jsou webová push oznámení dostupná pouze po přidání HighOnSwift na plochu. Otevřete nabídku sdílení, zvolte Přidat na plochu a poté otevřete HighOnSwift přes novou ikonu pro registraci zařízení k oznámením."
     },
     "cameras": {
       "title": "Kamery",
@@ -595,7 +595,7 @@
         "registerFailed": "Nepodařilo se uložit registraci oznámení."
       },
       "success": {
-        "registered": "Oznámení byly úspěšně zaregistrovány. Pro odesílání oznámení (včetně testovací) je nutné Frigate restartovat.",
+        "registered": "Oznámení byly úspěšně zaregistrovány. Pro odesílání oznámení (včetně testovací) je nutné HighOnSwift restartovat.",
         "settingSaved": "Nastavení oznámení bylo uloženo."
       }
     },
@@ -648,7 +648,7 @@
       },
       "createUser": {
         "title": "Vytvořit nového uživatele",
-        "desc": "Přidejte nový uživatelský účet a zadejte roli pro určení přístupu k jednotlivým částem uživatelského rozhraní Frigate.",
+        "desc": "Přidejte nový uživatelský účet a zadejte roli pro určení přístupu k jednotlivým částem uživatelského rozhraní HighOnSwift.",
         "usernameOnlyInclude": "Uživatelské jméno smí obsahovat pouze písmena, čísla, . nebo _",
         "confirmPassword": "Potvrďte prosím heslo",
         "usernameOnlyDots": "Uživatelské jméno nesmí obsahovat pouze tečky"
@@ -709,7 +709,7 @@
       }
     },
     "management": {
-      "desc": "Spravujte uživatelské účty této instance Frigate.",
+      "desc": "Spravujte uživatelské účty této instance HighOnSwift.",
       "title": "Správa uživatelů",
       "authDisabled": "Vestavěné ověřování uživatelů je vypnuté. Tyto účty lze použít k přihlášení až po jeho zapnutí."
     },
@@ -728,7 +728,7 @@
     "title": "Ladění detekce pohybu",
     "desc": {
       "documentation": "Přečtěte si příručku Ladění detekce pohybu",
-      "title": "Frigate používá detekci pohybu jako první kontrolu k ověření, zda se ve snímku děje něco, co stojí za další analýzu pomocí detekce objektů."
+      "title": "HighOnSwift používá detekci pohybu jako první kontrolu k ověření, zda se ve snímku děje něco, co stojí za další analýzu pomocí detekce objektů."
     },
     "Threshold": {
       "title": "Práh",
@@ -743,7 +743,7 @@
     "title": "Nastavení obohacení",
     "faceRecognition": {
       "title": "Rozpoznávání obličejů",
-      "desc": "Rozpoznávání obličejů umožňuje přiřadit lidem jména. Po rozpoznání obličeje Frigate přiřadí jméno osoby jako podštítek. Tyto informace se zobrazují v rozhraní, filtrech a oznámeních.",
+      "desc": "Rozpoznávání obličejů umožňuje přiřadit lidem jména. Po rozpoznání obličeje HighOnSwift přiřadí jméno osoby jako podštítek. Tyto informace se zobrazují v rozhraní, filtrech a oznámeních.",
       "modelSize": {
         "label": "Velikost modelu",
         "desc": "Velikost modelu použitého pro rozpoznání obličeje.",
@@ -769,7 +769,7 @@
         "error": "Chyba spuštění přeindexování: {{errorMessage}}"
       },
       "title": "Sémantické vyhledávání",
-      "desc": "Sémantické vyhledávání ve Frigate umožňuje najít sledované objekty v položkách revize pomocí samotného obrázku, vlastního textového popisu nebo automaticky generovaného popisu.",
+      "desc": "Sémantické vyhledávání ve HighOnSwift umožňuje najít sledované objekty v položkách revize pomocí samotného obrázku, vlastního textového popisu nebo automaticky generovaného popisu.",
       "modelSize": {
         "label": "Velikost modelu",
         "desc": "Velikost modelu pro vektorové reprezentace sémantického vyhledávání.",
@@ -790,11 +790,11 @@
     "unsavedChanges": "Neuložené změny nastavení obohacení",
     "licensePlateRecognition": {
       "title": "Rozpoznávání registračních značek",
-      "desc": "Frigate dokáže rozpoznávat SPZ vozidel a automaticky přidávat detekované znaky do pole recognized_license_plate nebo název známé SPZ jako sub_label k objektům typu auto. Běžným případem použití může být čtení SPZ aut vjíždějících na příjezdovou cestu nebo aut projíždějících po ulici."
+      "desc": "HighOnSwift dokáže rozpoznávat SPZ vozidel a automaticky přidávat detekované znaky do pole recognized_license_plate nebo název známé SPZ jako sub_label k objektům typu auto. Běžným případem použití může být čtení SPZ aut vjíždějících na příjezdovou cestu nebo aut projíždějících po ulici."
     },
     "restart_required": "Vyžaduje restart (nastavení obohacení změněno)",
     "toast": {
-      "success": "Nastavení obohacení bylo uloženo. Pro aplikování změn restartujte Frigate.",
+      "success": "Nastavení obohacení bylo uloženo. Pro aplikování změn restartujte HighOnSwift.",
       "error": "Chyba při ukládání změn konfigurace: {{errorMessage}}"
     }
   },
@@ -870,7 +870,7 @@
         },
         "actions": {
           "title": "Akce",
-          "desc": "Ve výchozím nastavení Frigate odesílá zprávu MQTT pro všechny spouštěče. Podštítky přidávají název spouštěče ke štítku objektu. Atributy jsou vyhledatelná metadata uložená samostatně v metadatech sledovaného objektu.",
+          "desc": "Ve výchozím nastavení HighOnSwift odesílá zprávu MQTT pro všechny spouštěče. Podštítky přidávají název spouštěče ke štítku objektu. Atributy jsou vyhledatelná metadata uložená samostatně v metadatech sledovaného objektu.",
           "error": {
             "min": "Musí být vybrána alespoň jedna akce."
           }
@@ -980,7 +980,7 @@
     },
     "management": {
       "title": "Správa role diváka",
-      "desc": "Spravujte vlastní role diváků a jejich oprávnění k přístupu ke kamerám pro tuto instanci Frigate."
+      "desc": "Spravujte vlastní role diváků a jejich oprávnění k přístupu ke kamerám pro tuto instanci HighOnSwift."
     }
   },
   "cameraWizard": {
@@ -1105,7 +1105,7 @@
       "estimatedBandwidth": "Odhadovaná přenosová rychlost",
       "roles": "Role",
       "ffmpegModule": "Použít režim kompatibility streamu",
-      "ffmpegModuleDescription": "Pokud se stream nenačte ani po několika pokusech, zkuste tuto volbu zapnout. Frigate pak použije modul FFmpeg s go2rtc, což může zlepšit kompatibilitu s některými streamy kamer.",
+      "ffmpegModuleDescription": "Pokud se stream nenačte ani po několika pokusech, zkuste tuto volbu zapnout. HighOnSwift pak použije modul FFmpeg s go2rtc, což může zlepšit kompatibilitu s některými streamy kamer.",
       "none": "Žádné",
       "error": "Chyba",
       "streamValidationFailed": "Ověření streamu {{number}} selhalo",
@@ -1135,7 +1135,7 @@
       }
     },
     "title": "Přidat kameru",
-    "description": "Podle následujících kroků přidejte novou kameru do své instalace Frigate.",
+    "description": "Podle následujících kroků přidejte novou kameru do své instalace HighOnSwift.",
     "steps": {
       "nameAndConnection": "Název a připojení",
       "probeOrSnapshot": "Prověření nebo snímek",
@@ -1240,14 +1240,14 @@
     "streams": {
       "title": "Stav a podrobnosti kamer",
       "label": "Stav kamery",
-      "description": "Nastavte provozní stav každé kamery.<br /><br /><strong>Zapnuto</strong>: streamy se zpracovávají běžným způsobem.<br /><strong>Vypnuto</strong>: dočasně pozastaví zpracování. Stav se nezachová po restartu Frigate.<br /><strong>Zakázáno</strong>: zastaví zpracování a uloží změnu do konfigurace. Opětovné povolení zakázané kamery vyžaduje restart.<br /><br /><em>Poznámka: Zákaz neovlivní předávání streamů go2rtc.</em><br /><br />Tažením úchytu změníte pořadí aktivních kamer v celém rozhraní včetně živého přehledu a seznamů pro výběr kamer.",
+      "description": "Nastavte provozní stav každé kamery.<br /><br /><strong>Zapnuto</strong>: streamy se zpracovávají běžným způsobem.<br /><strong>Vypnuto</strong>: dočasně pozastaví zpracování. Stav se nezachová po restartu HighOnSwift.<br /><strong>Zakázáno</strong>: zastaví zpracování a uloží změnu do konfigurace. Opětovné povolení zakázané kamery vyžaduje restart.<br /><br /><em>Poznámka: Zákaz neovlivní předávání streamů go2rtc.</em><br /><br />Tažením úchytu změníte pořadí aktivních kamer v celém rozhraní včetně živého přehledu a seznamů pro výběr kamer.",
       "disabledSubheading": "Zakázáno v konfiguraci",
       "status": {
         "on": "Zapnuto",
         "off": "Vypnuto",
         "disabled": "Zakázáno"
       },
-      "enableSuccess": "Kamera {{cameraName}} byla povolena. Pro aplikování změny restartujte Frigate.",
+      "enableSuccess": "Kamera {{cameraName}} byla povolena. Pro aplikování změny restartujte HighOnSwift.",
       "disableSuccess": "Kamera {{cameraName}} byla zakázána a změna uložena do konfigurace.",
       "reorderHandle": "Tažením změňte pořadí",
       "saving": "Ukládání…",
@@ -1255,9 +1255,9 @@
       "details": {
         "edit": "Upravit podrobnosti kamery",
         "title": "Upravit podrobnosti kamery",
-        "description": "Upravte zobrazovaný název, externí URL a viditelnost této kamery v celém rozhraní Frigate.",
+        "description": "Upravte zobrazovaný název, externí URL a viditelnost této kamery v celém rozhraní HighOnSwift.",
         "friendlyNameLabel": "Zobrazovaný název",
-        "friendlyNameHelp": "Název kamery zobrazovaný v celém rozhraní Frigate. Ponechte prázdné pro použití ID kamery.",
+        "friendlyNameHelp": "Název kamery zobrazovaný v celém rozhraní HighOnSwift. Ponechte prázdné pro použití ID kamery.",
         "webuiUrlLabel": "URL webového rozhraní kamery",
         "webuiUrlHelp": "URL pro přímý přístup k webovému rozhraní kamery z ladicího zobrazení. Ponechte prázdné pro vypnutí odkazu.",
         "webuiUrlInvalid": "Musí být platná URL (např. https://example.com).",
@@ -1281,7 +1281,7 @@
       "description": "Nastavte typ každé kamery. Vyhrazené kamery LPR jsou jednoúčelové kamery s výkonným optickým zoomem pro snímání registračních značek vzdálených vozidel. Většina kamer by měla používat běžný typ, pokud nejsou určeny přímo pro LPR a nemají záběr úzce zaměřený na registrační značky.",
       "normal": "Běžná",
       "dedicatedLpr": "Vyhrazená pro LPR",
-      "saveSuccess": "Typ kamery {{cameraName}} byl změněn. Pro aplikování změn restartujte Frigate."
+      "saveSuccess": "Typ kamery {{cameraName}} byl změněn. Pro aplikování změn restartujte HighOnSwift."
     },
     "clone": {
       "sectionTitle": "Kopírování nastavení",
@@ -1357,13 +1357,13 @@
       },
       "toast": {
         "success": "Nastavení bylo zkopírováno do kamery {{cameraName}}",
-        "successWithRestart": "Nastavení bylo zkopírováno do kamery {{cameraName}}. Pro aplikování všech změn restartujte Frigate.",
+        "successWithRestart": "Nastavení bylo zkopírováno do kamery {{cameraName}}. Pro aplikování všech změn restartujte HighOnSwift.",
         "successMulti_one": "Nastavení zkopírováno do {{count}} kamery",
         "successMulti_few": "Nastavení zkopírováno do {{count}} kamer",
         "successMulti_other": "Nastavení zkopírováno do {{count}} kamer",
-        "successMultiWithRestart_one": "Nastavení zkopírováno do {{count}} kamery. Restartujte Frigate, aby se aplikovaly všechny změny.",
-        "successMultiWithRestart_few": "Nastavení zkopírováno do {{count}} kamer. Restartujte Frigate, aby se aplikovaly všechny změny.",
-        "successMultiWithRestart_other": "Nastavení zkopírováno do {{count}} kamer. Restartujte Frigate, aby se aplikovaly všechny změny.",
+        "successMultiWithRestart_one": "Nastavení zkopírováno do {{count}} kamery. Restartujte HighOnSwift, aby se aplikovaly všechny změny.",
+        "successMultiWithRestart_few": "Nastavení zkopírováno do {{count}} kamer. Restartujte HighOnSwift, aby se aplikovaly všechny změny.",
+        "successMultiWithRestart_other": "Nastavení zkopírováno do {{count}} kamer. Restartujte HighOnSwift, aby se aplikovaly všechny změny.",
         "partialFailure": "Počet aplikovaných sekcí: {{successCount}}; sekce '{{failedSection}}' selhala: {{errorMessage}}",
         "partialFailureMulti": "Počet kamer s úspěšným kopírováním: {{successCount}}; selhalo pro {{failed}}: {{errorMessage}}",
         "newCameraPartialFailure": "Kamera {{cameraName}} byla vytvořena, ale některá nastavení se nepodařilo zkopírovat: {{errorMessage}}",
@@ -1375,10 +1375,10 @@
   "cameraReview": {
     "reviewClassification": {
       "toast": {
-        "success": "Konfigurace klasifikace revize byla uložena. Pro aplikování změn restartujte Frigate."
+        "success": "Konfigurace klasifikace revize byla uložena. Pro aplikování změn restartujte HighOnSwift."
       },
       "title": "Klasifikace revize",
-      "desc": "Frigate rozděluje položky revize na upozornění a detekce. Ve výchozím nastavení jsou všechny objekty <em>person</em> a <em>car</em> považovány za upozornění. Rozdělení můžete zpřesnit nastavením požadovaných zón.",
+      "desc": "HighOnSwift rozděluje položky revize na upozornění a detekce. Ve výchozím nastavení jsou všechny objekty <em>person</em> a <em>car</em> považovány za upozornění. Rozdělení můžete zpřesnit nastavením požadovaných zón.",
       "noDefinedZones": "Pro tuto kameru nejsou definovány žádné zóny.",
       "objectAlertsTips": "Všechny objekty {{alertsLabels}} na kameře {{cameraName}} se zobrazí jako upozornění.",
       "zoneObjectAlertsTips": "Všechny objekty {{alertsLabels}} detekované v zóně {{zone}} na kameře {{cameraName}} se zobrazí jako upozornění.",
@@ -1396,15 +1396,15 @@
     "title": "Nastavení revize kamery",
     "object_descriptions": {
       "title": "Popisy objektů pomocí generativní AI",
-      "desc": "Dočasně povolit nebo zakázat popisy objektů pomocí generativní AI pro tuto kameru do restartu Frigate. Při zakázání nebudou požadovány popisy sledovaných objektů na této kameře."
+      "desc": "Dočasně povolit nebo zakázat popisy objektů pomocí generativní AI pro tuto kameru do restartu HighOnSwift. Při zakázání nebudou požadovány popisy sledovaných objektů na této kameře."
     },
     "review_descriptions": {
       "title": "Popisy revizí pomocí generativní AI",
-      "desc": "Dočasně povolit nebo zakázat popisy revizí pomocí generativní AI pro tuto kameru do restartu Frigate. Při zakázání nebudou požadovány popisy položek revize na této kameře."
+      "desc": "Dočasně povolit nebo zakázat popisy revizí pomocí generativní AI pro tuto kameru do restartu HighOnSwift. Při zakázání nebudou požadovány popisy položek revize na této kameře."
     },
     "review": {
       "title": "Revize",
-      "desc": "Dočasně povolit nebo zakázat upozornění a detekce pro tuto kameru do restartu Frigate. Při zakázání se nebudou vytvářet nové položky revize. ",
+      "desc": "Dočasně povolit nebo zakázat upozornění a detekce pro tuto kameru do restartu HighOnSwift. Při zakázání se nebudou vytvářet nové položky revize. ",
       "alerts": "Upozornění ",
       "detections": "Detekce "
     }
@@ -1417,7 +1417,7 @@
     "overriddenGlobalHeading_other": "Tato kamera přepisuje {{count}} polí z globální konfigurace:",
     "overriddenGlobalNoDeltas": "Tato kamera přepisuje globální konfiguraci, ale hodnoty polí se neliší.",
     "overriddenLive": "Přepsáno (za běhu)",
-    "overriddenLiveTooltip": "Tato kamera běží s jinou hodnotou, než je zde zobrazená hodnota uložená v konfiguraci. Za běhu Frigate ji může změnit živé zobrazení, MQTT nebo aktivní profil.",
+    "overriddenLiveTooltip": "Tato kamera běží s jinou hodnotou, než je zde zobrazená hodnota uložená v konfiguraci. Za běhu HighOnSwift ji může změnit živé zobrazení, MQTT nebo aktivní profil.",
     "overriddenLiveValue": "Hodnota za běhu: {{value}}",
     "overriddenBaseConfig": "Přepsáno (základní konfigurace)",
     "overriddenBaseConfigTooltip": "Profil {{profile}} přepisuje nastavení v této sekci",
@@ -1476,7 +1476,7 @@
     "title": "Údržba",
     "sync": {
       "title": "Synchronizace médií",
-      "desc": "Frigate pravidelně uklízí média podle nastavené doby uchovávání. Několik osiřelých souborů za běhu je běžných. Tato funkce odstraní z disku osiřelé mediální soubory, na které již databáze neodkazuje.",
+      "desc": "HighOnSwift pravidelně uklízí média podle nastavené doby uchovávání. Několik osiřelých souborů za běhu je běžných. Tato funkce odstraní z disku osiřelé mediální soubory, na které již databáze neodkazuje.",
       "started": "Synchronizace médií spuštěna.",
       "alreadyRunning": "Synchronizace již probíhá",
       "error": "Nepodařilo se spustit synchronizaci",
@@ -1525,10 +1525,10 @@
     },
     "regionGrid": {
       "title": "Mřížka oblastí",
-      "desc": "Mřížka oblastí optimalizuje detekci tím, že se učí, kde se v záběru kamery obvykle objevují objekty různých velikostí. Frigate tato data používá k efektivnímu určení velikosti detekčních oblastí. Mřížka se automaticky vytváří postupně z dat sledovaných objektů.",
+      "desc": "Mřížka oblastí optimalizuje detekci tím, že se učí, kde se v záběru kamery obvykle objevují objekty různých velikostí. HighOnSwift tato data používá k efektivnímu určení velikosti detekčních oblastí. Mřížka se automaticky vytváří postupně z dat sledovaných objektů.",
       "clear": "Vymazat mřížku oblastí",
       "clearConfirmTitle": "Vymazat mřížku oblastí",
-      "clearConfirmDesc": "Vymazání mřížky oblastí se nedoporučuje, pokud jste nedávno nezměnili velikost modelu detektoru nebo fyzickou pozici kamery a nemáte problémy se sledováním objektů. Mřížka se postupně automaticky obnoví při sledování objektů. Pro použití změn je nutný restart Frigate.",
+      "clearConfirmDesc": "Vymazání mřížky oblastí se nedoporučuje, pokud jste nedávno nezměnili velikost modelu detektoru nebo fyzickou pozici kamery a nemáte problémy se sledováním objektů. Mřížka se postupně automaticky obnoví při sledování objektů. Pro použití změn je nutný restart HighOnSwift.",
       "clearSuccess": "Mřížka oblastí byla úspěšně vymazána",
       "clearError": "Nepodařilo se vymazat mřížku oblastí",
       "restartRequired": "Pro použití změn mřížky oblastí je nutný restart"
@@ -1838,8 +1838,8 @@
   "toast": {
     "success": "Nastavení bylo úspěšně uloženo",
     "applied": "Nastavení bylo úspěšně aplikováno",
-    "go2rtcSyncFailed": "Uloženo, ale go2rtc se nepodařilo aktualizovat. Pro aplikování změn restartujte Frigate.",
-    "successRestartRequired": "Nastavení bylo úspěšně uloženo. Pro aplikování změn restartujte Frigate.",
+    "go2rtcSyncFailed": "Uloženo, ale go2rtc se nepodařilo aktualizovat. Pro aplikování změn restartujte HighOnSwift.",
+    "successRestartRequired": "Nastavení bylo úspěšně uloženo. Pro aplikování změn restartujte HighOnSwift.",
     "error": "Nepodařilo se uložit nastavení",
     "validationError": "Ověření selhalo: {{message}}",
     "resetSuccess": "Obnoveny globální výchozí hodnoty",
@@ -1847,9 +1847,9 @@
     "saveAllSuccess_one": "Úspěšně uložena {{count}} sekce.",
     "saveAllSuccess_few": "Úspěšně uloženy všechny {{count}} sekce.",
     "saveAllSuccess_other": "Úspěšně uloženo všech {{count}} sekcí.",
-    "saveAllSuccessRestartRequired_one": "Úspěšně uložena {{count}} sekce. Restartujte Frigate, aby se aplikovaly změny.",
-    "saveAllSuccessRestartRequired_few": "Úspěšně uloženy všechny {{count}} sekce. Restartujte Frigate, aby se aplikovaly změny.",
-    "saveAllSuccessRestartRequired_other": "Úspěšně uloženo všech {{count}} sekcí. Restartujte Frigate, aby se aplikovaly změny.",
+    "saveAllSuccessRestartRequired_one": "Úspěšně uložena {{count}} sekce. Restartujte HighOnSwift, aby se aplikovaly změny.",
+    "saveAllSuccessRestartRequired_few": "Úspěšně uloženy všechny {{count}} sekce. Restartujte HighOnSwift, aby se aplikovaly změny.",
+    "saveAllSuccessRestartRequired_other": "Úspěšně uloženo všech {{count}} sekcí. Restartujte HighOnSwift, aby se aplikovaly změny.",
     "saveAllPartial_one": "Uloženo {{successCount}} z {{totalCount}} sekcí. Neúspěšných: {{failCount}}.",
     "saveAllPartial_few": "Uloženo {{successCount}} z {{totalCount}} sekcí. Neúspěšných: {{failCount}}.",
     "saveAllPartial_other": "Uloženo {{successCount}} z {{totalCount}} sekcí. Neúspěšných: {{failCount}}.",
@@ -2026,8 +2026,8 @@
       "detectDisabled": "Detekce objektů je zakázána. Položky revize potřebují detekované objekty pro rozdělení na upozornění a detekce.",
       "detectRuntimeDisabled": "Detekce objektů je v konfiguraci povolena, ale na této kameře je aktuálně vypnutá. Položky revize potřebují detekované objekty pro rozdělení na upozornění a detekce. Zapněte ji v živém zobrazení kamery nebo ověřte, zda ji nevypíná aktivní profil.",
       "allNonAlertDetections": "Veškerá aktivita bez upozornění se zahrne mezi detekce.",
-      "genaiImageSourceRecordingsRecordDisabled": "Zdroj obrázků je nastaven na 'recordings', ale záznam je zakázán. Frigate použije náhledové obrázky.",
-      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Zdroj obrázků je nastaven na 'recordings', ale záznam je na této kameře aktuálně vypnutý, přestože jej konfigurace povoluje. Frigate použije náhledové obrázky."
+      "genaiImageSourceRecordingsRecordDisabled": "Zdroj obrázků je nastaven na 'recordings', ale záznam je zakázán. HighOnSwift použije náhledové obrázky.",
+      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Zdroj obrázků je nastaven na 'recordings', ale záznam je na této kameře aktuálně vypnutý, přestože jej konfigurace povoluje. HighOnSwift použije náhledové obrázky."
     },
     "live": {
       "noGo2rtcStream": "Živé zobrazení této kamery používá základní přehrávač s nižší snímkovou frekvencí a bez zvuku. Pro plynulejší video a zvuk nastavte stream go2rtc."
@@ -2053,7 +2053,7 @@
       "globalResolutionMultipleCameras": "Je nastaveno globální rozlišení detekce pro více kamer. Pokud nemají všechny kamery stejné rozlišení a poměr stran, nastavte šířku a výšku detekce u každé zvlášť podle jejího původního poměru stran."
     },
     "model": {
-      "optimizedFor320": "Frigate je optimalizován pro model 320×320, který je nejlepší volbou pro většinu instalací. Model 640×640 je pomalejší a pomáhá jen v konkrétních situacích.",
+      "optimizedFor320": "HighOnSwift je optimalizován pro model 320×320, který je nejlepší volbou pro většinu instalací. Model 640×640 je pomalejší a pomáhá jen v konkrétních situacích.",
       "inputDimensionsNotDetectResolution": "Šířka a výška vstupu modelu jsou rozměry vstupu modelu detekce objektů, nikoli rozlišení detekce kamery. Musí odpovídat používanému modelu, obvykle čtvercovému rozměru 320×320 nebo 640×640."
     },
     "ffmpeg": {
@@ -2141,7 +2141,7 @@
   },
   "analyticsPreview": {
     "show": "Zobrazit náhled zprávy",
-    "desc": "Pokud je sdílení zapnuté, Frigate tuto zprávu odesílá jednou denně. Nikdy neobsahuje názvy kamer, zóny, štítky ani adresy.",
+    "desc": "Pokud je sdílení zapnuté, HighOnSwift tuto zprávu odesílá jednou denně. Nikdy neobsahuje názvy kamer, zóny, štítky ani adresy.",
     "error": "Náhled se nepodařilo vytvořit"
   }
 }

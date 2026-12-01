@@ -1,7 +1,7 @@
 {
   "documentTitle": {
-    "default": "Uživo - Frigate",
-    "withCamera": "{{camera}} - Uživo - Frigate"
+    "default": "Uživo - HighOnSwift",
+    "withCamera": "{{camera}} - Uživo - HighOnSwift"
   },
   "lowBandwidthMode": "Režim niskog opsega",
   "twoWayTalk": {
@@ -166,7 +166,7 @@
       "resetStream": "Resetuj strim",
       "force": {
         "label": "Primoraj režim niskog protoka",
-        "desc": "Uvek reprodukuj Frigate-ov ugrađeni prikaz niskog protoka umesto izabranog strima. Radi na svakoj vezi, ali ima niži kvalitet i nema zvuk."
+        "desc": "Uvek reprodukuj HighOnSwift-ov ugrađeni prikaz niskog protoka umesto izabranog strima. Radi na svakoj vezi, ali ima niži kvalitet i nema zvuk."
       }
     },
     "playInBackground": {
@@ -175,7 +175,7 @@
     },
     "mode": "Tehnologija strimovanja",
     "technology": {
-      "description": "Izaberite željenu tehnologiju strimovanja. Frigate se i dalje može prebaciti na režim niskog protoka u slučaju grešaka pri reprodukciji ili na mreži.",
+      "description": "Izaberite željenu tehnologiju strimovanja. HighOnSwift se i dalje može prebaciti na režim niskog protoka u slučaju grešaka pri reprodukciji ili na mreži.",
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
@@ -228,7 +228,7 @@
   },
   "noCameras": {
     "title": "Nema podešenih kamera",
-    "description": "Započnite povezivanjem kamere sa Frigate-om.",
+    "description": "Započnite povezivanjem kamere sa HighOnSwift-om.",
     "buttonText": "Dodaj kameru",
     "restricted": {
       "title": "Nema dostupnih kamera",
@@ -236,7 +236,7 @@
     },
     "default": {
       "title": "Nema podešenih kamera",
-      "description": "Započnite povezivanjem kamere sa Frigate-om.",
+      "description": "Započnite povezivanjem kamere sa HighOnSwift-om.",
       "buttonText": "Dodaj kameru"
     },
     "group": {

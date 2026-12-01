@@ -5,11 +5,11 @@
     },
     "safe_mode": {
         "label": "Trygg modus",
-        "description": "Når aktivert, start Frigate i trygg modus med redusert funksjonalitet for feilsøking."
+        "description": "Når aktivert, start HighOnSwift i trygg modus med redusert funksjonalitet for feilsøking."
     },
     "environment_vars": {
         "label": "Miljøvariabler",
-        "description": "Nøkkel-/verdipar for miljøvariabler som skal settes for Frigate-prosessen i Home Assistant OS. Brukere uten HAOS må bruke miljøvariabelkonfigurasjon i Docker i stedet."
+        "description": "Nøkkel-/verdipar for miljøvariabler som skal settes for HighOnSwift-prosessen i Home Assistant OS. Brukere uten HAOS må bruke miljøvariabelkonfigurasjon i Docker i stedet."
     },
     "logger": {
         "label": "Logging",
@@ -28,7 +28,7 @@
         "description": "Innstillinger for autentisering og økter, inkludert alternativer for informasjonskapsler (cookies) og hastighetsbegrensning.",
         "enabled": {
             "label": "Aktiver autentisering",
-            "description": "Aktiver innebygd autentisering for Frigate-grensesnittet."
+            "description": "Aktiver innebygd autentisering for HighOnSwift-grensesnittet."
         },
         "reset_admin_password": {
             "label": "Nullstill admin-passord",
@@ -73,10 +73,10 @@
     },
     "database": {
         "label": "Database",
-        "description": "Innstillinger for SQLite-databasen som brukes av Frigate til å lagre sporede objekter og metadata for opptak.",
+        "description": "Innstillinger for SQLite-databasen som brukes av HighOnSwift til å lagre sporede objekter og metadata for opptak.",
         "path": {
             "label": "Sti til database",
-            "description": "Sti i filsystemet der Frigates SQLite-databasefil vil bli lagret."
+            "description": "Sti i filsystemet der HighOnSwifts SQLite-databasefil vil bli lagret."
         }
     },
     "go2rtc": {
@@ -100,7 +100,7 @@
         },
         "topic_prefix": {
             "label": "Emne-prefiks",
-            "description": "MQTT-emneprefiks for alle Frigate-emner; må være unikt hvis man kjører flere instanser."
+            "description": "MQTT-emneprefiks for alle HighOnSwift-emner; må være unikt hvis man kjører flere instanser."
         },
         "client_id": {
             "label": "Klient-ID",
@@ -161,13 +161,13 @@
     },
     "networking": {
         "label": "Nettverk",
-        "description": "Nettverksrelaterte innstillinger, som aktivering av IPv6 for Frigate-endepunkter.",
+        "description": "Nettverksrelaterte innstillinger, som aktivering av IPv6 for HighOnSwift-endepunkter.",
         "ipv6": {
             "label": "IPv6-konfigurasjon",
-            "description": "IPv6-spesifikke innstillinger for Frigates nettverkstjenester.",
+            "description": "IPv6-spesifikke innstillinger for HighOnSwifts nettverkstjenester.",
             "enabled": {
                 "label": "Aktiver IPv6",
-                "description": "Aktiver IPv6-støtte for Frigate-tjenester (API og brukergrensesnitt) der det er aktuelt."
+                "description": "Aktiver IPv6-støtte for HighOnSwift-tjenester (API og brukergrensesnitt) der det er aktuelt."
             }
         },
         "listen": {
@@ -175,20 +175,20 @@
             "description": "Konfigurasjon for interne og eksterne lytteporter. Dette er for avanserte brukere. For de fleste brukstilfeller anbefales det å endre port-seksjonen i din Docker compose-fil i stedet.",
             "internal": {
                 "label": "Intern port",
-                "description": "Intern lytteport for Frigate (standard 5000)."
+                "description": "Intern lytteport for HighOnSwift (standard 5000)."
             },
             "external": {
                 "label": "Ekstern port",
-                "description": "Ekstern lytteport for Frigate (standard 8971)."
+                "description": "Ekstern lytteport for HighOnSwift (standard 8971)."
             }
         }
     },
     "proxy": {
         "label": "Proxy",
-        "description": "Innstillinger for å integrere Frigate bak en reverse proxy som sender videre hoder for autentiserte brukere.",
+        "description": "Innstillinger for å integrere HighOnSwift bak en reverse proxy som sender videre hoder for autentiserte brukere.",
         "header_map": {
             "label": "Tilordning av hoder (Header mapping)",
-            "description": "Tilordne innkommende proxy-hoder til Frigates bruker- og rollefelt for proxy-basert autentisering.",
+            "description": "Tilordne innkommende proxy-hoder til HighOnSwifts bruker- og rollefelt for proxy-basert autentisering.",
             "user": {
                 "label": "Bruker-hode (User header)",
                 "description": "Hode (header) som inneholder det autentiserte brukernavnet fra oppstrøms proxy."
@@ -199,7 +199,7 @@
             },
             "role_map": {
                 "label": "Rolletilordning",
-                "description": "Tilordne gruppeverdier fra oppstrøms proxy til Frigate-roller (for eksempel tilordne admin-grupper til admin-rollen)."
+                "description": "Tilordne gruppeverdier fra oppstrøms proxy til HighOnSwift-roller (for eksempel tilordne admin-grupper til admin-rollen)."
             }
         },
         "logout_url": {
@@ -248,15 +248,15 @@
         },
         "version_check": {
             "label": "Versjonskontroll",
-            "description": "Aktiver en utgående sjekk for å oppdage om en nyere versjon av Frigate er tilgjengelig."
+            "description": "Aktiver en utgående sjekk for å oppdage om en nyere versjon av HighOnSwift er tilgjengelig."
         }
     },
     "tls": {
         "label": "TLS",
-        "description": "TLS-innstillinger for Frigates web-endepunkter (port 8971).",
+        "description": "TLS-innstillinger for HighOnSwifts web-endepunkter (port 8971).",
         "enabled": {
             "label": "Aktiver TLS",
-            "description": "Aktiver TLS for Frigates web-grensesnitt og API på den konfigurerte TLS-porten."
+            "description": "Aktiver TLS for HighOnSwifts web-grensesnitt og API på den konfigurerte TLS-porten."
         }
     },
     "ui": {
@@ -1360,7 +1360,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Kalibrer ved start",
-                "description": "Mål PTZ-motorhastigheter ved oppstart for å forbedre sporingsnøyaktighet. Frigate vil oppdatere konfigurasjonen etter kalibrering."
+                "description": "Mål PTZ-motorhastigheter ved oppstart for å forbedre sporingsnøyaktighet. HighOnSwift vil oppdatere konfigurasjonen etter kalibrering."
             },
             "zooming": {
                 "label": "Zoom-modus",

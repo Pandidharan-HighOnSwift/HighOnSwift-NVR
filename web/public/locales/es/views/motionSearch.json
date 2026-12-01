@@ -1,5 +1,5 @@
 {
-    "documentTitle": "Búsqueda por movimiento - Frigate",
+    "documentTitle": "Búsqueda por movimiento - HighOnSwift",
     "title": "Búsqueda por movimiento",
     "description": "Dibuja un polígono para definir la región de interés y especifica un intervalo de tiempo para buscar cambios de movimiento dentro de esa región.",
     "selectCamera": "Búsqueda por movimiento se está cargando",

@@ -6,7 +6,7 @@
     },
     "friendly_name": {
         "label": "Visningsnamn",
-        "description": "Kamerans visningsnamn i Frigates gränssnitt"
+        "description": "Kamerans visningsnamn i HighOnSwifts gränssnitt"
     },
     "enabled": {
         "label": "Aktiverad",
@@ -196,7 +196,7 @@
         },
         "retry_interval": {
             "label": "Återförsöksintervall för FFmpeg",
-            "description": "Antal sekunder att vänta innan Frigate försöker återansluta en kameraström efter ett fel. Standardvärdet är 10."
+            "description": "Antal sekunder att vänta innan HighOnSwift försöker återansluta en kameraström efter ett fel. Standardvärdet är 10."
         },
         "apple_compatibility": {
             "label": "Apple-kompatibilitet",
@@ -903,7 +903,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Kalibrera vid start",
-                "description": "Mät PTZ-motorernas hastigheter vid start för att förbättra spårningsnoggrannheten. Frigate uppdaterar konfigurationen med movement_weights efter kalibreringen."
+                "description": "Mät PTZ-motorernas hastigheter vid start för att förbättra spårningsnoggrannheten. HighOnSwift uppdaterar konfigurationen med movement_weights efter kalibreringen."
             },
             "zooming": {
                 "label": "Zoomläge",
@@ -940,7 +940,7 @@
         },
         "ignore_time_mismatch": {
             "label": "Ignorera tidsavvikelse",
-            "description": "Ignorera skillnader i tidssynkronisering mellan kameran och Frigate-servern vid ONVIF-kommunikation."
+            "description": "Ignorera skillnader i tidssynkronisering mellan kameran och HighOnSwift-servern vid ONVIF-kommunikation."
         }
     },
     "type": {

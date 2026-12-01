@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Apakah kamu yakin ingin memulai ulang Frigate?",
+    "title": "Apakah kamu yakin ingin memulai ulang HighOnSwift?",
     "button": "Mulai ulang",
     "restarting": {
-      "title": "Sedang Merestart Frigate",
+      "title": "Sedang Merestart HighOnSwift",
       "content": "Halaman ini akan memulai ulang dalam {{countdown}} detik.",
       "button": "Muat Ulang Sekarang"
     },
-    "description": "Layanan Frigate akan terhenti sejenak saat proses restart."
+    "description": "Layanan HighOnSwift akan terhenti sejenak saat proses restart."
   },
   "explore": {
     "plus": {
@@ -165,8 +165,8 @@
       "title": "Bagikan Cap Waktu",
       "custom": "Cap Waktu Kustom",
       "button": "Bagikan URL Stempel Waktu",
-      "description": "Bagikan URL bertanda waktu sesuai posisi pemutar saat ini atau pilih tanda waktu kustom. Perlu dicatat bahwa ini bukan URL bagikan publik dan hanya dapat diakses oleh pengguna yang memiliki akses ke Frigate dan kamera ini.",
-      "shareTitle": "Pratinjau Penunjuk Waktu Frigate : {{camera}}"
+      "description": "Bagikan URL bertanda waktu sesuai posisi pemutar saat ini atau pilih tanda waktu kustom. Perlu dicatat bahwa ini bukan URL bagikan publik dan hanya dapat diakses oleh pengguna yang memiliki akses ke HighOnSwift dan kamera ini.",
+      "shareTitle": "Pratinjau Penunjuk Waktu HighOnSwift : {{camera}}"
     },
     "confirmDelete": {
       "title": "Konfirmasi Penghapusan",

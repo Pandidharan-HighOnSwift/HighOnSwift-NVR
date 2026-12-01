@@ -1,15 +1,15 @@
 {
   "documentTitle": {
-    "cameras": "Kamerastatistikk - Frigate",
-    "storage": "Lagringsstatistikk - Frigate",
+    "cameras": "Kamerastatistikk - HighOnSwift",
+    "storage": "Lagringsstatistikk - HighOnSwift",
     "logs": {
-      "frigate": "Frigate-logger - Frigate",
-      "go2rtc": "Go2RTC-logger - Frigate",
-      "nginx": "Nginx-logger - Frigate",
-      "websocket": "Meldingslogger - Frigate"
+      "frigate": "HighOnSwift-logger - HighOnSwift",
+      "go2rtc": "Go2RTC-logger - HighOnSwift",
+      "nginx": "Nginx-logger - HighOnSwift",
+      "websocket": "Meldingslogger - HighOnSwift"
     },
-    "general": "Generell statistikk - Frigate",
-    "enrichments": "Statistikk for utvidelser - Frigate"
+    "general": "Generell statistikk - HighOnSwift",
+    "enrichments": "Statistikk for utvidelser - HighOnSwift"
   },
   "logs": {
     "copy": {
@@ -125,7 +125,7 @@
     "recordings": {
       "earliestRecording": "Tidligste opptak tilgjengelig:",
       "title": "Opptak",
-      "tips": "Denne verdien representerer total lagringsplass brukt av opptakene i Frigates database. Frigate sporer ikke lagringsbruk for alle filer på disken din."
+      "tips": "Denne verdien representerer total lagringsplass brukt av opptakene i HighOnSwifts database. HighOnSwift sporer ikke lagringsbruk for alle filer på disken din."
     },
     "cameraStorage": {
       "storageUsed": "Lagringsbruk",
@@ -136,7 +136,7 @@
       "percentageOfTotalUsed": "Prosentandel av tilgjengelig",
       "unused": {
         "title": "Ubrukt",
-        "tips": "Denne verdien representerer kanskje ikke nøyaktig den ledige plassen Frigate har tilgang til, dersom det finnes andre filer lagret på disken. Frigate sporer kun lagring brukt av egne opptak."
+        "tips": "Denne verdien representerer kanskje ikke nøyaktig den ledige plassen HighOnSwift har tilgang til, dersom det finnes andre filer lagret på disken. HighOnSwift sporer kun lagring brukt av egne opptak."
       }
     },
     "title": "Lagring",

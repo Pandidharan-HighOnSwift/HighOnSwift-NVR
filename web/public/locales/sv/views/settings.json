@@ -1,21 +1,21 @@
 {
   "documentTitle": {
-    "default": "Inställningar - Frigate",
-    "general": "Inställningar för användargränssnittet - Frigate",
-    "authentication": "Autentiseringsinställningar - Frigate",
-    "masksAndZones": "Maskerings- och zonverktyg - Frigate",
-    "enrichments": "Berikningsinställningar - Frigate",
-    "frigatePlus": "Frigate+-inställningar - Frigate",
-    "notifications": "Aviseringsinställningar - Frigate",
-    "motionTuner": "Rörelsejustering - Frigate",
-    "object": "Felsökning - Frigate",
-    "cameraManagement": "Hantera kameror - Frigate",
-    "cameraReview": "Kameragranskningsinställningar - Frigate",
-    "profiles": "Profiler - Frigate",
-    "globalConfig": "Global konfiguration - Frigate",
-    "cameraConfig": "Kamerakonfiguration - Frigate",
-    "maintenance": "Underhåll - Frigate",
-    "detectorsAndModel": "Detektorer och modell - Frigate"
+    "default": "Inställningar - HighOnSwift",
+    "general": "Inställningar för användargränssnittet - HighOnSwift",
+    "authentication": "Autentiseringsinställningar - HighOnSwift",
+    "masksAndZones": "Maskerings- och zonverktyg - HighOnSwift",
+    "enrichments": "Berikningsinställningar - HighOnSwift",
+    "frigatePlus": "Frigate+-inställningar - HighOnSwift",
+    "notifications": "Aviseringsinställningar - HighOnSwift",
+    "motionTuner": "Rörelsejustering - HighOnSwift",
+    "object": "Felsökning - HighOnSwift",
+    "cameraManagement": "Hantera kameror - HighOnSwift",
+    "cameraReview": "Kameragranskningsinställningar - HighOnSwift",
+    "profiles": "Profiler - HighOnSwift",
+    "globalConfig": "Global konfiguration - HighOnSwift",
+    "cameraConfig": "Kamerakonfiguration - HighOnSwift",
+    "maintenance": "Underhåll - HighOnSwift",
+    "detectorsAndModel": "Detektorer och modell - HighOnSwift"
   },
   "general": {
     "title": "Inställningar för användargränssnittet",
@@ -84,8 +84,8 @@
         "exportUiSettingsFailed": "Det gick inte att exportera inställningarna",
         "importNothingToApply": "Det gick inte att importera inställningarna: filen innehåller inga inställningar",
         "importInvalidJson": "Det gick inte att importera inställningarna: filen är inte giltig JSON",
-        "importWrongType": "Det gick inte att importera inställningarna: filen är inte en export av Frigate-inställningar",
-        "importUnsupportedVersion": "Det gick inte att importera inställningarna: filen kräver en nyare version av Frigate",
+        "importWrongType": "Det gick inte att importera inställningarna: filen är inte en export av HighOnSwift-inställningar",
+        "importUnsupportedVersion": "Det gick inte att importera inställningarna: filen kräver en nyare version av HighOnSwift",
         "importInvalidSchema": "Det gick inte att importera inställningarna: filen är felaktigt formaterad",
         "importUiSettingsFailed": "Det gick inte att importera inställningarna"
       }
@@ -100,8 +100,8 @@
       },
       "importDialog": {
         "title": "Importera inställningar",
-        "desc": "Välj vad som ska tillämpas från den här filen. Frigate läses in på nytt när importen är klar.",
-        "exportedFrom": "Exporterades {{date}} från Frigate-konfiguration version {{version}}",
+        "desc": "Välj vad som ska tillämpas från den här filen. HighOnSwift läses in på nytt när importen är klar.",
+        "exportedFrom": "Exporterades {{date}} från HighOnSwift-konfiguration version {{version}}",
         "confirm": "Importera",
         "layoutsPhone": "Kameragruppslayouter importeras inte på telefoner, som alltid använder standardrutnätet.",
         "layoutsModeOn": "Dessa layouter använder rutor med kamerans bildförhållande, så importen aktiverar även ”Använd naturliga bildförhållanden”.",
@@ -132,7 +132,7 @@
     "title": "Berikningsinställningar",
     "semanticSearch": {
       "title": "Semantisk sökning",
-      "desc": "Med semantisk sökning i Frigate kan du hitta spårade objekt i granskningsobjekt med hjälp av själva bilden, en egen textbeskrivning eller en automatiskt genererad beskrivning.",
+      "desc": "Med semantisk sökning i HighOnSwift kan du hitta spårade objekt i granskningsobjekt med hjälp av själva bilden, en egen textbeskrivning eller en automatiskt genererad beskrivning.",
       "reindexNow": {
         "label": "Omindexera nu",
         "desc": "Omindexeringen genererar inbäddningar för alla spårade objekt. Processen körs i bakgrunden och kan belasta processorn maximalt samt ta lång tid, beroende på antalet spårade objekt.",
@@ -157,7 +157,7 @@
       }
     },
     "faceRecognition": {
-      "desc": "Med ansiktsigenkänning kan personer tilldelas namn. När ett ansikte känns igen lägger Frigate till personens namn som en underetikett. Informationen visas i användargränssnittet, filter och aviseringar.",
+      "desc": "Med ansiktsigenkänning kan personer tilldelas namn. När ett ansikte känns igen lägger HighOnSwift till personens namn som en underetikett. Informationen visas i användargränssnittet, filter och aviseringar.",
       "modelSize": {
         "label": "Modellstorlek",
         "desc": "Storleken på modellen som används för ansiktsigenkänning.",
@@ -174,11 +174,11 @@
     },
     "licensePlateRecognition": {
       "title": "Igenkänning av registreringsskyltar",
-      "desc": "Frigate kan känna igen registreringsskyltar på fordon och automatiskt lägga till de detekterade tecknen i fältet <code>recognized_license_plate</code>, eller lägga till ett känt namn som underetikett för bilobjekt. Ett vanligt användningsfall är att läsa registreringsskyltar på bilar som kör in på en uppfart eller passerar på en gata."
+      "desc": "HighOnSwift kan känna igen registreringsskyltar på fordon och automatiskt lägga till de detekterade tecknen i fältet <code>recognized_license_plate</code>, eller lägga till ett känt namn som underetikett för bilobjekt. Ett vanligt användningsfall är att läsa registreringsskyltar på bilar som kör in på en uppfart eller passerar på en gata."
     },
     "restart_required": "Omstart krävs eftersom berikningsinställningarna har ändrats",
     "toast": {
-      "success": "Inställningarna för berikning har sparats. Starta om Frigate för att tillämpa dina ändringar.",
+      "success": "Inställningarna för berikning har sparats. Starta om HighOnSwift för att tillämpa dina ändringar.",
       "error": "Kunde inte spara konfigurationsändringarna: {{errorMessage}}"
     }
   },
@@ -349,7 +349,7 @@
     },
     "zones": {
       "label": "Zoner",
-      "documentTitle": "Redigera zon - Frigate",
+      "documentTitle": "Redigera zon - HighOnSwift",
       "desc": {
         "documentation": "Dokumentation",
         "title": "Zoner låter dig definiera ett specifikt område av bilden så att du kan avgöra om ett objekt befinner sig inom ett visst område eller inte."
@@ -405,7 +405,7 @@
     },
     "motionMasks": {
       "label": "Rörelsemask",
-      "documentTitle": "Redigera rörelsemask - Frigate",
+      "documentTitle": "Redigera rörelsemask - HighOnSwift",
       "desc": {
         "title": "Rörelsemasker används för att förhindra att oönskade typer av rörelser utlöser detektering. Övermaskering gör det svårare att spåra objekt.",
         "documentation": "Dokumentation"
@@ -437,7 +437,7 @@
     },
     "objectMasks": {
       "label": "Objektmasker",
-      "documentTitle": "Redigera objektmask - Frigate",
+      "documentTitle": "Redigera objektmask - HighOnSwift",
       "point_one": "{{count}} punkt",
       "point_other": "{{count}} punkter",
       "desc": {
@@ -480,7 +480,7 @@
     "title": "Rörelsejustering",
     "unsavedChanges": "Osparade ändringar i rörelsejusteringen ({{camera}})",
     "desc": {
-      "title": "Frigate använder rörelsedetektering som en första kontroll för att se om det händer något i bilden som är värt att kontrollera med objektdetektering.",
+      "title": "HighOnSwift använder rörelsedetektering som en första kontroll för att se om det händer något i bilden som är värt att kontrollera med objektdetektering.",
       "documentation": "Läs guiden för rörelsejustering"
     },
     "Threshold": {
@@ -501,7 +501,7 @@
   },
   "debug": {
     "title": "Felsökning",
-    "detectorDesc": "Frigate använder detektorerna ({{detectors}}) för att detektera objekt i kamerans videoström.",
+    "detectorDesc": "HighOnSwift använder detektorerna ({{detectors}}) för att detektera objekt i kamerans videoström.",
     "desc": "Felsökningsvyn visar spårade objekt och deras statistik i realtid. Objektlistan visar en tidsfördröjd sammanfattning av detekterade objekt.",
     "openCameraWebUI": "Öppna webbgränssnittet för {{camera}}",
     "debugging": "Felsökning",
@@ -562,7 +562,7 @@
     "title": "Användare",
     "management": {
       "title": "Användarhantering",
-      "desc": "Hantera användarkonton för denna Frigate-instans.",
+      "desc": "Hantera användarkonton för denna HighOnSwift-instans.",
       "authDisabled": "Inbyggd autentisering är inaktiverad. Dessa konton används bara för att logga in när den aktiveras."
     },
     "addUser": "Lägg till användare",
@@ -629,7 +629,7 @@
       },
       "createUser": {
         "title": "Skapa ny användare",
-        "desc": "Lägg till ett nytt användarkonto och ange en roll för åtkomst till områden i Frigate-gränssnittet.",
+        "desc": "Lägg till ett nytt användarkonto och ange en roll för åtkomst till områden i HighOnSwift-gränssnittet.",
         "usernameOnlyInclude": "Användarnamnet får endast innehålla bokstäver, siffror, . eller _",
         "confirmPassword": "Bekräfta lösenordet",
         "usernameOnlyDots": "Användarnamnet kan inte bara innehålla punkter"
@@ -670,7 +670,7 @@
     "title": "Aviseringar",
     "notificationSettings": {
       "title": "Aviseringsinställningar",
-      "desc": "Frigate kan skicka pushaviseringar till enheten när Frigate körs i en webbläsare eller är installerat som en PWA."
+      "desc": "HighOnSwift kan skicka pushaviseringar till enheten när HighOnSwift körs i en webbläsare eller är installerat som en PWA."
     },
     "globalSettings": {
       "title": "Övergripande inställningar",
@@ -690,8 +690,8 @@
     "sendTestNotification": "Skicka testavisering",
     "active": "Aviseringar är aktiva",
     "notificationUnavailable": {
-      "desc": "Web push-aviseringar kräver ett säkert sammanhang (https://…). Detta begränsas av webbläsaren. Använd Frigate via en säker anslutning för att använda aviseringar.",
-      "descPwa": "På iOS är webbpushnotiser bara tillgängliga när Frigate är installerat på hemskärmen. Öppna delningsmenyn, välj Lägg till på hemskärmen och öppna sedan Frigate från den nya ikonen för att registrera den här enheten för notiser."
+      "desc": "Web push-aviseringar kräver ett säkert sammanhang (https://…). Detta begränsas av webbläsaren. Använd HighOnSwift via en säker anslutning för att använda aviseringar.",
+      "descPwa": "På iOS är webbpushnotiser bara tillgängliga när HighOnSwift är installerat på hemskärmen. Öppna delningsmenyn, välj Lägg till på hemskärmen och öppna sedan HighOnSwift från den nya ikonen för att registrera den här enheten för notiser."
     },
     "deviceSpecific": "Enhetsspecifika inställningar",
     "registerDevice": "Registrera den här enheten",
@@ -712,7 +712,7 @@
     "cancelSuspension": "Avsluta pausen",
     "toast": {
       "success": {
-        "registered": "Registreringen för aviseringar har lyckats. Omstart av Frigate krävs innan några aviseringar (inklusive en testavisering) kan skickas.",
+        "registered": "Registreringen för aviseringar har lyckats. Omstart av HighOnSwift krävs innan några aviseringar (inklusive en testavisering) kan skickas.",
         "settingSaved": "Aviseringsinställningarna har sparats."
       },
       "error": {
@@ -786,7 +786,7 @@
     },
     "management": {
       "title": "Hantering av visningsroller",
-      "desc": "Hantera anpassade visningsroller och deras behörigheter för kameraåtkomst i den här Frigate-instansen."
+      "desc": "Hantera anpassade visningsroller och deras behörigheter för kameraåtkomst i den här HighOnSwift-instansen."
     }
   },
   "frigatePlus": {
@@ -841,10 +841,10 @@
     "unsavedChanges": "Osparade ändringar av inställningar för Frigate+",
     "restart_required": "Omstart krävs eftersom Frigate+-modellen har ändrats",
     "toast": {
-      "success": "Inställningarna för Frigate+ har sparats. Starta om Frigate för att tillämpa ändringarna.",
+      "success": "Inställningarna för Frigate+ har sparats. Starta om HighOnSwift för att tillämpa ändringarna.",
       "error": "Kunde inte spara konfigurationsändringarna: {{errorMessage}}"
     },
-    "description": "Frigate+ är en prenumerationstjänst som ger åtkomst till ytterligare funktioner för din Frigate-instans, bland annat möjligheten att använda egna objektdetekteringsmodeller som tränats på dina egna data. Du kan hantera inställningarna för dina Frigate+-modeller här.",
+    "description": "Frigate+ är en prenumerationstjänst som ger åtkomst till ytterligare funktioner för din HighOnSwift-instans, bland annat möjligheten att använda egna objektdetekteringsmodeller som tränats på dina egna data. Du kan hantera inställningarna för dina Frigate+-modeller här.",
     "cardTitles": {
       "api": "API",
       "currentModel": "Aktuell modell",
@@ -933,7 +933,7 @@
         },
         "actions": {
           "title": "Åtgärder",
-          "desc": "Som standard skickar Frigate ett MQTT-meddelande för alla utlösare. Underetiketter lägger till utlösarens namn i objektetiketten. Attribut är sökbara metadata som lagras separat i det spårade objektets metadata.",
+          "desc": "Som standard skickar HighOnSwift ett MQTT-meddelande för alla utlösare. Underetiketter lägger till utlösarens namn i objektetiketten. Attribut är sökbara metadata som lagras separat i det spårade objektets metadata.",
           "error": {
             "min": "Minst en åtgärd måste väljas."
           }
@@ -975,7 +975,7 @@
   },
   "cameraWizard": {
     "title": "Lägg till kamera",
-    "description": "Följ stegen nedan för att lägga till en ny kamera i din Frigate-installation.",
+    "description": "Följ stegen nedan för att lägga till en ny kamera i din HighOnSwift-installation.",
     "steps": {
       "nameAndConnection": "Namn och anslutning",
       "streamConfiguration": "Strömkonfiguration",
@@ -1148,7 +1148,7 @@
       "estimatedBandwidth": "Uppskattad bandbredd",
       "roles": "Roller",
       "ffmpegModule": "Använd strömkompatibilitetsläge",
-      "ffmpegModuleDescription": "Om strömmen inte laddas efter flera försök, försök att aktivera detta. När det är aktiverat kommer Frigate att använda ffmpeg-modulen med go2rtc. Detta kan ge bättre kompatibilitet med vissa kameraströmmar.",
+      "ffmpegModuleDescription": "Om strömmen inte laddas efter flera försök, försök att aktivera detta. När det är aktiverat kommer HighOnSwift att använda ffmpeg-modulen med go2rtc. Detta kan ge bättre kompatibilitet med vissa kameraströmmar.",
       "none": "Ingen",
       "error": "Fel",
       "streamValidated": "Ström {{number}} har validerats",
@@ -1187,12 +1187,12 @@
     "backToSettings": "Tillbaka till kamerainställningar",
     "streams": {
       "title": "Aktivera eller inaktivera kameror",
-      "enableSuccess": "{{cameraName}} har aktiverats. Starta om Frigate för att tillämpa ändringen.",
+      "enableSuccess": "{{cameraName}} har aktiverats. Starta om HighOnSwift för att tillämpa ändringen.",
       "reorderHandle": "Dra för att ändra ordning",
       "saving": "Sparar…",
       "saved": "Sparad",
       "label": "Kamerastatus",
-      "description": "Ange driftläget för varje kamera.<br /><br /><strong>På</strong>: strömmar behandlas normalt.<br /><strong>Av</strong>: behandlingen pausas tillfälligt. Det kvarstår inte efter omstart av Frigate.<br /><strong>Inaktiverad</strong>: behandlingen stoppas och ändringen sparas i konfigurationen. Omstart krävs för att återaktivera en inaktiverad kamera.<br /><br /><em>Obs! Inaktivering påverkar inte återströmningar från go2rtc.</em><br /><br />Dra handtaget för att ändra ordningen på aktiva kameror så som de visas i gränssnittet, inklusive Live-panelen och kameraväljarna.",
+      "description": "Ange driftläget för varje kamera.<br /><br /><strong>På</strong>: strömmar behandlas normalt.<br /><strong>Av</strong>: behandlingen pausas tillfälligt. Det kvarstår inte efter omstart av HighOnSwift.<br /><strong>Inaktiverad</strong>: behandlingen stoppas och ändringen sparas i konfigurationen. Omstart krävs för att återaktivera en inaktiverad kamera.<br /><br /><em>Obs! Inaktivering påverkar inte återströmningar från go2rtc.</em><br /><br />Dra handtaget för att ändra ordningen på aktiva kameror så som de visas i gränssnittet, inklusive Live-panelen och kameraväljarna.",
       "disabledSubheading": "Inaktiverad i konfigurationen",
       "status": {
         "on": "På",
@@ -1208,9 +1208,9 @@
         "reviewHelp": "Visa den här kameran i granskningen, inklusive kamerafiltret, rörelsegranskning och historikvyn.",
         "edit": "Redigera kamerainformation",
         "title": "Redigera kamerainformation",
-        "description": "Uppdatera visningsnamnet, den externa URL:en och synligheten som används för den här kameran i Frigates gränssnitt.",
+        "description": "Uppdatera visningsnamnet, den externa URL:en och synligheten som används för den här kameran i HighOnSwifts gränssnitt.",
         "friendlyNameLabel": "Visningsnamn",
-        "friendlyNameHelp": "Användarvänligt namn som visas för den här kameran i Frigates gränssnitt. Lämna tomt för att använda kamera-ID:t.",
+        "friendlyNameHelp": "Användarvänligt namn som visas för den här kameran i HighOnSwifts gränssnitt. Lämna tomt för att använda kamera-ID:t.",
         "webuiUrlLabel": "URL till kamerans webbgränssnitt",
         "webuiUrlHelp": "URL som öppnar kamerans webbgränssnitt direkt från felsökningsvyn. Lämna tomt för att inaktivera länken."
       }
@@ -1270,7 +1270,7 @@
       "description": "Ange typen för varje kamera. Dedikerade LPR-kameror är kameror för ett enda ändamål med kraftig optisk zoom för att fånga registreringsskyltar på avlägsna fordon. De flesta kameror bör använda den normala kameratypen, om kameran inte är avsedd särskilt för LPR och har en snävt fokuserad vy över registreringsskyltar.",
       "normal": "Normal",
       "dedicatedLpr": "Dedikerad LPR",
-      "saveSuccess": "Kameratypen för {{cameraName}} har uppdaterats. Starta om Frigate för att tillämpa ändringarna."
+      "saveSuccess": "Kameratypen för {{cameraName}} har uppdaterats. Starta om HighOnSwift för att tillämpa ändringarna."
     },
     "clone": {
       "target": {
@@ -1345,11 +1345,11 @@
       },
       "toast": {
         "success": "Inställningarna har kopierats till {{cameraName}}",
-        "successWithRestart": "Inställningarna har kopierats till {{cameraName}}. Starta om Frigate för att tillämpa alla ändringar.",
+        "successWithRestart": "Inställningarna har kopierats till {{cameraName}}. Starta om HighOnSwift för att tillämpa alla ändringar.",
         "successMulti_one": "Inställningarna har kopierats till {{count}} kamera",
         "successMulti_other": "Inställningarna har kopierats till {{count}} kameror",
-        "successMultiWithRestart_one": "Inställningarna har kopierats till {{count}} kamera. Starta om Frigate för att tillämpa alla ändringar.",
-        "successMultiWithRestart_other": "Inställningarna har kopierats till {{count}} kameror. Starta om Frigate för att tillämpa alla ändringar.",
+        "successMultiWithRestart_one": "Inställningarna har kopierats till {{count}} kamera. Starta om HighOnSwift för att tillämpa alla ändringar.",
+        "successMultiWithRestart_other": "Inställningarna har kopierats till {{count}} kameror. Starta om HighOnSwift för att tillämpa alla ändringar.",
         "partialFailure": "{{successCount}} avsnitt tillämpades, '{{failedSection}}' misslyckades: {{errorMessage}}",
         "partialFailureMulti": "Kopierat till {{successCount}} kamera/kameror, misslyckades för {{failed}}: {{errorMessage}}",
         "newCameraPartialFailure": "Kameran {{cameraName}} skapades, men vissa inställningar kunde inte kopieras: {{errorMessage}}",
@@ -1363,21 +1363,21 @@
     "title": "Inställningar för kameragranskning",
     "object_descriptions": {
       "title": "Generativa AI-objektbeskrivningar",
-      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-objektbeskrivningar för kameran tills Frigate startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för spårade objekt från kameran."
+      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-objektbeskrivningar för kameran tills HighOnSwift startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för spårade objekt från kameran."
     },
     "review_descriptions": {
       "title": "Beskrivningar av generativa AI-granskningar",
-      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-granskningsbeskrivningar för kameran tills Frigate startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för granskningsobjekt från kameran."
+      "desc": "Aktivera eller inaktivera tillfälligt generativa AI-granskningsbeskrivningar för kameran tills HighOnSwift startar om. När funktionen är inaktiverad begärs inga AI-genererade beskrivningar för granskningsobjekt från kameran."
     },
     "review": {
       "title": "Granska",
-      "desc": "Aktivera eller inaktivera tillfälligt varningar och detekteringar för kameran tills Frigate startar om. När funktionen är inaktiverad skapas inga nya granskningsobjekt. ",
+      "desc": "Aktivera eller inaktivera tillfälligt varningar och detekteringar för kameran tills HighOnSwift startar om. När funktionen är inaktiverad skapas inga nya granskningsobjekt. ",
       "alerts": "Varningar ",
       "detections": "Detekteringar "
     },
     "reviewClassification": {
       "title": "Granskningsklassificering",
-      "desc": "Frigate klassificerar granskningsobjekt som varningar eller detekteringar. Som standard betraktas alla <em>person</em>- och <em>bil</em>-objekt som varningar. Du kan förfina klassificeringen genom att ange obligatoriska zoner.",
+      "desc": "HighOnSwift klassificerar granskningsobjekt som varningar eller detekteringar. Som standard betraktas alla <em>person</em>- och <em>bil</em>-objekt som varningar. Du kan förfina klassificeringen genom att ange obligatoriska zoner.",
       "noDefinedZones": "Inga zoner är definierade för den här kameran.",
       "objectAlertsTips": "Alla {{alertsLabels}}-objekt på {{cameraName}} visas som varningar.",
       "zoneObjectAlertsTips": "Alla {{alertsLabels}}-objekt som detekteras i {{zone}} på {{cameraName}} visas som varningar.",
@@ -1392,7 +1392,7 @@
       "selectDetectionsZones": "Välj zoner för detekteringar",
       "limitDetections": "Begränsa detekteringar till specifika zoner",
       "toast": {
-        "success": "Konfigurationen för granskning av klassificering har sparats. Starta om Frigate för att tillämpa ändringarna."
+        "success": "Konfigurationen för granskning av klassificering har sparats. Starta om HighOnSwift för att tillämpa ändringarna."
       }
     }
   },
@@ -1420,7 +1420,7 @@
     "title": "Underhåll",
     "sync": {
       "title": "Mediesynkronisering",
-      "desc": "Frigate rensar mediefiler regelbundet enligt dina lagringsinställningar. Det är normalt att några överblivna filer kan visas medan Frigate körs. Använd den här funktionen för att ta bort överblivna mediefiler från disken som inte längre refereras i databasen.",
+      "desc": "HighOnSwift rensar mediefiler regelbundet enligt dina lagringsinställningar. Det är normalt att några överblivna filer kan visas medan HighOnSwift körs. Använd den här funktionen för att ta bort överblivna mediefiler från disken som inte längre refereras i databasen.",
       "started": "Mediesynkronisering startad.",
       "alreadyRunning": "Ett synkroniseringsjobb körs redan",
       "error": "Det gick inte att starta synkroniseringen",
@@ -1469,10 +1469,10 @@
     },
     "regionGrid": {
       "title": "Regionsrutnät",
-      "desc": "Regionsrutnätet är en optimering som lär sig var objekt av olika storlekar vanligtvis visas i varje kameras synfält. Frigate använder dessa data för att effektivt dimensionera detekteringsregioner. Rutnätet byggs automatiskt över tid från data om spårade objekt.",
+      "desc": "Regionsrutnätet är en optimering som lär sig var objekt av olika storlekar vanligtvis visas i varje kameras synfält. HighOnSwift använder dessa data för att effektivt dimensionera detekteringsregioner. Rutnätet byggs automatiskt över tid från data om spårade objekt.",
       "clear": "Rensa regionsrutnät",
       "clearConfirmTitle": "Rensa regionsrutnät",
-      "clearConfirmDesc": "Att rensa regionsrutnätet rekommenderas inte om du inte nyligen har ändrat storleken på detektormodellen eller kamerans fysiska position och har problem med objektspårning. Rutnätet byggs automatiskt upp igen över tid när objekt spåras. Frigate måste startas om för att ändringarna ska börja gälla.",
+      "clearConfirmDesc": "Att rensa regionsrutnätet rekommenderas inte om du inte nyligen har ändrat storleken på detektormodellen eller kamerans fysiska position och har problem med objektspårning. Rutnätet byggs automatiskt upp igen över tid när objekt spåras. HighOnSwift måste startas om för att ändringarna ska börja gälla.",
       "clearSuccess": "Regionsrutnätet har rensats",
       "clearError": "Det gick inte att rensa regionsrutnätet",
       "restartRequired": "Omstart krävs för att ändringar av regionsrutnätet ska börja gälla"
@@ -1782,14 +1782,14 @@
   "toast": {
     "success": "Inställningarna har sparats",
     "applied": "Inställningarna har tillämpats",
-    "successRestartRequired": "Inställningarna har sparats. Starta om Frigate för att tillämpa ändringarna.",
+    "successRestartRequired": "Inställningarna har sparats. Starta om HighOnSwift för att tillämpa ändringarna.",
     "error": "Det gick inte att spara inställningarna",
     "validationError": "Valideringen misslyckades: {{message}}",
     "resetSuccess": "Återställt till globala standardvärden",
     "resetError": "Det gick inte att återställa inställningarna",
-    "saveAllSuccessRestartRequired_one": "{{count}} avsnitt har sparats. Starta om Frigate för att tillämpa ändringarna.",
-    "saveAllSuccessRestartRequired_other": "Alla {{count}} avsnitt har sparats. Starta om Frigate för att tillämpa ändringarna.",
-    "go2rtcSyncFailed": "Sparat, men go2rtc kunde inte uppdateras. Starta om Frigate för att tillämpa ändringarna.",
+    "saveAllSuccessRestartRequired_one": "{{count}} avsnitt har sparats. Starta om HighOnSwift för att tillämpa ändringarna.",
+    "saveAllSuccessRestartRequired_other": "Alla {{count}} avsnitt har sparats. Starta om HighOnSwift för att tillämpa ändringarna.",
+    "go2rtcSyncFailed": "Sparat, men go2rtc kunde inte uppdateras. Starta om HighOnSwift för att tillämpa ändringarna.",
     "saveAllSuccess_one": "{{count}} avsnitt har sparats.",
     "saveAllSuccess_other": "Alla {{count}} avsnitt har sparats.",
     "saveAllPartial_one": "{{successCount}} av {{totalCount}} avsnitt har sparats. {{failCount}} misslyckades.",
@@ -1916,7 +1916,7 @@
     "overriddenGlobalNoDeltas": "Den här kameran åsidosätter den globala konfigurationen, men inga fältvärden skiljer sig.",
     "overriddenBaseConfigNoDeltas": "Profilen {{profile}} åsidosätter det här avsnittet, men inga fältvärden skiljer sig från baskonfigurationen.",
     "overriddenLive": "Åsidosatt (live)",
-    "overriddenLiveTooltip": "Den här kameran körs med ett annat värde än det som sparats i konfigurationen, vilket visas här. Livevyn, MQTT eller en aktiv profil kan ändra värdet medan Frigate körs.",
+    "overriddenLiveTooltip": "Den här kameran körs med ett annat värde än det som sparats i konfigurationen, vilket visas här. Livevyn, MQTT eller en aktiv profil kan ändra värdet medan HighOnSwift körs.",
     "overriddenLiveValue": "Aktuellt värde: {{value}}"
   },
   "timestampPosition": {
@@ -1938,13 +1938,13 @@
   },
   "configMessages": {
     "review": {
-      "genaiImageSourceRecordingsRecordDisabled": "Bildkällan är inställd på 'recordings', men inspelning är inaktiverad. Frigate använder i stället förhandsvisningsbilder.",
+      "genaiImageSourceRecordingsRecordDisabled": "Bildkällan är inställd på 'recordings', men inspelning är inaktiverad. HighOnSwift använder i stället förhandsvisningsbilder.",
       "recordDisabled": "Inspelning är inaktiverad, granskningsobjekt skapas inte.",
       "detectDisabled": "Objektdetektering är inaktiverad. Granskningsobjekt kräver identifierade objekt för att kategorisera varningar och detekteringar.",
       "allNonAlertDetections": "All aktivitet som inte är en varning inkluderas som detekteringar.",
       "recordRuntimeDisabled": "Inspelning är aktiverad i konfigurationen, men är just nu avstängd för den här kameran, så granskningsobjekt skapas inte. Aktivera den igen från kamerans livevy, eller kontrollera om en aktiv profil inaktiverar den.",
       "detectRuntimeDisabled": "Objektdetektering är aktiverad i konfigurationen, men är just nu avstängd för den här kameran. Granskningsobjekt kräver identifierade objekt för att kategorisera varningar och detekteringar. Aktivera den igen från kamerans livevy, eller kontrollera om en aktiv profil inaktiverar den.",
-      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Bildkällan är inställd på ”inspelningar”, men inspelning är just nu avstängd för den här kameran trots att den är aktiverad i konfigurationen. Frigate använder i stället förhandsvisningsbilder."
+      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Bildkällan är inställd på ”inspelningar”, men inspelning är just nu avstängd för den här kameran trots att den är aktiverad i konfigurationen. HighOnSwift använder i stället förhandsvisningsbilder."
     },
     "detect": {
       "disabled": "Objektdetektering är inaktiverad. Ögonblicksbilder, granskningsobjekt och berikningar som ansiktsigenkänning, registreringsskyltigenkänning och generativ AI fungerar inte.",
@@ -1995,7 +1995,7 @@
       "autotrackingNoZones": "Autospårning kräver minst en zon. Definiera en zon för den här kameran under Masker / zoner och ange sedan zonen som en obligatorisk zon nedan."
     },
     "model": {
-      "optimizedFor320": "Frigate är optimerat för en 320x320-modell, vilket är det bästa valet för de flesta konfigurationer. En 640x640-modell är långsammare och hjälper bara i vissa scenarier.",
+      "optimizedFor320": "HighOnSwift är optimerat för en 320x320-modell, vilket är det bästa valet för de flesta konfigurationer. En 640x640-modell är långsammare och hjälper bara i vissa scenarier.",
       "inputDimensionsNotDetectResolution": "Modellens inmatningsbredd och -höjd är objektdetekteringsmodellens indatadimensioner, inte kamerans detekteringsupplösning. De bör matcha dimensionerna för modellen du använder, vanligtvis en kvadratisk storlek som 320x320 eller 640x640."
     },
     "ffmpeg": {
@@ -2112,7 +2112,7 @@
   },
   "analyticsPreview": {
     "show": "Förhandsvisa rapporten",
-    "desc": "Frigate skickar den här rapporten en gång om dagen medan delning är aktiverad. Den innehåller aldrig kameranamnen, zoner, etiketter eller adresser.",
+    "desc": "HighOnSwift skickar den här rapporten en gång om dagen medan delning är aktiverad. Den innehåller aldrig kameranamnen, zoner, etiketter eller adresser.",
     "error": "Det gick inte att skapa förhandsvisningen"
   },
   "notificationTtl": {

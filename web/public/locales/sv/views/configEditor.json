@@ -10,9 +10,9 @@
       "savingError": "Det gick inte att spara konfigurationen"
     }
   },
-  "documentTitle": "Redigera konfiguration – Frigate",
+  "documentTitle": "Redigera konfiguration – HighOnSwift",
   "configEditor": "Redigera konfiguration",
   "confirm": "Avsluta utan att spara?",
   "safeConfigEditor": "Konfigurationsredigerare (felsäkert läge)",
-  "safeModeDescription": "Frigate är i felsäkert läge på grund av ett konfigurationsvalideringsfel."
+  "safeModeDescription": "HighOnSwift är i felsäkert läge på grund av ett konfigurationsvalideringsfel."
 }

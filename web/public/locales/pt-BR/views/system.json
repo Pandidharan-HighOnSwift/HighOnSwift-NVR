@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "cameras": "Estatísticas das Câmeras - Frigate",
-    "storage": "Status de Armazenamento - Frigate",
-    "general": "Estatísticas Gerais - Frigate",
-    "enrichments": "Estatísticas de Enriquecimento - Frigate",
+    "cameras": "Estatísticas das Câmeras - HighOnSwift",
+    "storage": "Status de Armazenamento - HighOnSwift",
+    "general": "Estatísticas Gerais - HighOnSwift",
+    "enrichments": "Estatísticas de Enriquecimento - HighOnSwift",
     "logs": {
-      "frigate": "Registros Frigate - Frigate",
-      "go2rtc": "Registros GoRTC - Frigate",
-      "nginx": "Registros Nginx - Frigate",
-      "websocket": "Registros de Mensagem - Frigate"
+      "frigate": "Registros HighOnSwift - HighOnSwift",
+      "go2rtc": "Registros GoRTC - HighOnSwift",
+      "nginx": "Registros Nginx - HighOnSwift",
+      "websocket": "Registros de Mensagem - HighOnSwift"
     },
-    "health": "Saúde - Frigate"
+    "health": "Saúde - HighOnSwift"
   },
   "title": "Sistema",
   "metrics": "Métricas do sistema",
@@ -129,7 +129,7 @@
     "recordings": {
       "title": "Gravações",
       "earliestRecording": "Gravação mais recente disponível:",
-      "tips": "Esse valor representa o armazenamento total usado pelas gravações no banco de dados do Frigate. O Frigate não rastreia o uso de armazenamento para todos os arquivos do seu disco."
+      "tips": "Esse valor representa o armazenamento total usado pelas gravações no banco de dados do HighOnSwift. O HighOnSwift não rastreia o uso de armazenamento para todos os arquivos do seu disco."
     },
     "cameraStorage": {
       "title": "Armazenamento da Câmera",
@@ -140,7 +140,7 @@
       "bandwidth": "Largura de Banda",
       "unused": {
         "title": "Não Utilizado",
-        "tips": "Esse valor por não representar com precisão o espaço livre disponí®el para o Frigate se você possui outros arquivos armazenados no seu drive além das gravações do Frigate. O Frigate não rastreia a utilização do armazenamento além de suas próprias gravações."
+        "tips": "Esse valor por não representar com precisão o espaço livre disponí®el para o HighOnSwift se você possui outros arquivos armazenados no seu drive além das gravações do HighOnSwift. O HighOnSwift não rastreia a utilização do armazenamento além de suas próprias gravações."
       },
       "subStream": {
         "information": "Informações de armazenamento do substream",
@@ -279,7 +279,7 @@
   "health": {
     "title": "Saúde",
     "notices": {
-      "empty": "Sua instalação do Frigate está saudável",
+      "empty": "Sua instalação do HighOnSwift está saudável",
       "openSettings": "Abrir configurações",
       "openLink": "Abrir link",
       "noMatches": "Nenhum aviso corresponde ao filtro",
@@ -336,7 +336,7 @@
       "fps": "{{camera}} / {{expected}} fps",
       "allCameras": "Todas as câmeras",
       "probeUnavailable": "A detecção de hardware não está disponível",
-      "justStarted": "O Frigate acabou de iniciar",
+      "justStarted": "O HighOnSwift acabou de iniciar",
       "deviceNotFound": "{{devices}} não foi encontrado neste sistema",
       "detectorNotRunning": "O processo do detector não está em execução",
       "inferenceVerySlow": "A inferência está muito lenta ({{speed}} ms)",

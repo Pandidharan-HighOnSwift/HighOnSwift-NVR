@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "Till {{time}}",
-    "untilForRestart": "Tills Frigate startar om.",
+    "untilForRestart": "Tills HighOnSwift startar om.",
     "untilRestart": "Tills omstart",
     "ago": "{{timeAgo}} sedan",
     "justNow": "Just nu",
@@ -230,7 +230,7 @@
       "label": "Frigate-dokumentation"
     },
     "uiPlayground": "Testmiljö för gränssnittet",
-    "restart": "Starta om Frigate",
+    "restart": "Starta om HighOnSwift",
     "review": "Granska",
     "languages": "Språk",
     "configurationEditor": "Konfigurationsredigerare",
@@ -257,16 +257,16 @@
   "accessDenied": {
     "title": "Åtkomst nekad",
     "desc": "Du har inte rättigheter att visa den här sidan.",
-    "documentTitle": "Åtkomst nekad – Frigate"
+    "documentTitle": "Åtkomst nekad – HighOnSwift"
   },
   "role": {
     "admin": "Administratör",
     "viewer": "Tittare",
-    "desc": "Administratörer har fullständig åtkomst till alla funktioner i Frigates gränssnitt. Tittare kan endast visa kameror, granska objekt och se historiskt videomaterial.",
+    "desc": "Administratörer har fullständig åtkomst till alla funktioner i HighOnSwifts gränssnitt. Tittare kan endast visa kameror, granska objekt och se historiskt videomaterial.",
     "title": "Roll"
   },
   "notFound": {
-    "documentTitle": "Sidan hittades inte – Frigate",
+    "documentTitle": "Sidan hittades inte – HighOnSwift",
     "desc": "Sidan hittades inte",
     "title": "404"
   },
@@ -320,7 +320,7 @@
   },
   "field": {
     "optional": "Valfritt",
-    "internalID": "Det interna ID som Frigate använder i konfigurationen och databasen"
+    "internalID": "Det interna ID som HighOnSwift använder i konfigurationen och databasen"
   },
   "no_items": "Inga objekt",
   "validation_errors": "Valideringsfel",
@@ -334,7 +334,7 @@
     "copyFailed": "Kunde inte kopiera detaljer till klippbordet",
     "desc": "Sidan råkade ut för ett oväntat fel. Att läsa om sidan löser det vanligtvis. Om det fortsätter att hända kan du kopiera detaljerna och bifoga dem i en diskussion på GitHub.",
     "staleTitle": "Omläsning krävs",
-    "staleDesc": "En del av gränssnittet kunde inte läsas in, vilket vanligtvis betyder att Frigate uppdaterades medan den här fliken var öppen. Läs om sidan för att hämta den nya versionen."
+    "staleDesc": "En del av gränssnittet kunde inte läsas in, vilket vanligtvis betyder att HighOnSwift uppdaterades medan den här fliken var öppen. Läs om sidan för att hämta den nya versionen."
   },
   "commandMenu": {
     "description": "Sök sidor, kameror, inställningar och åtgärder",
