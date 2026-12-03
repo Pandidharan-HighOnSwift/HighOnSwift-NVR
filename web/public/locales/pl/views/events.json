@@ -25,9 +25,9 @@
     "aria": "Wybierz zdarzenia",
     "noFoundForTimePeriod": "Brak zdarzeń w tym okresie czasu."
   },
-  "documentTitle": "Przegląd - Frigate",
+  "documentTitle": "Przegląd - HighOnSwift",
   "recordings": {
-    "documentTitle": "Nagrania - Frigate",
+    "documentTitle": "Nagrania - HighOnSwift",
     "invalidSharedLink": "Nie można otworzyć linku do nagrania z oznaczeniem czasu z powodu błędu parsowania.",
     "invalidSharedCamera": "Nie można otworzyć linku do nagrania z oznaczeniem czasu z powodu nieznanej lub nieautoryzowanej kamery."
   },

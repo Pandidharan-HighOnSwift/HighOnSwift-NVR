@@ -30,7 +30,7 @@
         "noSessionDesc": "Aloita vianmääritystoisto Historia näkymästä klikkaamalla Toiminnot-nappia työkaluriltä ja valitse Vianmääritystoisto.",
         "goToRecordings": "Siirry historiaan",
         "preparingClip": "Valmistellaan klippiä…",
-        "preparingClipDesc": "Frigate liittää tallennuksia yhteen valitulta aikaväliltä. Tämä saattaa kestää hetken pidemmillä aikaväleillä.",
+        "preparingClipDesc": "HighOnSwift liittää tallennuksia yhteen valitulta aikaväliltä. Tämä saattaa kestää hetken pidemmillä aikaväleillä.",
         "startingCamera": "Vianmääritystoisto alkaa…",
         "startError": {
             "title": "Vianmääritystoiston aloitus epäonnistui",
@@ -54,7 +54,7 @@
         "activeTracking": "Aktiivinen seuranta",
         "noActiveTracking": "Ei aktiivista seurantaan",
         "configuration": "Määrittelyt",
-        "configurationDesc": "Hienosäädä liiketunnistuksen ja kohdeseurannan määrityksiä vianmääritystoistolle. Muutoksia ei tallenneta Frigaten määritystiedostoon."
+        "configurationDesc": "Hienosäädä liiketunnistuksen ja kohdeseurannan määrityksiä vianmääritystoistolle. Muutoksia ei tallenneta HighOnSwiftn määritystiedostoon."
     },
     "description": "Toista kameratallenteita vianmääritystä varten. Kohdelista näyttää viivästetyn yhteenvedon havaituista kohteista, ja Viestit-välilehti näyttää toistetun materiaalin sisäisen viestivirran."
 }

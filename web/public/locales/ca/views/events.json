@@ -25,9 +25,9 @@
     "aria": "Seleccionar esdeveniments",
     "noFoundForTimePeriod": "No s'han trobat esdeveniments per aquest període de temps."
   },
-  "documentTitle": "Revisió - Frigate",
+  "documentTitle": "Revisió - HighOnSwift",
   "recordings": {
-    "documentTitle": "Enregistraments - Frigate",
+    "documentTitle": "Enregistraments - HighOnSwift",
     "invalidSharedLink": "No s'ha pogut obrir l'enllaç d'enregistrament amb marques de temps a causa d'un error d'anàlisi.",
     "invalidSharedCamera": "No s'ha pogut obrir l'enllaç d'enregistrament amb marques de temps a causa d'una càmera desconeguda o no autoritzada."
   },

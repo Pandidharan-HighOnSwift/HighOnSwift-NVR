@@ -15,14 +15,14 @@
       "description": "Granskningsobjekt kan bara skapas för en kamera när inspelningar är aktiverade för kameran."
     }
   },
-  "documentTitle": "Granska - Frigate",
+  "documentTitle": "Granska - HighOnSwift",
   "events": {
     "noFoundForTimePeriod": "Inga händelser hittades för den här tidsperioden.",
     "aria": "Välj händelse",
     "label": "Händelse"
   },
   "recordings": {
-    "documentTitle": "Inspelningar - Frigate",
+    "documentTitle": "Inspelningar - HighOnSwift",
     "invalidSharedLink": "Det går inte att öppna länken till den tidsstämplade inspelningen på grund av ett tolkningsfel.",
     "invalidSharedCamera": "Det går inte att öppna länken till den tidsstämplade inspelningen eftersom kameran är okänd eller obehörig."
   },

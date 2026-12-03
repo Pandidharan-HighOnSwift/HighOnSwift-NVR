@@ -5,11 +5,11 @@
     },
     "safe_mode": {
         "label": "Bezbedni režim",
-        "description": "Kada je omogućeno, pokreće Frigate u bezbednom režimu sa smanjenim brojem funkcija radi rešavanja problema."
+        "description": "Kada je omogućeno, pokreće HighOnSwift u bezbednom režimu sa smanjenim brojem funkcija radi rešavanja problema."
     },
     "environment_vars": {
         "label": "Promenljive okruženja",
-        "description": "Parovi ključ/vrednost promenljivih okruženja koje se podešavaju za Frigate proces u Home Assistant OS-u. Korisnici koji ne koriste HAOS moraju umesto toga koristiti konfiguraciju promenljivih okruženja u Docker-u."
+        "description": "Parovi ključ/vrednost promenljivih okruženja koje se podešavaju za HighOnSwift proces u Home Assistant OS-u. Korisnici koji ne koriste HAOS moraju umesto toga koristiti konfiguraciju promenljivih okruženja u Docker-u."
     },
     "logger": {
         "label": "Vođenje dnevnika",
@@ -28,7 +28,7 @@
         "description": "Podešavanja vezana za potvrdu identiteta i sesije, uključujući opcije za kolačiće i ograničenje brzine zahteva.",
         "enabled": {
             "label": "Omogući potvrdu identiteta",
-            "description": "Omogućava izvornu potvrdu identiteta za Frigate korisnički interfejs."
+            "description": "Omogućava izvornu potvrdu identiteta za HighOnSwift korisnički interfejs."
         },
         "reset_admin_password": {
             "label": "Resetuj lozinku administratora",
@@ -40,7 +40,7 @@
         },
         "cookie_secure": {
             "label": "Oznaka za bezbedni kolačić",
-            "description": "Uvek postavlja „secure” oznaku na kolačić za potvrdu identiteta. Frigate je postavlja automatski kada koristi TLS; omogućite ovo kada reverzni proksi završava TLS ispred Frigate-a. Proksi koji se povezuje na TLS port mora da isporučuje Frigate pretraživačima preko HTTPS-a."
+            "description": "Uvek postavlja „secure” oznaku na kolačić za potvrdu identiteta. HighOnSwift je postavlja automatski kada koristi TLS; omogućite ovo kada reverzni proksi završava TLS ispred HighOnSwift-a. Proksi koji se povezuje na TLS port mora da isporučuje HighOnSwift pretraživačima preko HTTPS-a."
         },
         "session_length": {
             "label": "Dužina sesije",
@@ -73,10 +73,10 @@
     },
     "database": {
         "label": "Baza podataka",
-        "description": "Podešavanja za SQLite bazu podataka koju Frigate koristi za skladištenje praćenih objekata i metapodataka o snimcima.",
+        "description": "Podešavanja za SQLite bazu podataka koju HighOnSwift koristi za skladištenje praćenih objekata i metapodataka o snimcima.",
         "path": {
             "label": "Putanja do baze podataka",
-            "description": "Putanja u sistemu datoteka gde će biti sačuvana SQLite datoteka baze podataka za Frigate."
+            "description": "Putanja u sistemu datoteka gde će biti sačuvana SQLite datoteka baze podataka za HighOnSwift."
         }
     },
     "go2rtc": {
@@ -100,7 +100,7 @@
         },
         "topic_prefix": {
             "label": "Prefiks teme",
-            "description": "MQTT prefiks teme za sve Frigate teme; mora biti jedinstven ako se pokreće više instanci."
+            "description": "MQTT prefiks teme za sve HighOnSwift teme; mora biti jedinstven ako se pokreće više instanci."
         },
         "client_id": {
             "label": "ID klijenta",
@@ -165,13 +165,13 @@
     },
     "networking": {
         "label": "Umrežavanje",
-        "description": "Mrežna podešavanja kao što je omogućavanje IPv6 protokola za Frigate krajnje tačke.",
+        "description": "Mrežna podešavanja kao što je omogućavanje IPv6 protokola za HighOnSwift krajnje tačke.",
         "ipv6": {
             "label": "IPv6 konfiguracija",
-            "description": "Specifična IPv6 podešavanja za Frigate mrežne usluge.",
+            "description": "Specifična IPv6 podešavanja za HighOnSwift mrežne usluge.",
             "enabled": {
                 "label": "Omogući IPv6",
-                "description": "Omogućava IPv6 podršku za Frigate usluge (API i UI) tamo gde je to primenjivo."
+                "description": "Omogućava IPv6 podršku za HighOnSwift usluge (API i UI) tamo gde je to primenjivo."
             }
         },
         "listen": {
@@ -179,20 +179,20 @@
             "description": "Konfiguracija unutrašnjih i spoljašnjih portova za slušanje. Ovo je za napredne korisnike. Za većinu slučajeva upotrebe preporučuje se izmena odeljka sa portovima u vašoj Docker compose datoteci.",
             "internal": {
                 "label": "Unutrašnji port",
-                "description": "Unutrašnji port za slušanje za Frigate (podrazumevano 5000)."
+                "description": "Unutrašnji port za slušanje za HighOnSwift (podrazumevano 5000)."
             },
             "external": {
                 "label": "Spoljašnji port",
-                "description": "Spoljašnji port za slušanje za Frigate (podrazumevano 8971)."
+                "description": "Spoljašnji port za slušanje za HighOnSwift (podrazumevano 8971)."
             }
         }
     },
     "proxy": {
         "label": "Proksi",
-        "description": "Podešavanja za integraciju Frigate-a iza reverznog proksija koji prosleđuje zaglavlja sa potvrđenim identitetom korisnika.",
+        "description": "Podešavanja za integraciju HighOnSwift-a iza reverznog proksija koji prosleđuje zaglavlja sa potvrđenim identitetom korisnika.",
         "header_map": {
             "label": "Mapiranje zaglavlja",
-            "description": "Mapiranje dolaznih proksi zaglavlja na korisnička polja i polja uloga u Frigate-u za potvrdu identiteta zasnovanu na proksiju.",
+            "description": "Mapiranje dolaznih proksi zaglavlja na korisnička polja i polja uloga u HighOnSwift-u za potvrdu identiteta zasnovanu na proksiju.",
             "user": {
                 "label": "Korisničko zaglavlje",
                 "description": "Zaglavlje koje sadrži korisničko naziv sa potvrđenim identitetom koje obezbeđuje glavni proksi."
@@ -203,7 +203,7 @@
             },
             "role_map": {
                 "label": "Mapiranje uloga",
-                "description": "Mapiranje vrednosti grupa sa glavnog proksija na Frigate uloge (na primer, mapiranje admin grupa na admin ulogu)."
+                "description": "Mapiranje vrednosti grupa sa glavnog proksija na HighOnSwift uloge (na primer, mapiranje admin grupa na admin ulogu)."
             }
         },
         "logout_url": {
@@ -228,7 +228,7 @@
         "description": "Opcije za sistemsku telemetriju i statistiku, uključujući praćenje GPU i mrežnog protoka.",
         "analytics": {
             "label": "Deli anonimnu analitiku",
-            "description": "Šalje jedan anoniman izveštaj o korišćenju dnevno kako bi se programerima Frigate-a pomoglo da odluče šta da podrže. Ništa se ne šalje dok je ovo isključeno."
+            "description": "Šalje jedan anoniman izveštaj o korišćenju dnevno kako bi se programerima HighOnSwift-a pomoglo da odluče šta da podrže. Ništa se ne šalje dok je ovo isključeno."
         },
         "network_interfaces": {
             "label": "Mrežni interfejsi",
@@ -256,15 +256,15 @@
         },
         "version_check": {
             "label": "Provera verzije",
-            "description": "Omogućava odlaznu proveru kako bi se otkrilo da li je dostupna novija verzija Frigate-a."
+            "description": "Omogućava odlaznu proveru kako bi se otkrilo da li je dostupna novija verzija HighOnSwift-a."
         }
     },
     "tls": {
         "label": "TLS",
-        "description": "TLS podešavanja za krajnje tačke (endpoints) Frigate veb interfejsa (port 8971).",
+        "description": "TLS podešavanja za krajnje tačke (endpoints) HighOnSwift veb interfejsa (port 8971).",
         "enabled": {
             "label": "Omogući TLS",
-            "description": "Omogućava TLS za Frigate veb korisnički interfejs i API na konfigurisanom TLS portu."
+            "description": "Omogućava TLS za HighOnSwift veb korisnički interfejs i API na konfigurisanom TLS portu."
         }
     },
     "ui": {
@@ -1167,7 +1167,7 @@
         },
         "model": {
             "label": "Model za transkripciju zvuka ili Naziv GenAI provajdera",
-            "description": "Pozadinski sistem za transkripciju: 'whisper' za ugrađene lokalne modele u Frigate-u, ili naziv GenAI provajdera koji ima ulogu transkripcije."
+            "description": "Pozadinski sistem za transkripciju: 'whisper' za ugrađene lokalne modele u HighOnSwift-u, ili naziv GenAI provajdera koji ima ulogu transkripcije."
         },
         "device": {
             "label": "Uređaj za transkripciju",
@@ -1520,7 +1520,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Kalibracija pri pokretanju",
-                "description": "Izmeri brzine PTZ motora prilikom pokretanja sistema radi veće preciznosti praćenja. Frigate će nakon kalibracije ažurirati konfiguraciju parametrom movement_weights."
+                "description": "Izmeri brzine PTZ motora prilikom pokretanja sistema radi veće preciznosti praćenja. HighOnSwift će nakon kalibracije ažurirati konfiguraciju parametrom movement_weights."
             },
             "zooming": {
                 "label": "Režim zumiranja",
@@ -1557,7 +1557,7 @@
         },
         "ignore_time_mismatch": {
             "label": "Zanemari vremensko neslaganje",
-            "description": "Zanemari razlike u sinhronizaciji vremena između kamere i Frigate servera za ONVIF komunikaciju."
+            "description": "Zanemari razlike u sinhronizaciji vremena između kamere i HighOnSwift servera za ONVIF komunikaciju."
         }
     }
 }

@@ -9,7 +9,7 @@
     "second_one": "{{time}} sekund",
     "second_other": "{{time}} sekunder",
     "untilForTime": "Inntil {{time}}",
-    "untilForRestart": "Inntil Frigate starter på nytt.",
+    "untilForRestart": "Inntil HighOnSwift starter på nytt.",
     "untilRestart": "Inntil omstart",
     "ago": "{{timeAgo}} siden",
     "justNow": "Akkurat nå",
@@ -134,7 +134,7 @@
       "title": "Dokumentasjon",
       "label": "Frigate-dokumentasjon"
     },
-    "restart": "Start Frigate på nytt",
+    "restart": "Start HighOnSwift på nytt",
     "live": {
       "title": "Direkte",
       "allCameras": "Alle kameraer",
@@ -291,15 +291,15 @@
     "title": "Rolle",
     "admin": "Administrator",
     "viewer": "Visningsbruker",
-    "desc": "Administratorer har full tilgang til alle funksjoner i Frigate brukergrensesnittet. Visningsbrukere er begrenset til å se kameraer, inspisere elementer og se historiske opptak."
+    "desc": "Administratorer har full tilgang til alle funksjoner i HighOnSwift brukergrensesnittet. Visningsbrukere er begrenset til å se kameraer, inspisere elementer og se historiske opptak."
   },
   "accessDenied": {
-    "documentTitle": "Ingen tilgang – Frigate",
+    "documentTitle": "Ingen tilgang – HighOnSwift",
     "title": "Ingen tilgang",
     "desc": "Du har ikke tillatelse til å vise denne siden."
   },
   "notFound": {
-    "documentTitle": "Ikke funnet – Frigate",
+    "documentTitle": "Ikke funnet – HighOnSwift",
     "title": "404",
     "desc": "Siden ble ikke funnet"
   },
@@ -309,7 +309,7 @@
     "pixels": "{{area}}piklser"
   },
   "field": {
-    "internalID": "Den interne ID-en som Frigate bruker i konfigurasjonen og databasen",
+    "internalID": "Den interne ID-en som HighOnSwift bruker i konfigurasjonen og databasen",
     "optional": "Valgfritt"
   },
   "list": {

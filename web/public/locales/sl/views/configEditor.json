@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Urejevalnik konfiguracije - Frigate",
+  "documentTitle": "Urejevalnik konfiguracije - HighOnSwift",
   "configEditor": "Urejevalnik konfiguracije",
   "copyConfig": "Kopiraj konfiguracijo",
   "saveAndRestart": "Shrani in ponovno zaženi",
@@ -14,5 +14,5 @@
   },
   "confirm": "Želiš zapustiti brez shranjevanja?",
   "safeConfigEditor": "Urejevalnik konfiguracije (Varni način)",
-  "safeModeDescription": "Frigate je v varnem načinu zaradi napake pri validaciji konfiguracije."
+  "safeModeDescription": "HighOnSwift je v varnem načinu zaradi napake pri validaciji konfiguracije."
 }

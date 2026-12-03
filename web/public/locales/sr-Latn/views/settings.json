@@ -74,26 +74,26 @@
   },
   "analyticsPreview": {
     "show": "Pregledaj izveštaj",
-    "desc": "Frigate šalje ovaj izveštaj jednom dnevno dok je deljenje uključeno. On nikada ne uključuje nazive kamera, zone, oznake ili adrese.",
+    "desc": "HighOnSwift šalje ovaj izveštaj jednom dnevno dok je deljenje uključeno. On nikada ne uključuje nazive kamera, zone, oznake ili adrese.",
     "error": "Nije moguće kreirati predpregled"
   },
   "documentTitle": {
-    "default": "Podešavanja - Frigate",
-    "authentication": "Podešavanja autentifikacije - Frigate",
-    "cameraManagement": "Upravljanje kamerama - Frigate",
-    "cameraReview": "Podešavanja pregleda kamera - Frigate",
-    "enrichments": "Podešavanja poboljšanja - Frigate",
-    "masksAndZones": "Editor maski i zona - Frigate",
-    "motionTuner": "Podešavanje kretanja - Frigate",
-    "object": "Otklanjanje grešaka - Frigate",
-    "general": "Podešavanja prikaza - Frigate",
-    "globalConfig": "Globalna konfiguracija - Frigate",
-    "cameraConfig": "Konfiguracija kamere - Frigate",
-    "frigatePlus": "Frigate+ podešavanja - Frigate",
-    "detectorsAndModel": "Detektori i modeli - Frigate",
-    "notifications": "Podešavanja obaveštenja - Frigate",
-    "maintenance": "Održavanje - Frigate",
-    "profiles": "Profili - Frigate"
+    "default": "Podešavanja - HighOnSwift",
+    "authentication": "Podešavanja autentifikacije - HighOnSwift",
+    "cameraManagement": "Upravljanje kamerama - HighOnSwift",
+    "cameraReview": "Podešavanja pregleda kamera - HighOnSwift",
+    "enrichments": "Podešavanja poboljšanja - HighOnSwift",
+    "masksAndZones": "Editor maski i zona - HighOnSwift",
+    "motionTuner": "Podešavanje kretanja - HighOnSwift",
+    "object": "Otklanjanje grešaka - HighOnSwift",
+    "general": "Podešavanja prikaza - HighOnSwift",
+    "globalConfig": "Globalna konfiguracija - HighOnSwift",
+    "cameraConfig": "Konfiguracija kamere - HighOnSwift",
+    "frigatePlus": "Frigate+ podešavanja - HighOnSwift",
+    "detectorsAndModel": "Detektori i modeli - HighOnSwift",
+    "notifications": "Podešavanja obaveštenja - HighOnSwift",
+    "maintenance": "Održavanje - HighOnSwift",
+    "profiles": "Profili - HighOnSwift"
   },
   "button": {
     "overriddenGlobal": "Nadjačano (Globalno)",
@@ -103,7 +103,7 @@
     "overriddenGlobalHeading_other": "Ova kamera nadjačava {{count}} polja iz globalne konfiguracije:",
     "overriddenGlobalNoDeltas": "Ova kamera nadjačava globalnu konfiguraciju, ali se vrednosti polja ne razlikuju.",
     "overriddenLive": "Nadjačano (Uživo)",
-    "overriddenLiveTooltip": "Ova kamera radi sa drugačijom vrednošću od one koja je sačuvana u vašoj konfiguraciji, a koja je prikazana ovde. Prikaz uživo, MQTT ili aktivni profil mogu je promeniti dok Frigate radi.",
+    "overriddenLiveTooltip": "Ova kamera radi sa drugačijom vrednošću od one koja je sačuvana u vašoj konfiguraciji, a koja je prikazana ovde. Prikaz uživo, MQTT ili aktivni profil mogu je promeniti dok HighOnSwift radi.",
     "overriddenLiveValue": "Trenutna vrednost: {{value}}",
     "overriddenBaseConfig": "Nadjačano (Osnovna konfiguracija)",
     "overriddenBaseConfigTooltip": "Profil {{profile}} nadjačava podešavanja konfiguracije u ovoj sekciji",
@@ -207,7 +207,7 @@
       "squareResolution": "Kvadratna rezolucija detekcije je neuobičajena. Širina i visina detekcije bi trebalo da odgovaraju odnosu stranica vaše kamere (na primer, 16:9), a ne dimenzijama modela za detekciju objekata. Neusklađen odnos stranica može razvući sliku i smanjiti tačnost detekcije."
     },
     "model": {
-      "optimizedFor320": "Frigate je optimizovan za model 320x320, što je najbolji izbor za većinu konfiguracija. Model 640x640 je sporiji i pomaže samo u specifičnim scenarijima.",
+      "optimizedFor320": "HighOnSwift je optimizovan za model 320x320, što je najbolji izbor za većinu konfiguracija. Model 640x640 je sporiji i pomaže samo u specifičnim scenarijima.",
       "inputDimensionsNotDetectResolution": "Ulazna širina i visina modela su ulazne dimenzije modela za detekciju objekata, a ne rezolucija detekcije vaše kamere. One bi trebalo da odgovaraju dimenzijama modela koji koristite — obično kvadratnog oblika poput 320x320 ili 640x640."
     },
     "ffmpeg": {
@@ -229,8 +229,8 @@
     },
     "review": {
       "allNonAlertDetections": "Sve aktivnosti koje nisu alarmi biće uključene kao detekcije.",
-      "genaiImageSourceRecordingsRecordDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje onemogućeno. Frigate će se vratiti na slike predpregleda.",
-      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje trenutno isključeno za ovu kameru iako ga vaša konfiguracija omogućava. Frigate će se vratiti na slike predpregleda.",
+      "genaiImageSourceRecordingsRecordDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje onemogućeno. HighOnSwift će se vratiti na slike predpregleda.",
+      "genaiImageSourceRecordingsRecordRuntimeDisabled": "Izvor slike je podešen na „snimku“, ali je snimanje trenutno isključeno za ovu kameru iako ga vaša konfiguracija omogućava. HighOnSwift će se vratiti na slike predpregleda.",
       "recordDisabled": "Snimanje je onemogućeno, stavke pregleda neće biti generisane.",
       "recordRuntimeDisabled": "Snimanje je omogućeno u vašoj konfiguraciji, ali je trenutno isključeno za ovu kameru, tako da stavke pregleda neće biti generisane. Uključite ga ponovo iz prikaza uživo te kamere, ili proverite da li je aktivni profil onemogućava.",
       "detectDisabled": "Detekcija objekata je onemogućena. Stavke pregleda zahtevaju detektovane objekte kako bi se kategorizovali alarmi i detekcije.",
@@ -494,8 +494,8 @@
       },
       "importDialog": {
         "title": "Uvezi podešavanja",
-        "desc": "Izaberite šta želite da primenite iz ove datoteke. Frigate će se ponovo učitati kada se uvoz završi.",
-        "exportedFrom": "Izvezeno {{date}} iz Frigate konfiguracije verzije {{version}}",
+        "desc": "Izaberite šta želite da primenite iz ove datoteke. HighOnSwift će se ponovo učitati kada se uvoz završi.",
+        "exportedFrom": "Izvezeno {{date}} iz HighOnSwift konfiguracije verzije {{version}}",
         "layouts_one": "Rasporedi grupa kamera ({{count}} grupa)",
         "layouts_few": "Rasporedi grupa kamera ({{count}} grupe)",
         "layouts_other": "Rasporedi grupa kamera ({{count}} grupa)",
@@ -546,8 +546,8 @@
         "exportUiSettingsFailed": "Neuspešan izvoz podešavanja",
         "importNothingToApply": "Neuspešan uvoz podešavanja: datoteka ne sadrži podešavanja",
         "importInvalidJson": "Neuspešan uvoz podešavanja: datoteka nije važeći JSON",
-        "importWrongType": "Neuspešan uvoz podešavanja: datoteka nije izvoz Frigate podešavanja",
-        "importUnsupportedVersion": "Neuspešan uvoz podešavanja: datoteka zahteva noviju verziju Frigate-a",
+        "importWrongType": "Neuspešan uvoz podešavanja: datoteka nije izvoz HighOnSwift podešavanja",
+        "importUnsupportedVersion": "Neuspešan uvoz podešavanja: datoteka zahteva noviju verziju HighOnSwift-a",
         "importInvalidSchema": "Neuspešan uvoz podešavanja: datoteka je neispravno strukturirana",
         "importUiSettingsFailed": "Neuspešan uvoz podešavanja"
       }
@@ -557,7 +557,7 @@
     "title": "Održavanje",
     "sync": {
       "title": "Sinhronizacija medija",
-      "desc": "Frigate će povremeno čistiti medije po redovnom rasporedu u skladu sa vašom konfiguracijom zadržavanja podataka. Normalno je da se tokom rada Frigate-a pojavi nekoliko nepovezanih datoteka. Koristite ovu funkciju za uklanjanje nepovezanih medijskih datoteka sa diska koje više nisu referencirane u bazi podataka.",
+      "desc": "HighOnSwift će povremeno čistiti medije po redovnom rasporedu u skladu sa vašom konfiguracijom zadržavanja podataka. Normalno je da se tokom rada HighOnSwift-a pojavi nekoliko nepovezanih datoteka. Koristite ovu funkciju za uklanjanje nepovezanih medijskih datoteka sa diska koje više nisu referencirane u bazi podataka.",
       "started": "Sinhronizacija medija je pokrenuta.",
       "alreadyRunning": "Zadatak sinhronizacije je već pokrenut",
       "error": "Pokretanje sinhronizacije nije uspelo",
@@ -606,10 +606,10 @@
     },
     "regionGrid": {
       "title": "Mreža regiona",
-      "desc": "Mreža regiona je optimizacija koja uči gde se objekti različitih veličina obično pojavljuju u vidnom polju svake kamere. Frigate koristi ove podatke za efikasno određivanje veličine regiona detekcije. Mreža se automatski gradi tokom vremena na osnovu podataka o praćenim objektima.",
+      "desc": "Mreža regiona je optimizacija koja uči gde se objekti različitih veličina obično pojavljuju u vidnom polju svake kamere. HighOnSwift koristi ove podatke za efikasno određivanje veličine regiona detekcije. Mreža se automatski gradi tokom vremena na osnovu podataka o praćenim objektima.",
       "clear": "Obriši mrežu regiona",
       "clearConfirmTitle": "Obriši mrežu regiona",
-      "clearConfirmDesc": "Čišćenje mreže regiona se ne preporučuje osim ako ste nedavno promenili veličinu modela detektora ili ste promenili fizički položaj kamere i imate problema sa praćenjem objekata. Mreža će se automatski ponovo izgraditi tokom vremena kako se objekti budu pratili. Potrebno je ponovno pokretanje Frigate-a da bi izmene stupile na snagu.",
+      "clearConfirmDesc": "Čišćenje mreže regiona se ne preporučuje osim ako ste nedavno promenili veličinu modela detektora ili ste promenili fizički položaj kamere i imate problema sa praćenjem objekata. Mreža će se automatski ponovo izgraditi tokom vremena kako se objekti budu pratili. Potrebno je ponovno pokretanje HighOnSwift-a da bi izmene stupile na snagu.",
       "clearSuccess": "Mreža regiona je uspešno obrisana",
       "clearError": "Brisanje mreže regiona nije uspelo",
       "restartRequired": "Potrebno je ponovno pokretanje da bi izmene mreže regiona stupile na snagu"
@@ -619,7 +619,7 @@
     "title": "Upravljanje kamerama",
     "description": "Dodajte, izmenite i obrišite kamere, upravljajte stanjem svake kamere i podesite izmene po profilu i tipu kamere. Da biste podesili strimove, detekciju, kretanje i druga podešavanja specifična za kameru, izaberite odgovarajući odeljak u okviru Podešavanja kamere.",
     "streams": {
-      "description": "Podesite radno stanje za svaku kameru.<br /><br /><strong>Uključeno</strong>: strimovi se obrađuju normalno.<br /><strong>Isključeno</strong>: privremeno pauzira obradu. Ne zadržava se nakon ponovnog pokretanja Frigate-a.<br /><strong>Onemogućeno</strong>: zaustavlja obradu i čuva izmenu u vašoj konfiguraciji. Potrebno je ponovno pokretanje da bi se onemogućena kamera ponovo aktivirala.<br /><br /><em>Napomena: Onemogućavanje ne utiče na go2rtc ponovno strimovanje.</em><br /><br />Prevucite ručicu da biste promenili redosled aktivnih kamera onako kako se pojavljuju u korisničkom interfejsu, uključujući kontrolnu tablu uživo i padajuće menije za izbor kamera.",
+      "description": "Podesite radno stanje za svaku kameru.<br /><br /><strong>Uključeno</strong>: strimovi se obrađuju normalno.<br /><strong>Isključeno</strong>: privremeno pauzira obradu. Ne zadržava se nakon ponovnog pokretanja HighOnSwift-a.<br /><strong>Onemogućeno</strong>: zaustavlja obradu i čuva izmenu u vašoj konfiguraciji. Potrebno je ponovno pokretanje da bi se onemogućena kamera ponovo aktivirala.<br /><br /><em>Napomena: Onemogućavanje ne utiče na go2rtc ponovno strimovanje.</em><br /><br />Prevucite ručicu da biste promenili redosled aktivnih kamera onako kako se pojavljuju u korisničkom interfejsu, uključujući kontrolnu tablu uživo i padajuće menije za izbor kamera.",
       "title": "Stanje i detalji kamere",
       "disabledSubheading": "Onemogućeno u konfiguraciji",
       "status": {
@@ -627,7 +627,7 @@
         "off": "Isključeno",
         "disabled": "Onemogućeno"
       },
-      "enableSuccess": "Kamera {{cameraName}} je omogućena. Ponovo pokrenite Frigate da primenite izmene.",
+      "enableSuccess": "Kamera {{cameraName}} je omogućena. Ponovo pokrenite HighOnSwift da primenite izmene.",
       "disableSuccess": "Kamera {{cameraName}} je onemogućena i sačuvana u konfiguraciji.",
       "reorderHandle": "Prevucite da promenite redosled",
       "saving": "Čuvanje…",
@@ -635,9 +635,9 @@
       "details": {
         "edit": "Izmeni detalje kamere",
         "title": "Izmeni detalje kamere",
-        "description": "Ažurirajte prikazano ime, spoljnu URL adresu i vidljivost koji se koriste za ovu kameru kroz ceo Frigate korisnički interfejs.",
+        "description": "Ažurirajte prikazano ime, spoljnu URL adresu i vidljivost koji se koriste za ovu kameru kroz ceo HighOnSwift korisnički interfejs.",
         "friendlyNameLabel": "Prikazani naziv",
-        "friendlyNameHelp": "Prepoznatljiv naziv prikazano za ovu kameru kroz ceo Frigate korisnički interfejs. Ostavite prazno da biste koristili ID kamere.",
+        "friendlyNameHelp": "Prepoznatljiv naziv prikazano za ovu kameru kroz ceo HighOnSwift korisnički interfejs. Ostavite prazno da biste koristili ID kamere.",
         "webuiUrlLabel": "URL adresa veb interfejsa kamere",
         "webuiUrlHelp": "URL adresa za direktnu posetu veb interfejsu kamere iz Debug pregleda. Ostavite prazno da onemogućite vezu.",
         "webuiUrlInvalid": "Mora biti ispravna URL adresa (npr. https://example.com).",
@@ -722,13 +722,13 @@
       },
       "toast": {
         "success": "Podešavanja su kopirana na {{cameraName}}",
-        "successWithRestart": "Podešavanja su kopirana na {{cameraName}}. Ponovo pokrenite Frigate da biste primenili sve promene.",
+        "successWithRestart": "Podešavanja su kopirana na {{cameraName}}. Ponovo pokrenite HighOnSwift da biste primenili sve promene.",
         "successMulti_one": "Podešavanja su kopirana na {{count}} kameru",
         "successMulti_few": "Podešavanja su kopirana na {{count}} kamere",
         "successMulti_other": "Podešavanja su kopirana na {{count}} kamera",
-        "successMultiWithRestart_one": "Podešavanja su kopirana na {{count}} kameru. Ponovo pokrenite Frigate da biste primenili sve promene.",
-        "successMultiWithRestart_few": "Podešavanja su kopirana na {{count}} kamere. Ponovo pokrenite Frigate da biste primenili sve promene.",
-        "successMultiWithRestart_other": "Podešavanja su kopirana na {{count}} kamera. Ponovo pokrenite Frigate da biste primenili sve promene.",
+        "successMultiWithRestart_one": "Podešavanja su kopirana na {{count}} kameru. Ponovo pokrenite HighOnSwift da biste primenili sve promene.",
+        "successMultiWithRestart_few": "Podešavanja su kopirana na {{count}} kamere. Ponovo pokrenite HighOnSwift da biste primenili sve promene.",
+        "successMultiWithRestart_other": "Podešavanja su kopirana na {{count}} kamera. Ponovo pokrenite HighOnSwift da biste primenili sve promene.",
         "partialFailure": "Primenjeno sekcija: {{successCount}}; neuspelo za „{{failedSection}}“: {{errorMessage}}",
         "partialFailureMulti": "Kopirano na {{successCount}} kamera; neuspelo za {{failed}}: {{errorMessage}}",
         "newCameraPartialFailure": "Kamera {{cameraName}} je kreirana, ali kopiranje pojedinih podešavanja nije uspelo: {{errorMessage}}",
@@ -795,7 +795,7 @@
       "description": "Postavite tip za svaku kameru. Namenske LPR kamere su jednolične kamere sa moćnim optičkim zumom za snimanje registarskih tablica na udaljenim vozilima. Većina kamera bi trebalo da koristi normalan tip kamere, osim ako kamera nije specifično namenjena za LPR (prepoznavanje tablica) i ima usko fokusiran prikaz na registarske tablice.",
       "normal": "Normalno",
       "dedicatedLpr": "Namenska LPR",
-      "saveSuccess": "Ažuriran tip kamere za {{cameraName}}. Ponovo pokrenite Frigate da primenite izmene."
+      "saveSuccess": "Ažuriran tip kamere za {{cameraName}}. Ponovo pokrenite HighOnSwift da primenite izmene."
     }
   },
   "configForm": {
@@ -1089,7 +1089,7 @@
     },
     "semanticSearch": {
       "title": "Semantička pretraga",
-      "desc": "Semantička pretraga u Frigate-u vam omogućava da pronađete praćene objekte unutar vaših stavki za pregled koristeći samu sliku, tekstualni opis koji je definisao korisnik ili automatski generisani opis.",
+      "desc": "Semantička pretraga u HighOnSwift-u vam omogućava da pronađete praćene objekte unutar vaših stavki za pregled koristeći samu sliku, tekstualni opis koji je definisao korisnik ili automatski generisani opis.",
       "reindexNow": {
         "label": "Reindeksiraj sada",
         "desc": "Reindeksiranje će ponovo generisati vektorske reprezentacije (embeddings) za sve praćene objekte. Ovaj proces se pokreće u pozadini i može maksimalno opteretiti vaš procesor i potrajati prilično dugo u zavisnosti od broja praćenih objekata koje imate.",
@@ -1115,7 +1115,7 @@
     },
     "faceRecognition": {
       "title": "Prepoznavanje lica",
-      "desc": "Prepoznavanje lica omogućava dodeljivanje imena ljudima, a kada se njihovo lice prepozna, Frigate će dodeliti ime osobe kao podoznaku (sub_label). Ove informacije su uključene u korisnički interfejs, filtere, kao i u obaveštenja.",
+      "desc": "Prepoznavanje lica omogućava dodeljivanje imena ljudima, a kada se njihovo lice prepozna, HighOnSwift će dodeliti ime osobe kao podoznaku (sub_label). Ove informacije su uključene u korisnički interfejs, filtere, kao i u obaveštenja.",
       "modelSize": {
         "label": "Veličina modela",
         "desc": "Veličina modela koji se koristi za prepoznavanje lica.",
@@ -1131,17 +1131,17 @@
     },
     "licensePlateRecognition": {
       "title": "Prepoznavanje registarskih tablica",
-      "desc": "Frigate može da prepozna registarske tablice na vozilima i automatski doda detektovane karaktere u polje recognized_license_plate ili poznato ime kao podoznaku (sub_label) objektima koji su tipa automobil. Uobičajeni primer upotrebe može biti čitanje registarskih tablica automobila koji ulaze na prilaz ili automobila koji prolaze ulicom."
+      "desc": "HighOnSwift može da prepozna registarske tablice na vozilima i automatski doda detektovane karaktere u polje recognized_license_plate ili poznato ime kao podoznaku (sub_label) objektima koji su tipa automobil. Uobičajeni primer upotrebe može biti čitanje registarskih tablica automobila koji ulaze na prilaz ili automobila koji prolaze ulicom."
     },
     "restart_required": "Potreban je restart (Izmenjena podešavanja obogaćivanja podataka)",
     "toast": {
-      "success": "Podešavanja obogaćivanja podataka su sačuvana. Restartujte Frigate da biste primenili izmene.",
+      "success": "Podešavanja obogaćivanja podataka su sačuvana. Restartujte HighOnSwift da biste primenili izmene.",
       "error": "Neuspešno čuvanje izmena konfiguracije: {errorMessage}"
     }
   },
   "cameraWizard": {
     "title": "Dodaj kameru",
-    "description": "Pratite korake u nastavku da biste dodali novu kameru u svoju Frigate instalaciju.",
+    "description": "Pratite korake u nastavku da biste dodali novu kameru u svoju HighOnSwift instalaciju.",
     "steps": {
       "nameAndConnection": "Naziv i veza",
       "probeOrSnapshot": "Provera ili snimak kadra",
@@ -1314,7 +1314,7 @@
       "estimatedBandwidth": "Procenjeni propusni opseg",
       "roles": "Uloge",
       "ffmpegModule": "Koristi režim kompatibilnosti strima",
-      "ffmpegModuleDescription": "Ako se strim ne učita nakon nekoliko pokušaja, pokušajte da omogućite ovu opciju. Kada je omogućeno, Frigate će koristiti ffmpeg modul sa go2rtc. Ovo može pružiti bolju kompatibilnost sa pojedinim strimovima kamera.",
+      "ffmpegModuleDescription": "Ako se strim ne učita nakon nekoliko pokušaja, pokušajte da omogućite ovu opciju. Kada je omogućeno, HighOnSwift će koristiti ffmpeg modul sa go2rtc. Ovo može pružiti bolju kompatibilnost sa pojedinim strimovima kamera.",
       "none": "Ništa",
       "error": "Greška",
       "streamValidated": "Strim {{number}} je uspešno validiran",
@@ -1367,8 +1367,8 @@
   "toast": {
     "success": "Podešavanja su uspešno sačuvana",
     "applied": "Podešavanja su uspešno primenjena",
-    "go2rtcSyncFailed": "Sačuvano, ali go2rtc nije mogao biti ažuriran. Ponovo pokrenite Frigate da primenite izmene.",
-    "successRestartRequired": "Podešavanja su uspešno sačuvana. Ponovo pokrenite Frigate da primenite izmene.",
+    "go2rtcSyncFailed": "Sačuvano, ali go2rtc nije mogao biti ažuriran. Ponovo pokrenite HighOnSwift da primenite izmene.",
+    "successRestartRequired": "Podešavanja su uspešno sačuvana. Ponovo pokrenite HighOnSwift da primenite izmene.",
     "error": "Čuvanje podešavanja nije uspelo",
     "validationError": "Validacija nije uspela: {{message}}",
     "resetSuccess": "Vrati na globalne podrazumevane vrednosti",
@@ -1376,9 +1376,9 @@
     "saveAllSuccess_one": "{{count}} sekcija je uspešno sačuvana.",
     "saveAllSuccess_few": "Sve sekcije ({{count}}) su uspešno sačuvane.",
     "saveAllSuccess_other": "Sve sekcije ({{count}}) su uspešno sačuvane.",
-    "saveAllSuccessRestartRequired_one": "{{count}} sekcija je uspešno sačuvana. Ponovo pokrenite Frigate da primenite izmene.",
-    "saveAllSuccessRestartRequired_few": "Sve sekcije ({{count}}) su uspešno sačuvane. Ponovo pokrenite Frigate da primenite izmene.",
-    "saveAllSuccessRestartRequired_other": "Sve sekcije ({{count}}) su uspešno sačuvane. Ponovo pokrenite Frigate da primenite izmene.",
+    "saveAllSuccessRestartRequired_one": "{{count}} sekcija je uspešno sačuvana. Ponovo pokrenite HighOnSwift da primenite izmene.",
+    "saveAllSuccessRestartRequired_few": "Sve sekcije ({{count}}) su uspešno sačuvane. Ponovo pokrenite HighOnSwift da primenite izmene.",
+    "saveAllSuccessRestartRequired_other": "Sve sekcije ({{count}}) su uspešno sačuvane. Ponovo pokrenite HighOnSwift da primenite izmene.",
     "saveAllPartial_one": "{{successCount}} od {{totalCount}} sekcije je sačuvana. {{failCount}} nije uspelo.",
     "saveAllPartial_few": "{{successCount}} od {{totalCount}} sekcije je sačuvano. {{failCount}} nije uspelo.",
     "saveAllPartial_other": "{{successCount}} od {{totalCount}} sekcija je sačuvano. {{failCount}} nije uspelo.",
@@ -1388,21 +1388,21 @@
     "title": "Podešavanja pregleda kamere",
     "object_descriptions": {
       "title": "Generativni AI opisi objekata",
-      "desc": "Privremeno uključite ili isključite generativne AI opise objekata za ovu kameru dok se Frigate ponovo ne pokrene. Kada je isključeno, AI generisani opisi se neće zahtevati za praćene objekte na ovoj kameri."
+      "desc": "Privremeno uključite ili isključite generativne AI opise objekata za ovu kameru dok se HighOnSwift ponovo ne pokrene. Kada je isključeno, AI generisani opisi se neće zahtevati za praćene objekte na ovoj kameri."
     },
     "review_descriptions": {
       "title": "Generativni AI opisi pregleda",
-      "desc": "Privremeno uključite ili isključite generativne AI opise pregleda za ovu kameru dok se Frigate ponovo ne pokrene. Kada je isključeno, AI generisani opisi se neće zahtevati za stavke pregleda na ovoj kameri."
+      "desc": "Privremeno uključite ili isključite generativne AI opise pregleda za ovu kameru dok se HighOnSwift ponovo ne pokrene. Kada je isključeno, AI generisani opisi se neće zahtevati za stavke pregleda na ovoj kameri."
     },
     "review": {
       "title": "Pregled",
-      "desc": "Privremeno uključite ili isključite upozorenja i detekcije za ovu kameru dok se Frigate ponovo ne pokrene. Kada je isključeno, neće se generisati nove stavke za pregled. ",
+      "desc": "Privremeno uključite ili isključite upozorenja i detekcije za ovu kameru dok se HighOnSwift ponovo ne pokrene. Kada je isključeno, neće se generisati nove stavke za pregled. ",
       "alerts": "Upozorenja ",
       "detections": "Detekcije "
     },
     "reviewClassification": {
       "title": "Klasifikacija pregleda",
-      "desc": "Frigate razvrstava stavke pregleda u Upozorenja i Detekcije. Podrazumevano se svi objekti tipa <em>osoba</em> i <em>automobil</em> smatraju upozorenjima. Kategorizaciju stavki pregleda možete preciznije podesiti definisanjem obaveznih zona za njih.",
+      "desc": "HighOnSwift razvrstava stavke pregleda u Upozorenja i Detekcije. Podrazumevano se svi objekti tipa <em>osoba</em> i <em>automobil</em> smatraju upozorenjima. Kategorizaciju stavki pregleda možete preciznije podesiti definisanjem obaveznih zona za njih.",
       "noDefinedZones": "Za ovu kameru nisu definisane zone.",
       "objectAlertsTips": "Svi objekti ({{alertsLabels}}) na kameri {{cameraName}} biće prikazani kao Upozorenja.",
       "zoneObjectAlertsTips": "Svi objekti ({{alertsLabels}}) otkriveni u zoni {{zone}} na kameri {{cameraName}} biće prikazani kao Upozorenja.",
@@ -1417,7 +1417,7 @@
       "selectDetectionsZones": "Izaberite zone za Detekcije",
       "limitDetections": "Ograniči detekcije na određene zone",
       "toast": {
-        "success": "Konfiguracija klasifikacije pregleda je sačuvana. Ponovo pokrenite Frigate da biste primenili promene."
+        "success": "Konfiguracija klasifikacije pregleda je sačuvana. Ponovo pokrenite HighOnSwift da biste primenili promene."
       }
     }
   },
@@ -1513,7 +1513,7 @@
     },
     "zones": {
       "label": "Zone",
-      "documentTitle": "Izmeni zonu - Frigate",
+      "documentTitle": "Izmeni zonu - HighOnSwift",
       "desc": {
         "title": "Zone vam omogućavaju da definišete određeno područje kadra kako biste utvrdili da li se objekat nalazi unutar tog područja.",
         "documentation": "Dokumentacija"
@@ -1570,7 +1570,7 @@
     },
     "motionMasks": {
       "label": "Maska pokreta",
-      "documentTitle": "Izmeni masku pokreta - Frigate",
+      "documentTitle": "Izmeni masku pokreta - HighOnSwift",
       "desc": {
         "title": "Maske pokreta se koriste da spreče neželjene vrste pokreta da pokrenu detekciju. Preterano maskiranje će otežati praćenje objekata.",
         "documentation": "Dokumentacija"
@@ -1603,7 +1603,7 @@
     },
     "objectMasks": {
       "label": "Maske objekata",
-      "documentTitle": "Izmeni masku objekta - Frigate",
+      "documentTitle": "Izmeni masku objekta - HighOnSwift",
       "desc": {
         "title": "Maske za filtriranje objekata se koriste za uklanjanje lažnih detekcija za određeni tip objekta na osnovu lokacije.",
         "documentation": "Dokumentacija"
@@ -1643,7 +1643,7 @@
     "title": "Podešavanje detekcije pokreta",
     "unsavedChanges": "Nesačuvane izmene podešavanja detekcije pokreta ({{camera}})",
     "desc": {
-      "title": "Frigate koristi detekciju pokreta kao prvu liniju provere kako bi utvrdio da li se u kadru dešava nešto što vredi proveriti detekcijom objekata.",
+      "title": "HighOnSwift koristi detekciju pokreta kao prvu liniju provere kako bi utvrdio da li se u kadru dešava nešto što vredi proveriti detekcijom objekata.",
       "documentation": "Pročitajte vodič za podešavanje detekcije pokreta"
     },
     "Threshold": {
@@ -1664,7 +1664,7 @@
   },
   "debug": {
     "title": "Otklanjanje grešaka",
-    "detectorDesc": "Frigate koristi vaše detektore ({{detectors}}) za detekciju objekata u video toku vaše kamere.",
+    "detectorDesc": "HighOnSwift koristi vaše detektore ({{detectors}}) za detekciju objekata u video toku vaše kamere.",
     "desc": "Prikaz za otklanjanje grešaka pokazuje prikaz praćenih objekata i njihovu statistiku u realnom vremenu. Lista objekata pokazuje vremenski odložen pregled detektovanih objekata.",
     "openCameraWebUI": "Otvori veb interfejs kamere {{camera}}",
     "debugging": "Otklanjanje grešaka",
@@ -1731,7 +1731,7 @@
     "title": "Korisnici",
     "management": {
       "title": "Upravljanje korisnicima",
-      "desc": "Upravljajte korisničkim nalozima ove Frigate instance.",
+      "desc": "Upravljajte korisničkim nalozima ove HighOnSwift instance.",
       "authDisabled": "Ugrađena autentifikacija je onemogućena. Ovi nalozi se koriste za prijavu tek kada se ona omogući."
     },
     "addUser": "Dodaj korisnika",
@@ -1798,7 +1798,7 @@
       },
       "createUser": {
         "title": "Kreiraj novog korisnika",
-        "desc": "Dodajte novi korisnički nalog i odredite ulogu za pristup delovima Frigate korisničkog interfejsa.",
+        "desc": "Dodajte novi korisnički nalog i odredite ulogu za pristup delovima HighOnSwift korisničkog interfejsa.",
         "usernameOnlyInclude": "Korisničko ime može sadržati samo slova, brojeve, . ili _",
         "usernameOnlyDots": "Korisničko ime ne može sadržati samo tačke",
         "confirmPassword": "Molimo potvrdite svoju lozinku"
@@ -1838,7 +1838,7 @@
   "roles": {
     "management": {
       "title": "Upravljanje ulogama posmatrača",
-      "desc": "Upravljajte prilagođenim ulogama posmatrača i njihovim dozvolama pristupa kamerama za ovu Frigate instancu."
+      "desc": "Upravljajte prilagođenim ulogama posmatrača i njihovim dozvolama pristupa kamerama za ovu HighOnSwift instancu."
     },
     "addRole": "Dodaj ulogu",
     "table": {
@@ -1904,11 +1904,11 @@
     "title": "Obaveštenja",
     "notificationSettings": {
       "title": "Podešavanja obaveštenja",
-      "desc": "Frigate može izvorno da šalje push obaveštenja na vaš uređaj kada radi u pregledaču ili je instaliran kao PWA."
+      "desc": "HighOnSwift može izvorno da šalje push obaveštenja na vaš uređaj kada radi u pregledaču ili je instaliran kao PWA."
     },
     "notificationUnavailable": {
-      "desc": "Veb push obaveštenja zahtevaju bezbedan kontekst (https://...). Ovo je ograničenje pregledača. Pristupite Frigate-u na bezbedan način da biste koristili obaveštenja.",
-      "descPwa": "Na iOS-u su veb push obaveštenja dostupna samo kada je Frigate instaliran na vaš početni ekran. Otvorite meni za deljenje, izaberite Dodaj na početni ekran, a zatim otvorite Frigate sa nove ikonice da biste registrovali ovaj uređaj za obaveštenja."
+      "desc": "Veb push obaveštenja zahtevaju bezbedan kontekst (https://...). Ovo je ograničenje pregledača. Pristupite HighOnSwift-u na bezbedan način da biste koristili obaveštenja.",
+      "descPwa": "Na iOS-u su veb push obaveštenja dostupna samo kada je HighOnSwift instaliran na vaš početni ekran. Otvorite meni za deljenje, izaberite Dodaj na početni ekran, a zatim otvorite HighOnSwift sa nove ikonice da biste registrovali ovaj uređaj za obaveštenja."
     },
     "globalSettings": {
       "title": "Globalna podešavanja",
@@ -1952,7 +1952,7 @@
     "cancelSuspension": "Otkaži obustavu",
     "toast": {
       "success": {
-        "registered": "Uspešno ste registrovani za obaveštenja. Potrebno je ponovo pokrenuti Frigate pre nego što bilo koje obaveštenje (uključujući probno obaveštenje) može biti poslato.",
+        "registered": "Uspešno ste registrovani za obaveštenja. Potrebno je ponovo pokrenuti HighOnSwift pre nego što bilo koje obaveštenje (uključujući probno obaveštenje) može biti poslato.",
         "settingSaved": "Podešavanja obaveštenja su sačuvana."
       },
       "error": {
@@ -1962,7 +1962,7 @@
   },
   "frigatePlus": {
     "title": "Frigate+ podešavanja",
-    "description": "Frigate+ je usluga zasnovana na pretplati koja pruža pristup dodatnim funkcijama i mogućnostima za vašu Frigate instancu, uključujući mogućnost korišćenja prilagođenih modela za detekciju objekata obučenih na vašim sopstvenim podacima. Ovde možete upravljati podešavanjima vaših Frigate+ modela.",
+    "description": "Frigate+ je usluga zasnovana na pretplati koja pruža pristup dodatnim funkcijama i mogućnostima za vašu HighOnSwift instancu, uključujući mogućnost korišćenja prilagođenih modela za detekciju objekata obučenih na vašim sopstvenim podacima. Ovde možete upravljati podešavanjima vaših Frigate+ modela.",
     "cardTitles": {
       "api": "API",
       "currentModel": "Trenutni model",
@@ -2020,7 +2020,7 @@
     "unsavedChanges": "Nesačuvane izmene Frigate+ podešavanja",
     "restart_required": "Potrebno je ponovno pokretanje (Frigate+ model je promenjen)",
     "toast": {
-      "success": "Frigate+ podešavanja su sačuvana. Ponovo pokrenite Frigate da biste primenili izmene.",
+      "success": "Frigate+ podešavanja su sačuvana. Ponovo pokrenite HighOnSwift da biste primenili izmene.",
       "error": "Čuvanje izmena konfiguracije nije uspelo: {{errorMessage}}"
     }
   },
@@ -2107,7 +2107,7 @@
         },
         "actions": {
           "title": "Akcije",
-          "desc": "Podrazumevano, Frigate šalje MQTT poruku za sve okidače. Podoznake dodaju naziv okidača oznaci objekta. Atributi su pretraživi metapodaci koji se čuvaju zasebno u metapodacima praćenog objekta.",
+          "desc": "Podrazumevano, HighOnSwift šalje MQTT poruku za sve okidače. Podoznake dodaju naziv okidača oznaci objekta. Atributi su pretraživi metapodaci koji se čuvaju zasebno u metapodacima praćenog objekta.",
           "error": {
             "min": "Mora biti izabrana najmanje jedna akcija."
           }

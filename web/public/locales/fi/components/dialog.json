@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Haluatko varmasti käynnistää Frigaten uudelleen?",
+    "title": "Haluatko varmasti käynnistää HighOnSwiftn uudelleen?",
     "button": "Uudelleenkäynnistys",
     "restarting": {
       "title": "Fregatti käynnistyy uudelleen",
       "content": "Tämä sivu latautuu uudelleen {{countdown}} sekunnin kuluttua.",
       "button": "Pakota uudelleenlataus nyt"
     },
-    "description": "Tämä pysäyttää Frigaten uudelleenkäynnistyksen ajaksi."
+    "description": "Tämä pysäyttää HighOnSwiftn uudelleenkäynnistyksen ajaksi."
   },
   "explore": {
     "plus": {
@@ -179,10 +179,10 @@
     "shareTimestamp": {
       "label": "Jaa aikaleima",
       "title": "Jaa aikaleima",
-      "description": "Jaa aikaleimattu URL soittimen nykyisestä kohdasta tai valitse oma aikaleima. Huomaa, että tämä ei ole julkinen URL, vaan saatavilla ainoastaan Frigaten ja kameran käyttäjille.",
+      "description": "Jaa aikaleimattu URL soittimen nykyisestä kohdasta tai valitse oma aikaleima. Huomaa, että tämä ei ole julkinen URL, vaan saatavilla ainoastaan HighOnSwiftn ja kameran käyttäjille.",
       "custom": "Oma aikaleima",
       "button": "Jaa aikaleima URL",
-      "shareTitle": "Frigate tarkastelun aikaleima: {{camera}}"
+      "shareTitle": "HighOnSwift tarkastelun aikaleima: {{camera}}"
     },
     "confirmDelete": {
       "title": "Vahvista poisto",

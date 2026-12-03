@@ -7,7 +7,7 @@
     "yesterday": "Eilen",
     "last14": "Viimeiset 14 päivää",
     "untilForTime": "Kunnes {{time}}",
-    "untilForRestart": "Kunnes Frigate uudelleenkäynnistyy.",
+    "untilForRestart": "Kunnes HighOnSwift uudelleenkäynnistyy.",
     "thisWeek": "Tämä viikko",
     "lastWeek": "Viime viikko",
     "last7": "Viimeiset 7 päivää",
@@ -91,18 +91,18 @@
     "label": "sivutus"
   },
   "accessDenied": {
-    "documentTitle": "Pääsy kielletty - Frigate",
+    "documentTitle": "Pääsy kielletty - HighOnSwift",
     "title": "Pääsy kielletty",
     "desc": "Sinulla ei ole oikeuksia tarkastella tätä sivua."
   },
   "role": {
     "admin": "Järjestelmänvalvoja",
     "viewer": "Katselija",
-    "desc": "Järjestelmänvalvojalla on täysi käyttöoikeus kaikkiin Frigaten käyttöliittymän toimintoihin. Katselijoiden oikeudet on rajoitettu kameroiden katseluun, kohteiden arviointiin ja historian tarkasteluun.",
+    "desc": "Järjestelmänvalvojalla on täysi käyttöoikeus kaikkiin HighOnSwiftn käyttöliittymän toimintoihin. Katselijoiden oikeudet on rajoitettu kameroiden katseluun, kohteiden arviointiin ja historian tarkasteluun.",
     "title": "Rooli"
   },
   "notFound": {
-    "documentTitle": "Ei löytynyt - Frigate",
+    "documentTitle": "Ei löytynyt - HighOnSwift",
     "title": "404",
     "desc": "Sivua ei löytynyt"
   },
@@ -316,13 +316,13 @@
   },
   "field": {
     "optional": "Vaihtoehtoinen",
-    "internalID": "Frigaten sisäisesti käyttämä ID asetuksissa ja tietokannassa"
+    "internalID": "HighOnSwiftn sisäisesti käyttämä ID asetuksissa ja tietokannassa"
   },
   "error": {
     "title": "Tämä sivu lakkasi toimimasta",
     "desc": "Sivulla tapahtui odottamaton virhe. Uudelleenlataus yleensä auttaa. Mikäli virhe toistuu, kopioi tiedot ja liitä ne GitHubin keskusteluun.",
     "staleTitle": "Lataa uudelleen",
-    "staleDesc": "Osaa käyttöliittymästä ei voitu ladata, johtuu yleensä Frigaten päivittymisestä välilehden ollessa auki. Lataa uusi versio päivittämällä sivu.",
+    "staleDesc": "Osaa käyttöliittymästä ei voitu ladata, johtuu yleensä HighOnSwiftn päivittymisestä välilehden ollessa auki. Lataa uusi versio päivittämällä sivu.",
     "partial": "Osa käyttöliittymästä lopetti toimintansa.",
     "copyDetails": "Kopioi lisätiedot",
     "copyFailed": "Lisätietoja ei voitu kopioida leikepöydälle"

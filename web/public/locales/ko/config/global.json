@@ -5,11 +5,11 @@
     },
     "safe_mode": {
         "label": "안전 모드",
-        "description": "활성화하면 문제 해결을 위해 기능을 축소한 안전 모드로 Frigate를 시작합니다."
+        "description": "활성화하면 문제 해결을 위해 기능을 축소한 안전 모드로 HighOnSwift를 시작합니다."
     },
     "environment_vars": {
         "label": "환경 변수",
-        "description": "Home Assistant OS에서 Frigate 프로세스에 적용할 환경 변수의 키/값 쌍입니다. 비-HAOS 사용자는 Docker 환경 변수 설정을 사용해야 합니다."
+        "description": "Home Assistant OS에서 HighOnSwift 프로세스에 적용할 환경 변수의 키/값 쌍입니다. 비-HAOS 사용자는 Docker 환경 변수 설정을 사용해야 합니다."
     },
     "logger": {
         "label": "로깅",
@@ -68,7 +68,7 @@
         "description": "쿠키 및 속도 제한 옵션을 포함한 인증 및 세션 관련 설정입니다.",
         "enabled": {
             "label": "인증 활성화",
-            "description": "Frigate UI에 대한 기본 인증을 활성화합니다."
+            "description": "HighOnSwift UI에 대한 기본 인증을 활성화합니다."
         },
         "reset_admin_password": {
             "label": "관리자 비밀번호 초기화",
@@ -80,7 +80,7 @@
         },
         "cookie_secure": {
             "label": "보안 쿠키 플래그",
-            "description": "인증 쿠키에 항상 보안(secure) 플래그를 설정합니다. Frigate는 TLS를 직접 제공할 때 이를 자동으로 설정하지만, 역방향 프록시(Reverse Proxy)가 Frigate 앞단에서 TLS를 종료(SSL 오프로딩)할 때는 이 옵션을 활성화해야 합니다. Frigate의 TLS 포트에 연결되는 프록시는 반드시 브라우저에 HTTPS를 통해 Frigate를 제공해야 합니다."
+            "description": "인증 쿠키에 항상 보안(secure) 플래그를 설정합니다. HighOnSwift는 TLS를 직접 제공할 때 이를 자동으로 설정하지만, 역방향 프록시(Reverse Proxy)가 HighOnSwift 앞단에서 TLS를 종료(SSL 오프로딩)할 때는 이 옵션을 활성화해야 합니다. HighOnSwift의 TLS 포트에 연결되는 프록시는 반드시 브라우저에 HTTPS를 통해 HighOnSwift를 제공해야 합니다."
         },
         "session_length": {
             "label": "세션 유지 시간",
@@ -113,10 +113,10 @@
     },
     "database": {
         "label": "데이터베이스",
-        "description": "추적 객체 및 녹화 메타데이터를 저장하는 Frigate의 SQLite 데이터베이스 설정입니다.",
+        "description": "추적 객체 및 녹화 메타데이터를 저장하는 HighOnSwift의 SQLite 데이터베이스 설정입니다.",
         "path": {
             "label": "데이터베이스 경로",
-            "description": "Frigate SQLite 데이터베이스 파일이 저장될 파일 시스템 경로입니다."
+            "description": "HighOnSwift SQLite 데이터베이스 파일이 저장될 파일 시스템 경로입니다."
         }
     },
     "go2rtc": {
@@ -140,7 +140,7 @@
         },
         "topic_prefix": {
             "label": "토픽 접두사",
-            "description": "Frigate의 모든 토픽에 사용할 기본 접두사입니다. 다중 인스턴스 실행 시 고유해야 합니다."
+            "description": "HighOnSwift의 모든 토픽에 사용할 기본 접두사입니다. 다중 인스턴스 실행 시 고유해야 합니다."
         },
         "client_id": {
             "label": "클라이언트 ID",
@@ -201,13 +201,13 @@
     },
     "networking": {
         "label": "네트워킹",
-        "description": "Frigate 엔드포인트의 IPv6 활성화 등 네트워크 관련 설정입니다.",
+        "description": "HighOnSwift 엔드포인트의 IPv6 활성화 등 네트워크 관련 설정입니다.",
         "ipv6": {
             "label": "IPv6 구성",
-            "description": "Frigate 네트워크 서비스의 IPv6 관련 설정입니다.",
+            "description": "HighOnSwift 네트워크 서비스의 IPv6 관련 설정입니다.",
             "enabled": {
                 "label": "IPv6 활성화",
-                "description": "지원 가능한 Frigate 서비스(API 및 UI)에 IPv6 지원을 활성화합니다."
+                "description": "지원 가능한 HighOnSwift 서비스(API 및 UI)에 IPv6 지원을 활성화합니다."
             }
         },
         "listen": {
@@ -215,11 +215,11 @@
             "description": "내부 및 외부 리스닝 포트 설정입니다. 고급 사용자용 기능이며, 일반적인 환경에서는 Docker Compose의 포트 설정을 변경하는 것을 권장합니다.",
             "internal": {
                 "label": "내부 포트",
-                "description": "Frigate의 내부 리스닝 포트입니다 (기본값: 5000)."
+                "description": "HighOnSwift의 내부 리스닝 포트입니다 (기본값: 5000)."
             },
             "external": {
                 "label": "외부 포트",
-                "description": "Frigate의 외부 리스닝 포트입니다 (기본값: 8971)."
+                "description": "HighOnSwift의 외부 리스닝 포트입니다 (기본값: 8971)."
             }
         }
     },
@@ -248,7 +248,7 @@
         },
         "model": {
             "label": "오디오 텍스트 변환 모델 또는 GenAI 공급자 이름",
-            "description": "텍스트 변환 백엔드: Frigate 내장 로컬 모델의 경우 'whisper', 또는 오디오 변환(transcribe) 역할이 지정된 GenAI 공급자 이름입니다."
+            "description": "텍스트 변환 백엔드: HighOnSwift 내장 로컬 모델의 경우 'whisper', 또는 오디오 변환(transcribe) 역할이 지정된 GenAI 공급자 이름입니다."
         }
     },
     "birdseye": {
@@ -1196,7 +1196,7 @@
             },
             "calibrate_on_startup": {
                 "label": "시작 시 모터 캘리브레이션",
-                "description": "추적 정확도를 향상하기 위해 부팅 시 PTZ 모터 속도를 측정합니다. 보정 완료 후 Frigate가 movement_weights 값을 자동으로 업데이트합니다."
+                "description": "추적 정확도를 향상하기 위해 부팅 시 PTZ 모터 속도를 측정합니다. 보정 완료 후 HighOnSwift가 movement_weights 값을 자동으로 업데이트합니다."
             },
             "zooming": {
                 "label": "줌 모드",
@@ -1233,7 +1233,7 @@
         },
         "ignore_time_mismatch": {
             "label": "시간 불일치 무시",
-            "description": "ONVIF 통신 시 카메라와 Frigate 서버 간의 시간 동기화 차이를 무시합니다."
+            "description": "ONVIF 통신 시 카메라와 HighOnSwift 서버 간의 시간 동기화 차이를 무시합니다."
         }
     },
     "profiles": {
@@ -1246,10 +1246,10 @@
     },
     "proxy": {
         "label": "프록시",
-        "description": "인증된 사용자 헤더를 전달하는 역방향 프록시(Reverse Proxy) 뒤에 Frigate를 연동하기 위한 설정입니다.",
+        "description": "인증된 사용자 헤더를 전달하는 역방향 프록시(Reverse Proxy) 뒤에 HighOnSwift를 연동하기 위한 설정입니다.",
         "header_map": {
             "label": "헤더 매핑",
-            "description": "프록시 기반 인증을 위해 수신된 프록시 헤더를 Frigate의 사용자 및 역할 필드에 매핑합니다.",
+            "description": "프록시 기반 인증을 위해 수신된 프록시 헤더를 HighOnSwift의 사용자 및 역할 필드에 매핑합니다.",
             "user": {
                 "label": "사용자 헤더",
                 "description": "업스트림 프록시가 제공하는 인증된 사용자 이름이 포함된 헤더입니다."
@@ -1260,7 +1260,7 @@
             },
             "role_map": {
                 "label": "역할 매핑",
-                "description": "업스트림 그룹 값을 Frigate 역할에 매핑합니다 (예: 관리자 그룹을 admin 역할에 매핑)."
+                "description": "업스트림 그룹 값을 HighOnSwift 역할에 매핑합니다 (예: 관리자 그룹을 admin 역할에 매핑)."
             }
         },
         "logout_url": {
@@ -1309,15 +1309,15 @@
         },
         "version_check": {
             "label": "버전 확인",
-            "description": "최신 Frigate 버전이 출시되었는지 확인하는 아웃바운드 검사를 활성화합니다."
+            "description": "최신 HighOnSwift 버전이 출시되었는지 확인하는 아웃바운드 검사를 활성화합니다."
         }
     },
     "tls": {
         "label": "TLS",
-        "description": "Frigate 웹 엔드포인트(포트 8971)에 대한 TLS 보안 설정입니다.",
+        "description": "HighOnSwift 웹 엔드포인트(포트 8971)에 대한 TLS 보안 설정입니다.",
         "enabled": {
             "label": "TLS 활성화",
-            "description": "설정된 TLS 포트에서 Frigate 웹 UI 및 API에 대한 TLS 연결을 활성화합니다."
+            "description": "설정된 TLS 포트에서 HighOnSwift 웹 UI 및 API에 대한 TLS 연결을 활성화합니다."
         }
     },
     "ui": {

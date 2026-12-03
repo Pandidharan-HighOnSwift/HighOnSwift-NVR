@@ -1,0 +1,18 @@
+# Added by start.ps1 only when an NVIDIA GPU is usable from Docker.
+services:
+  devcontainer:
+    # NVIDIA GPU build layered on the base devcontainer image
+    image: frigate-devcontainer-gpu:latest
+    build:
+      context: .
+      dockerfile: local-gpu/Dockerfile
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      # "video" is needed for NVDEC video decoding
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility

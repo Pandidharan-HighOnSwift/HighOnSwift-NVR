@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "In diretta - Frigate"
+    "default": "In diretta - HighOnSwift"
   },
-  "documentTitle.withCamera": "{{camera}} - Dal vivo - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Dal vivo - HighOnSwift",
   "lowBandwidthMode": "Modalità a bassa larghezza di banda",
   "twoWayTalk": {
     "enable": "Abilita audio bidirezionale",
@@ -175,14 +175,14 @@
   "noCameras": {
     "buttonText": "Aggiungi telecamera",
     "title": "Nessuna telecamera configurata",
-    "description": "Per iniziare, collega una telecamera a Frigate.",
+    "description": "Per iniziare, collega una telecamera a HighOnSwift.",
     "restricted": {
       "title": "Nessuna telecamera disponibile",
       "description": "Non hai l'autorizzazione per visualizzare alcuna telecamera in questo gruppo."
     },
     "default": {
       "title": "Nessuna telecamera configurata",
-      "description": "Per iniziare, collega una telecamera a Frigate.",
+      "description": "Per iniziare, collega una telecamera a HighOnSwift.",
       "buttonText": "Aggiungi telecamera"
     },
     "group": {

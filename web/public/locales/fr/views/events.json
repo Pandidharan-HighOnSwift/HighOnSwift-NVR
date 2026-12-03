@@ -23,9 +23,9 @@
     "aria": "Sélectionner les événements",
     "noFoundForTimePeriod": "Aucun événement n'a été trouvé pour cette plage de temps."
   },
-  "documentTitle": "Activités - Frigate",
+  "documentTitle": "Activités - HighOnSwift",
   "recordings": {
-    "documentTitle": "Enregistrements - Frigate"
+    "documentTitle": "Enregistrements - HighOnSwift"
   },
   "calendarFilter": {
     "last24Hours": "Dernières 24 heures"

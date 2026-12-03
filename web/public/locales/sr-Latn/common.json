@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "Do {{time}}",
-    "untilForRestart": "Dok se Frigate ne ponovo pokrene.",
+    "untilForRestart": "Dok se HighOnSwift ne ponovo pokrene.",
     "untilRestart": "Do ponovnog pokretanja",
     "never": "Nikada",
     "ago": "Pre {{timeAgo}}",
@@ -145,7 +145,7 @@
   },
   "field": {
     "optional": "Opciono",
-    "internalID": "Interni ID koji Frigate koristi u konfiguraciji i bazi podataka"
+    "internalID": "Interni ID koji HighOnSwift koristi u konfiguraciji i bazi podataka"
   },
   "button": {
     "add": "Dodaj",
@@ -282,7 +282,7 @@
       "title": "Dokumentacija",
       "label": "Frigate dokumentacija"
     },
-    "restart": "Ponovo pokreni Frigate",
+    "restart": "Ponovo pokreni HighOnSwift",
     "live": {
       "title": "Uživo",
       "allCameras": "Sve kamere",
@@ -326,7 +326,7 @@
     "title": "Uloga",
     "admin": "Administrator",
     "viewer": "Posmatrač",
-    "desc": "Administratori imaju potpun pristup svim funkcijama u Frigate korisničkom interfejsu. Gledaci su ograničeni na gledanje kamera, pregled stavki i istorijskih snimaka u korisničkom interfejsu."
+    "desc": "Administratori imaju potpun pristup svim funkcijama u HighOnSwift korisničkom interfejsu. Gledaci su ograničeni na gledanje kamera, pregled stavki i istorijskih snimaka u korisničkom interfejsu."
   },
   "pagination": {
     "label": "straničenje",
@@ -341,12 +341,12 @@
     "more": "Više stranica"
   },
   "accessDenied": {
-    "documentTitle": "Pristup odbijen - Frigate",
+    "documentTitle": "Pristup odbijen - HighOnSwift",
     "title": "Pristup odbijen",
     "desc": "Nemate dozvolu za pregled ove stranice."
   },
   "notFound": {
-    "documentTitle": "Nije pronađeno - Frigate",
+    "documentTitle": "Nije pronađeno - HighOnSwift",
     "title": "404",
     "desc": "Stranica nije pronađena"
   },
@@ -354,7 +354,7 @@
     "title": "Ova stranica je prestala sa radom",
     "desc": "Došlo je do neočekivane greške na stranici. Osvežavanje obično rešava problem. Ako se greška ponavlja, kopirajte detalje i priložite ih diskusiji na GitHub-u.",
     "staleTitle": "Potrebno je osvežavanje",
-    "staleDesc": "Deo aplikacije nije mogao da se učita, što obično znači da je Frigate ažuriran dok je ova kartica bila otvorena. Osvežite stranicu da biste prešli na novu verziju.",
+    "staleDesc": "Deo aplikacije nije mogao da se učita, što obično znači da je HighOnSwift ažuriran dok je ova kartica bila otvorena. Osvežite stranicu da biste prešli na novu verziju.",
     "partial": "Deo aplikacije je prestao sa radom.",
     "copyDetails": "Kopiraj detalje",
     "copyFailed": "Neuspešno kopiranje detalja u privremenu memoriju"

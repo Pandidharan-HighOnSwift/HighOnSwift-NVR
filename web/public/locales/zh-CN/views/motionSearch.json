@@ -1,5 +1,5 @@
 {
-    "documentTitle": "变动搜索 - Frigate",
+    "documentTitle": "变动搜索 - HighOnSwift",
     "title": "画面变动搜索",
     "description": "绘制一个多边形以划定感兴趣区域，并指定时间范围，检索该区域内的异动变化。",
     "selectCamera": "画面变动搜索正在加载中",

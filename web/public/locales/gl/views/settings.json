@@ -1,10 +1,10 @@
 {
   "documentTitle": {
-    "default": "Preferencias - Frigate",
-    "authentication": "Configuracións de Autenticación - Frigate",
-    "general": "Configuracións UI - Frigate",
-    "notifications": "Configuración de Notificacións - Frigate",
-    "enrichments": "Configuración complementarias - Frigate",
-    "masksAndZones": "Editor de máscaras e zonas - Frigate"
+    "default": "Preferencias - HighOnSwift",
+    "authentication": "Configuracións de Autenticación - HighOnSwift",
+    "general": "Configuracións UI - HighOnSwift",
+    "notifications": "Configuración de Notificacións - HighOnSwift",
+    "enrichments": "Configuración complementarias - HighOnSwift",
+    "masksAndZones": "Editor de máscaras e zonas - HighOnSwift"
   }
 }

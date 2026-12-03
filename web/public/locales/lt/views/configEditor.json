@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Konfiguracijos redaktorius - Frigate",
+  "documentTitle": "Konfiguracijos redaktorius - HighOnSwift",
   "configEditor": "Konfiguracijos Redaktorius",
   "copyConfig": "Kopijuoti Konfiguraciją",
   "saveAndRestart": "Išsaugoti ir Perkrauti",
@@ -14,5 +14,5 @@
     }
   },
   "safeConfigEditor": "Konfiguracijos Redaktorius (Saugus Rėžimas)",
-  "safeModeDescription": "Frigate yra saugiame rėžime dėl konfiguracijos tinkamumo klaidos."
+  "safeModeDescription": "HighOnSwift yra saugiame rėžime dėl konfiguracijos tinkamumo klaidos."
 }

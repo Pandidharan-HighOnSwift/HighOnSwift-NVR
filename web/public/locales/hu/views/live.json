@@ -4,10 +4,10 @@
     "disable": "Kétirányú kommunikáció tiltása"
   },
   "documentTitle": {
-    "default": "Élő - Frigate"
+    "default": "Élő - HighOnSwift"
   },
   "lowBandwidthMode": "Alacsony felbontású mód",
-  "documentTitle.withCamera": "{{camera}} - Élő - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Élő - HighOnSwift",
   "cameraAudio": {
     "disable": "Kamera hangjának kikapcsolása",
     "enable": "Kamera hangjának bekapcsolása"

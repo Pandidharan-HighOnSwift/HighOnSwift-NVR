@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "cameras": "摄像头统计 - Frigate",
-    "storage": "存储统计 - Frigate",
-    "general": "常规统计 - Frigate",
-    "enrichments": "增强功能统计 - Frigate",
+    "cameras": "摄像头统计 - HighOnSwift",
+    "storage": "存储统计 - HighOnSwift",
+    "general": "常规统计 - HighOnSwift",
+    "enrichments": "增强功能统计 - HighOnSwift",
     "logs": {
-      "frigate": "Frigate 日志 - Frigate",
-      "go2rtc": "Go2RTC 日志 - Frigate",
-      "nginx": "Nginx 日志 - Frigate",
-      "websocket": "消息日志 - Frigate"
+      "frigate": "HighOnSwift 日志 - HighOnSwift",
+      "go2rtc": "Go2RTC 日志 - HighOnSwift",
+      "nginx": "Nginx 日志 - HighOnSwift",
+      "websocket": "消息日志 - HighOnSwift"
     },
-    "health": "运行状况 - Frigate"
+    "health": "运行状况 - HighOnSwift"
   },
   "title": "系统",
   "metrics": "系统指标",
@@ -128,7 +128,7 @@
     "overview": "概览",
     "recordings": {
       "title": "录制内容",
-      "tips": "该值表示 Frigate 数据库中录制内容所使用的总存储空间。Frigate 不会追踪磁盘上所有文件的存储使用情况。",
+      "tips": "该值表示 HighOnSwift 数据库中录制内容所使用的总存储空间。HighOnSwift 不会追踪磁盘上所有文件的存储使用情况。",
       "earliestRecording": "最早的可用录制："
     },
     "cameraStorage": {
@@ -140,7 +140,7 @@
       "bandwidth": "带宽",
       "unused": {
         "title": "未使用",
-        "tips": "如果你的驱动器上存储了除 Frigate 录制内容之外的其他文件，该值可能无法准确反映 Frigate 可用的剩余空间。Frigate 不会追踪录制内容以外的存储使用情况。"
+        "tips": "如果你的驱动器上存储了除 HighOnSwift 录制内容之外的其他文件，该值可能无法准确反映 HighOnSwift 可用的剩余空间。HighOnSwift 不会追踪录制内容以外的存储使用情况。"
       },
       "subStream": {
         "information": "子视频流存储信息",
@@ -283,7 +283,7 @@
     "title": "运行状况",
     "notices": {
       "title": "系统提示",
-      "empty": "你的 Frigate 运行正常",
+      "empty": "你的 HighOnSwift 运行正常",
       "acknowledge": "确认",
       "acknowledgeHint": "再次出现前不再显示",
       "mute": "忽略",
@@ -315,7 +315,7 @@
         "ffmpeg_high_cpu": "FFmpeg CPU 使用率过高（平均 {{cpu}}%）",
         "detect_high_cpu": "检测 CPU 使用率过高（平均 {{cpu}}%）",
         "shm_too_low": "请将 /dev/shm 分配（{{total}} MB）至少增加到 {{min}} MB",
-        "object_processing_behind": "追踪目标处理速度跟不上，导致摄像头画面帧被丢弃。请检查 CPU 使用情况，以及容器或虚拟机的 CPU 限制或绑核是否让 Frigate 可用 CPU 太少",
+        "object_processing_behind": "追踪目标处理速度跟不上，导致摄像头画面帧被丢弃。请检查 CPU 使用情况，以及容器或虚拟机的 CPU 限制或绑核是否让 HighOnSwift 可用 CPU 太少",
         "failed_login_other": "{{user}} 的多次登录尝试失败",
         "update_available": "Frigate {{version}} 已发布",
         "analytics_prompt": "考虑分享匿名使用统计，帮助开发者改进 Frigate",
@@ -344,7 +344,7 @@
       "nothingConfigured": "未配置",
       "allCameras": "所有摄像头",
       "probeUnavailable": "无法检测硬件",
-      "justStarted": "Frigate 刚刚启动",
+      "justStarted": "HighOnSwift 刚刚启动",
       "deviceNotFound": "当前系统中未找到 {{devices}}",
       "detectorNotRunning": "检测器进程未运行",
       "inferenceVerySlow": "推理速度非常慢（{{speed}} 毫秒）",

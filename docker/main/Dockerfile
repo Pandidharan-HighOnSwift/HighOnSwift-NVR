@@ -149,6 +149,13 @@ COPY audio-labelmap.txt .
 RUN chmod -R a+rX /rootfs
 
 
+# YOLOX-s (Apache-2.0), the default object detection model. It is kept out of the
+# models stage so that changing it does not invalidate the deps layers.
+FROM scratch AS yolox-model
+ADD --checksum=sha256:c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063 \
+    https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx /yolox-model/yolox_s.onnx
+
+
 FROM wget AS s6-overlay
 ARG TARGETARCH
 RUN --mount=type=bind,source=docker/main/install_s6_overlay.sh,target=/deps/install_s6_overlay.sh \
@@ -355,6 +362,8 @@ RUN apt-get update \
 RUN --mount=type=bind,source=./docker/main/requirements-dev.txt,target=/workspace/frigate/requirements-dev.txt \
     pip3 install -r requirements-dev.txt
 
+COPY --from=yolox-model --chmod=644 /yolox-model/yolox_s.onnx /yolox-model/yolox_s.onnx
+
 HEALTHCHECK NONE
 
 CMD ["sleep", "infinity"]
@@ -386,6 +395,7 @@ FROM deps AS frigate
 
 WORKDIR /opt/frigate/
 COPY --from=rootfs / /
+COPY --from=yolox-model --chmod=644 /yolox-model/yolox_s.onnx /yolox-model/yolox_s.onnx
 ENV FRIGATE_IMAGE_VARIANT=standard
 
 # Pre-compile bytecode so a read-only rootfs doesn't force re-parsing the

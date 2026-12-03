@@ -1,5 +1,5 @@
 {
-    "documentTitle": "Recherche de mouvement - Frigate",
+    "documentTitle": "Recherche de mouvement - HighOnSwift",
     "title": "Recherche de mouvement",
     "description": "Dessinez un polygone pour définir la zonecible, et spécifiez une fourchette de temps pour chercher les mouvements dans cette zone.",
     "selectCamera": "Recherche de mouvement en cours de chargement",

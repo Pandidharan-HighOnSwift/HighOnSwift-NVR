@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Êtes-vous sûr de vouloir redémarrer Frigate ?",
+    "title": "Êtes-vous sûr de vouloir redémarrer HighOnSwift ?",
     "restarting": {
-      "title": "Redémarrage de Frigate en cours",
+      "title": "Redémarrage de HighOnSwift en cours",
       "content": "Cette page sera rechargée dans {{countdown}} secondes.",
       "button": "Forcer l'actualisation maintenant"
     },
     "button": "Redémarrer",
-    "description": "Frigate s'arrêtera momentanément pour redémarrer."
+    "description": "HighOnSwift s'arrêtera momentanément pour redémarrer."
   },
   "explore": {
     "plus": {
@@ -199,10 +199,10 @@
     "shareTimestamp": {
       "label": "Partager cette date",
       "title": "Partager cette date",
-      "description": "Partager une URL horodatée correspondant à la position actuelle du lecteur, ou choisir un horodatage personnalisé. Notez qu’il ne s’agit pas d’un lien de partage public et qu’il est uniquement accessible aux utilisateurs ayant accès à Frigate et à cette caméra.",
+      "description": "Partager une URL horodatée correspondant à la position actuelle du lecteur, ou choisir un horodatage personnalisé. Notez qu’il ne s’agit pas d’un lien de partage public et qu’il est uniquement accessible aux utilisateurs ayant accès à HighOnSwift et à cette caméra.",
       "custom": "Horodatage personnalisé",
       "button": "Partager le lien de l'horodatage",
-      "shareTitle": "Horodatage de la revue Frigate : {{camera}}"
+      "shareTitle": "Horodatage de la revue HighOnSwift : {{camera}}"
     },
     "genaiDescription": {
       "toast": {

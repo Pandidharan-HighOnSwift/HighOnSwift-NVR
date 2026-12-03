@@ -4,14 +4,14 @@
       "tips": {
         "context": "Potser voldreu reindexar els vectors dels objectes seguits un cop s'hagin descarregat els models."
       },
-      "context": "El Frigate està baixant els models de vectors necessaris per a admetre la funció de Cerca Semàntica. Això pot trigar uns quants minuts depenent de la velocitat de la vostra connexió de xarxa.",
+      "context": "El HighOnSwift està baixant els models de vectors necessaris per a admetre la funció de Cerca Semàntica. Això pot trigar uns quants minuts depenent de la velocitat de la vostra connexió de xarxa.",
       "setup": {
         "visionModel": "Model de visió",
         "visionModelFeatureExtractor": "Extractor de característiques del model de visió",
         "textModel": "Model de text",
         "textTokenizer": "Tokenitzador de text"
       },
-      "error": "S'ha produït un error. Comproveu els registres de Frigate."
+      "error": "S'ha produït un error. Comproveu els registres de HighOnSwift."
     },
     "embeddingsReindexing": {
       "context": "Explorar pot ser utilitzat després d’haver completat la reindexació d’objectes rastrejats.",
@@ -26,7 +26,7 @@
     },
     "title": "Explorar no està disponible"
   },
-  "documentTitle": "Explora - Frigate",
+  "documentTitle": "Explora - HighOnSwift",
   "generativeAI": "IA Generativa",
   "objectLifecycle": {
     "noImageFound": "No s'ha trobat cap imatge per a aquesta marca temporal."
@@ -52,7 +52,7 @@
           "updatedSublabel": "Subetiqueta actualitzada amb èxit.",
           "updatedLPR": "Matrícula actualitzada amb èxit.",
           "regenerate": "El {{provider}} ha sol·licitat una nova descripció. En funció de la velocitat del vostre proveïdor, la nova descripció pot trigar un temps a regenerar-se.",
-          "audioTranscription": "S'ha sol·licitat correctament la transcripció d'àudio. Depenent de la velocitat del vostre servidor Frigate, la transcripció pot trigar una estona a completar-se.",
+          "audioTranscription": "S'ha sol·licitat correctament la transcripció d'àudio. Depenent de la velocitat del vostre servidor HighOnSwift, la transcripció pot trigar una estona a completar-se.",
           "updatedAttributes": "Els atributs s'han actualitzat correctament."
         },
         "error": {
@@ -66,7 +66,7 @@
       "title": "Revisar detalls de l'element",
       "desc": "Revisar detalls de l'element",
       "tips": {
-        "hasMissingObjects": "Ajusta la configuració si vols que Frigate guardi els objectes rastrejat de les seguents etiquetes: <em>{{objects}}</em>",
+        "hasMissingObjects": "Ajusta la configuració si vols que HighOnSwift guardi els objectes rastrejat de les seguents etiquetes: <em>{{objects}}</em>",
         "mismatch_one": "{{count}} objecte no disponible ha estat detectat i inclòs en aquest element de revisió. Aquest objecte tampoc no s'han calificat com una alerta o detecció o ja ha estat netejat mes amunt/eliminat.",
         "mismatch_many": "{{count}} objectes no disponibles han estat detectats i inclosos en aquest element de revisió. Aquests objectes tampoc no s'han calificat com una alerta o detecció o ja han estat netejats mes amunt/eliminats.",
         "mismatch_other": "{{count}} objectes no disponibles han estat detectats i inclosos en aquest element de revisió. Aquests objectes tampoc no s'han calificat com una alerta o detecció o ja han estat netejats mes amunt/eliminats."
@@ -95,7 +95,7 @@
     "description": {
       "placeholder": "Descripció de l'objecte rastrejat",
       "label": "Descripció",
-      "aiTips": "Frigate no sol·licitarà una descripció al teu proveïdor d'intel·ligència artificial generativa fins que el cicle de vida de l'objecte rastrejat hagi acabat."
+      "aiTips": "HighOnSwift no sol·licitarà una descripció al teu proveïdor d'intel·ligència artificial generativa fins que el cicle de vida de l'objecte rastrejat hagi acabat."
     },
     "objects": "Objectes",
     "camera": "Càmera",

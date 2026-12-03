@@ -1,9 +1,9 @@
 {
-  "documentTitle": "Επεξεργαστής ρυθμίσεων - Frigate",
+  "documentTitle": "Επεξεργαστής ρυθμίσεων - HighOnSwift",
   "configEditor": "Επεξεργαστής Ρυθμίσεων",
   "saveAndRestart": "Αποθήκευση και επανεκκίνηση",
   "safeConfigEditor": "Επεξεργαστής ρυθμίσεων (Ασφαλής Λειτουργία)",
-  "safeModeDescription": "Το Frigate είναι σε ασφαλή λειτουργία λόγω λάθους εγκυρότητας ρυθμίσεων.",
+  "safeModeDescription": "Το HighOnSwift είναι σε ασφαλή λειτουργία λόγω λάθους εγκυρότητας ρυθμίσεων.",
   "copyConfig": "Αντιγραφή Ρυθμίσεων",
   "saveOnly": "Μόνο Αποθήκευση",
   "confirm": "Έξοδος χωρίς αποθήκευση;",

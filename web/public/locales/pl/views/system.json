@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "cameras": "Statystyki kamer - Frigate",
-    "storage": "Statystyki Magazynowania - Frigate",
-    "general": "Statystyki Ogólne - Frigate",
-    "enrichments": "Statystyki Wzbogacania - Frigate",
+    "cameras": "Statystyki kamer - HighOnSwift",
+    "storage": "Statystyki Magazynowania - HighOnSwift",
+    "general": "Statystyki Ogólne - HighOnSwift",
+    "enrichments": "Statystyki Wzbogacania - HighOnSwift",
     "logs": {
-      "frigate": "Logi Frigate - Frigate",
-      "go2rtc": "Logi Go2RTC - Frigate",
-      "nginx": "Logi Nginx - Frigate",
-      "websocket": "Logi komunikatów - Frigate"
+      "frigate": "Logi HighOnSwift - HighOnSwift",
+      "go2rtc": "Logi Go2RTC - HighOnSwift",
+      "nginx": "Logi Nginx - HighOnSwift",
+      "websocket": "Logi komunikatów - HighOnSwift"
     },
-    "health": "Zdrowie – Frigate"
+    "health": "Zdrowie – HighOnSwift"
   },
   "general": {
     "hardwareInfo": {
@@ -149,7 +149,7 @@
     "cameraStorage": {
       "unused": {
         "title": "Niewykorzystane",
-        "tips": "Ta wartość może niedokładnie przedstawiać wolne miejsce dostępne dla Frigate, jeśli masz inne pliki przechowywane na dysku poza nagraniami Frigate. Frigate nie śledzi wykorzystania magazynu poza swoimi nagraniami."
+        "tips": "Ta wartość może niedokładnie przedstawiać wolne miejsce dostępne dla HighOnSwift, jeśli masz inne pliki przechowywane na dysku poza nagraniami HighOnSwift. HighOnSwift nie śledzi wykorzystania magazynu poza swoimi nagraniami."
       },
       "title": "Magazyn kamery",
       "camera": "Kamera",
@@ -162,7 +162,7 @@
     "overview": "Przegląd",
     "recordings": {
       "title": "Nagrania",
-      "tips": "Ta wartość reprezentuje całkowite miejsce zajmowane przez nagrania w bazie danych Frigate. Frigate nie śledzi wykorzystania magazynu dla wszystkich plików na twoim dysku.",
+      "tips": "Ta wartość reprezentuje całkowite miejsce zajmowane przez nagrania w bazie danych HighOnSwift. HighOnSwift nie śledzi wykorzystania magazynu dla wszystkich plików na twoim dysku.",
       "earliestRecording": "Najwcześniejsze dostępne nagranie:"
     },
     "shm": {
@@ -268,7 +268,7 @@
     "title": "Zdrowie",
     "notices": {
       "title": "Ogłoszenia",
-      "empty": "Instalacja programu Frigate działa poprawnie",
+      "empty": "Instalacja programu HighOnSwift działa poprawnie",
       "acknowledge": "Potwierdzić",
       "acknowledgeHint": "Ukryj, dopóki to się nie powtórzy",
       "mute": "Wycisz",

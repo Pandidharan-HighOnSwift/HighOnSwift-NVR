@@ -56,7 +56,7 @@
         },
         "model": {
             "label": "Model přepisu zvuku nebo název poskytovatele generativní AI",
-            "description": "Zpracování přepisu: 'whisper' pro vestavěné místní modely Frigate nebo název poskytovatele generativní AI s rolí transcribe."
+            "description": "Zpracování přepisu: 'whisper' pro vestavěné místní modely HighOnSwift nebo název poskytovatele generativní AI s rolí transcribe."
         },
         "device": {
             "label": "Zařízení pro přepis",
@@ -993,7 +993,7 @@
         },
         "topic_prefix": {
             "label": "Prefix témat",
-            "description": "Prefix všech témat MQTT Frigate; při provozu více instancí musí být jedinečný."
+            "description": "Prefix všech témat MQTT HighOnSwift; při provozu více instancí musí být jedinečný."
         },
         "client_id": {
             "label": "ID klienta",
@@ -1092,7 +1092,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Kalibrovat při spuštění",
-                "description": "Při spuštění změřit rychlosti motorů PTZ pro zlepšení přesnosti sledování. Frigate po kalibraci aktualizuje movement_weights v konfiguraci."
+                "description": "Při spuštění změřit rychlosti motorů PTZ pro zlepšení přesnosti sledování. HighOnSwift po kalibraci aktualizuje movement_weights v konfiguraci."
             },
             "zooming": {
                 "label": "Režim zoomu",
@@ -1129,7 +1129,7 @@
         },
         "ignore_time_mismatch": {
             "label": "Ignorovat rozdíl času",
-            "description": "Ignorovat rozdíly v synchronizaci času mezi kamerou a serverem Frigate při komunikaci ONVIF."
+            "description": "Ignorovat rozdíly v synchronizaci času mezi kamerou a serverem HighOnSwift při komunikaci ONVIF."
         }
     },
     "profiles": {
@@ -1146,11 +1146,11 @@
     },
     "safe_mode": {
         "label": "Nouzový režim",
-        "description": "Při zapnutí se Frigate spustí v nouzovém režimu s omezenými funkcemi pro řešení problémů."
+        "description": "Při zapnutí se HighOnSwift spustí v nouzovém režimu s omezenými funkcemi pro řešení problémů."
     },
     "environment_vars": {
         "label": "Proměnné prostředí",
-        "description": "Dvojice klíč/hodnota proměnných prostředí pro proces Frigate v Home Assistant OS. Mimo HAOS použijte nastavení proměnných prostředí Dockeru."
+        "description": "Dvojice klíč/hodnota proměnných prostředí pro proces HighOnSwift v Home Assistant OS. Mimo HAOS použijte nastavení proměnných prostředí Dockeru."
     },
     "logger": {
         "label": "Protokolování",
@@ -1169,7 +1169,7 @@
         "description": "Nastavení ověřování a relací včetně cookies a omezení četnosti požadavků.",
         "enabled": {
             "label": "Povolit ověřování",
-            "description": "Povolit vestavěné ověřování v uživatelském rozhraní Frigate."
+            "description": "Povolit vestavěné ověřování v uživatelském rozhraní HighOnSwift."
         },
         "reset_admin_password": {
             "label": "Obnovit heslo správce",
@@ -1181,7 +1181,7 @@
         },
         "cookie_secure": {
             "label": "Příznak Secure u cookie",
-            "description": "Vždy nastavit příznak Secure u ověřovací cookie. Frigate jej nastavuje automaticky, pokud poskytuje připojení přes TLS; tuto volbu zapněte, pokud TLS ukončuje reverzní proxy před Frigate. Proxy připojená k portu TLS musí prohlížečům zpřístupňovat Frigate přes HTTPS."
+            "description": "Vždy nastavit příznak Secure u ověřovací cookie. HighOnSwift jej nastavuje automaticky, pokud poskytuje připojení přes TLS; tuto volbu zapněte, pokud TLS ukončuje reverzní proxy před HighOnSwift. Proxy připojená k portu TLS musí prohlížečům zpřístupňovat HighOnSwift přes HTTPS."
         },
         "session_length": {
             "label": "Délka relace",
@@ -1214,10 +1214,10 @@
     },
     "database": {
         "label": "Databáze",
-        "description": "Nastavení databáze SQLite, do které Frigate ukládá metadata sledovaných objektů a záznamů.",
+        "description": "Nastavení databáze SQLite, do které HighOnSwift ukládá metadata sledovaných objektů a záznamů.",
         "path": {
             "label": "Cesta k databázi",
-            "description": "Cesta v souborovém systému, kam se uloží soubor databáze SQLite Frigate."
+            "description": "Cesta v souborovém systému, kam se uloží soubor databáze SQLite HighOnSwift."
         }
     },
     "go2rtc": {
@@ -1226,13 +1226,13 @@
     },
     "networking": {
         "label": "Síť",
-        "description": "Síťová nastavení, například povolení IPv6 pro koncové body Frigate.",
+        "description": "Síťová nastavení, například povolení IPv6 pro koncové body HighOnSwift.",
         "ipv6": {
             "label": "Konfigurace IPv6",
-            "description": "Nastavení IPv6 pro síťové služby Frigate.",
+            "description": "Nastavení IPv6 pro síťové služby HighOnSwift.",
             "enabled": {
                 "label": "Povolit IPv6",
-                "description": "Povolit podporu IPv6 ve službách Frigate (API a uživatelské rozhraní), kde je to možné."
+                "description": "Povolit podporu IPv6 ve službách HighOnSwift (API a uživatelské rozhraní), kde je to možné."
             }
         },
         "listen": {
@@ -1240,20 +1240,20 @@
             "description": "Konfigurace interních a externích naslouchajících portů. Určeno pro pokročilé uživatele. Ve většině případů se doporučuje změnit sekci ports v souboru Docker Compose.",
             "internal": {
                 "label": "Interní port",
-                "description": "Interní naslouchající port Frigate (výchozí 5000)."
+                "description": "Interní naslouchající port HighOnSwift (výchozí 5000)."
             },
             "external": {
                 "label": "Externí port",
-                "description": "Externí naslouchající port Frigate (výchozí 8971)."
+                "description": "Externí naslouchající port HighOnSwift (výchozí 8971)."
             }
         }
     },
     "proxy": {
         "label": "Proxy",
-        "description": "Nastavení integrace Frigate za reverzní proxy, která předává hlavičky ověřeného uživatele.",
+        "description": "Nastavení integrace HighOnSwift za reverzní proxy, která předává hlavičky ověřeného uživatele.",
         "header_map": {
             "label": "Mapování hlaviček",
-            "description": "Mapování příchozích hlaviček proxy na pole uživatele a role Frigate pro ověřování pomocí proxy.",
+            "description": "Mapování příchozích hlaviček proxy na pole uživatele a role HighOnSwift pro ověřování pomocí proxy.",
             "user": {
                 "label": "Hlavička uživatele",
                 "description": "Hlavička obsahující ověřené uživatelské jméno předané nadřazenou proxy."
@@ -1264,7 +1264,7 @@
             },
             "role_map": {
                 "label": "Mapování rolí",
-                "description": "Mapování hodnot skupin z nadřazené proxy na role Frigate (například skupin správců na roli admin)."
+                "description": "Mapování hodnot skupin z nadřazené proxy na role HighOnSwift (například skupin správců na roli admin)."
             }
         },
         "logout_url": {
@@ -1313,19 +1313,19 @@
         },
         "version_check": {
             "label": "Kontrola verze",
-            "description": "Povolit odchozí kontrolu dostupnosti novější verze Frigate."
+            "description": "Povolit odchozí kontrolu dostupnosti novější verze HighOnSwift."
         },
         "analytics": {
             "label": "Sdílet anonymní statistiky používání",
-            "description": "Jednou denně odesílat anonymní zprávu o používání, která pomůže správcům projektu Frigate rozhodnout, co podporovat. Dokud tuto volbu nezapnete, nic se neodesílá."
+            "description": "Jednou denně odesílat anonymní zprávu o používání, která pomůže správcům projektu HighOnSwift rozhodnout, co podporovat. Dokud tuto volbu nezapnete, nic se neodesílá."
         }
     },
     "tls": {
         "label": "TLS",
-        "description": "Nastavení TLS pro webové koncové body Frigate (port 8971).",
+        "description": "Nastavení TLS pro webové koncové body HighOnSwift (port 8971).",
         "enabled": {
             "label": "Povolit TLS",
-            "description": "Povolit TLS pro webové rozhraní a API Frigate na nastaveném portu TLS."
+            "description": "Povolit TLS pro webové rozhraní a API HighOnSwift na nastaveném portu TLS."
         }
     },
     "ui": {

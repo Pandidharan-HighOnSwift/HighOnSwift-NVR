@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "实时监控 - Frigate"
+    "default": "实时监控 - HighOnSwift"
   },
-  "documentTitle.withCamera": "{{camera}} - 实时监控 - Frigate",
+  "documentTitle.withCamera": "{{camera}} - 实时监控 - HighOnSwift",
   "lowBandwidthMode": "低带宽模式",
   "twoWayTalk": {
     "enable": "开启双向对讲",
@@ -139,7 +139,7 @@
       "resetStream": "重置视频流",
       "force": {
         "label": "强制使用低带宽模式",
-        "desc": "始终播放 Frigate 内置的低带宽视频流，而不是选定的视频流。任何网络下都能用，但画质较低且没有声音。"
+        "desc": "始终播放 HighOnSwift 内置的低带宽视频流，而不是选定的视频流。任何网络下都能用，但画质较低且没有声音。"
       }
     },
     "playInBackground": {
@@ -165,7 +165,7 @@
     },
     "mode": "视频流传输技术",
     "technology": {
-      "description": "选择你偏好的视频流传输技术。播放或网络出错时，Frigate 仍可能回退到低带宽模式。",
+      "description": "选择你偏好的视频流传输技术。播放或网络出错时，HighOnSwift 仍可能回退到低带宽模式。",
       "name": {
         "mse": "MSE",
         "webrtc": "WebRTC",
@@ -222,7 +222,7 @@
   },
   "noCameras": {
     "title": "未设置摄像头",
-    "description": "准备开始连接摄像头至 Frigate 。",
+    "description": "准备开始连接摄像头至 HighOnSwift 。",
     "buttonText": "添加摄像头",
     "restricted": {
       "title": "无可用摄像头",
@@ -230,7 +230,7 @@
     },
     "default": {
       "title": "没有配置摄像头",
-      "description": "现在就将摄像头接入到 Frigate 吧。",
+      "description": "现在就将摄像头接入到 HighOnSwift 吧。",
       "buttonText": "添加摄像头"
     },
     "group": {

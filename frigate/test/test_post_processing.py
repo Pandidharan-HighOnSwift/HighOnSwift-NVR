@@ -147,6 +147,18 @@ class TestYoloxPostProcess(unittest.TestCase):
         np.testing.assert_allclose(detections[0], [0, 0.90, *A_ROW], atol=2e-3)
         np.testing.assert_allclose(detections[1], [1, 0.85, *B_ROW], atol=2e-3)
 
+    def test_scores_below_threshold_return_no_detections(self):
+        rows = np.zeros((10, 7), dtype=np.float32)
+        rows[0] = [A_CX, A_CY, math.log(A_W), math.log(A_H), 0.5, 0.7, 0.0]
+        grids = np.zeros((1, 10, 2), dtype=np.float32)
+        expanded_strides = np.ones((1, 10, 1), dtype=np.float32)
+
+        detections = post_process_yolox(
+            rows[np.newaxis, ...], WIDTH, HEIGHT, grids, expanded_strides
+        )
+
+        np.testing.assert_array_equal(detections, np.zeros((20, 6)))
+
 
 class TestDfinePostProcess(unittest.TestCase):
     def test_keeps_separated_objects_far_from_origin(self):

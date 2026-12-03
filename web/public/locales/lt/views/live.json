@@ -1,8 +1,8 @@
 {
   "documentTitle": {
-    "default": "Tiesiogiai - Frigate"
+    "default": "Tiesiogiai - HighOnSwift"
   },
-  "documentTitle.withCamera": "{{camera}} - Tiesiogiai - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Tiesiogiai - HighOnSwift",
   "lowBandwidthMode": "Mažo-pralaidumo Rėžimas",
   "cameraAudio": {
     "enable": "Įgalinti Kamerų Garsą",
@@ -174,7 +174,7 @@
   },
   "noCameras": {
     "title": "Nėra Sukonfiguruotų Kamerų",
-    "description": "Pradėti nuo kameros prijungimo pire Frigate.",
+    "description": "Pradėti nuo kameros prijungimo pire HighOnSwift.",
     "buttonText": "Pridėti Kamerą",
     "restricted": {
       "title": "Nėra Prieinamų Kamerų",
@@ -182,7 +182,7 @@
     },
     "default": {
       "title": "Nėra Sukonfiguruotų Kamerų",
-      "description": "Pradėkite nuo kameros prijungimo prie Frigate.",
+      "description": "Pradėkite nuo kameros prijungimo prie HighOnSwift.",
       "buttonText": "Pridėti Kamerą"
     },
     "group": {

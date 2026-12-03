@@ -130,7 +130,7 @@
       "failure": "Viga kaamera '{{cameraName}}' salvestamisel."
     },
     "title": "Lisa kaamera",
-    "description": "Uue kaamera lisamiseks oma Frigate paigaldisesse järgige alltoodud samme."
+    "description": "Uue kaamera lisamiseks oma HighOnSwift paigaldisesse järgige alltoodud samme."
   },
   "users": {
     "updatePassword": "Lähtesta salasõna",
@@ -236,22 +236,22 @@
     }
   },
   "documentTitle": {
-    "default": "Seadistused - Frigate",
-    "authentication": "Autentimise seaded - Frigate",
-    "cameraReview": "Kaamerate kordusvaatuste seaded - Frigate",
-    "general": "Profiili seaded - Frigate",
-    "frigatePlus": "Frigate+ seaded - Frigate",
-    "notifications": "Teavituste seaded - Frigate",
-    "cameraManagement": "Kaamerate haldus - Frigate",
-    "masksAndZones": "Maskide ja tsoonide haldus - Frigate",
-    "object": "Silumine ja veaotsing - Frigate",
-    "enrichments": "Rikastamise seaded - Frigate",
-    "motionTuner": "Liikumise häälestaja – Frigate",
-    "globalConfig": "Globaalsed seaded – Frigate",
-    "cameraConfig": "Kaamera seaded - Frigate",
-    "detectorsAndModel": "Detektorid ja mudel – Frigate",
-    "maintenance": "Hooldus – Frigate",
-    "profiles": "Profiilid - Frigate"
+    "default": "Seadistused - HighOnSwift",
+    "authentication": "Autentimise seaded - HighOnSwift",
+    "cameraReview": "Kaamerate kordusvaatuste seaded - HighOnSwift",
+    "general": "Profiili seaded - HighOnSwift",
+    "frigatePlus": "Frigate+ seaded - HighOnSwift",
+    "notifications": "Teavituste seaded - HighOnSwift",
+    "cameraManagement": "Kaamerate haldus - HighOnSwift",
+    "masksAndZones": "Maskide ja tsoonide haldus - HighOnSwift",
+    "object": "Silumine ja veaotsing - HighOnSwift",
+    "enrichments": "Rikastamise seaded - HighOnSwift",
+    "motionTuner": "Liikumise häälestaja – HighOnSwift",
+    "globalConfig": "Globaalsed seaded – HighOnSwift",
+    "cameraConfig": "Kaamera seaded - HighOnSwift",
+    "detectorsAndModel": "Detektorid ja mudel – HighOnSwift",
+    "maintenance": "Hooldus – HighOnSwift",
+    "profiles": "Profiilid - HighOnSwift"
   },
   "general": {
     "title": "Kasutajaliidese seadistused",
@@ -375,7 +375,7 @@
     "title": "Frigate+ seadistused",
     "unsavedChanges": "Frigate+ seadistuste muudatused on salvestamata",
     "toast": {
-      "success": "Frigate+ seadistuste muudatused on salvestatud. Muudatuste kasutuselevõtmiseks käivita Frigate uuesti."
+      "success": "Frigate+ seadistuste muudatused on salvestatud. Muudatuste kasutuselevõtmiseks käivita HighOnSwift uuesti."
     },
     "snapshotConfig": {
       "title": "Hetkvõtte seadistused",
@@ -581,7 +581,7 @@
     "title": "Andmerikastuse seadistused",
     "restart_required": "Taaskäivitamine on vajalik (Andmerikastuse seadeid on muudetud)",
     "toast": {
-      "success": "Andmerikastamise seaded on salvestatud. Muudatuste rakendamiseks taaskäivitage Frigate.",
+      "success": "Andmerikastamise seaded on salvestatud. Muudatuste rakendamiseks taaskäivitage HighOnSwift.",
       "error": "Seadete muudatuste salvestamine ei õnnestunud: {{errorMessage}}"
     }
   },
@@ -593,7 +593,7 @@
     },
     "object_descriptions": {
       "title": "Generatiivse tehisaru objektikirjeldused",
-      "desc": "Luba/keela ajutiselt selle kaamera jaoks generatiivse tehisaru objektikirjeldused kuni Frigate'i taaskäivitamiseni. Kui see on keelatud, ei küsita selle kaamera jälgitavate objektide kohta tehisintellekti poolt loodud kirjeldusi."
+      "desc": "Luba/keela ajutiselt selle kaamera jaoks generatiivse tehisaru objektikirjeldused kuni HighOnSwift'i taaskäivitamiseni. Kui see on keelatud, ei küsita selle kaamera jälgitavate objektide kohta tehisintellekti poolt loodud kirjeldusi."
     },
     "review_descriptions": {
       "title": "Generatiivne tehisaru ülevaatamisele kuuluva sisu kirjedlused"

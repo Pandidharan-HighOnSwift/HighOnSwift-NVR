@@ -1,21 +1,21 @@
 {
   "documentTitle": {
-    "masksAndZones": "Peite ja vyöhykemuokkain - Frigate",
-    "motionTuner": "Liikesäädin - Frigate",
-    "default": "Asetukset - Frigate",
-    "general": "Käyttöliittymäasetukset - Frigate",
-    "frigatePlus": "Frigate+ Asetukset - Frigate",
-    "object": "Virheenjäljitys - Frigate",
-    "authentication": "Autentikointiasetukset - Frigate",
-    "notifications": "Ilmoitusasetukset - Frigate",
-    "enrichments": "Laajennusasetukset – Frigate",
-    "cameraManagement": "Hallitse Kameroita - Frigate",
-    "globalConfig": "Yleisasetukset - Frigate",
-    "cameraConfig": "Kamera-asetukset - Frigate",
-    "detectorsAndModel": "Tunnistimet ja mallit - Frigate",
-    "maintenance": "Ylläpito - Frigate",
-    "profiles": "Profiilit - Frigate",
-    "cameraReview": "Kameran tarkastusasetukset - Frigate"
+    "masksAndZones": "Peite ja vyöhykemuokkain - HighOnSwift",
+    "motionTuner": "Liikesäädin - HighOnSwift",
+    "default": "Asetukset - HighOnSwift",
+    "general": "Käyttöliittymäasetukset - HighOnSwift",
+    "frigatePlus": "Frigate+ Asetukset - HighOnSwift",
+    "object": "Virheenjäljitys - HighOnSwift",
+    "authentication": "Autentikointiasetukset - HighOnSwift",
+    "notifications": "Ilmoitusasetukset - HighOnSwift",
+    "enrichments": "Laajennusasetukset – HighOnSwift",
+    "cameraManagement": "Hallitse Kameroita - HighOnSwift",
+    "globalConfig": "Yleisasetukset - HighOnSwift",
+    "cameraConfig": "Kamera-asetukset - HighOnSwift",
+    "detectorsAndModel": "Tunnistimet ja mallit - HighOnSwift",
+    "maintenance": "Ylläpito - HighOnSwift",
+    "profiles": "Profiilit - HighOnSwift",
+    "cameraReview": "Kameran tarkastusasetukset - HighOnSwift"
   },
   "menu": {
     "ui": "Käyttöliittymä",
@@ -145,7 +145,7 @@
     },
     "zones": {
       "label": "Vyöhykkeet",
-      "documentTitle": "Muokkaa vyöhykkeitä - Frigate",
+      "documentTitle": "Muokkaa vyöhykkeitä - HighOnSwift",
       "edit": "Myokkaa vyöhykettä",
       "inertia": {
         "title": "Inertia",
@@ -208,7 +208,7 @@
       "context": {
         "title": "Liikemaskeja käytetään estämään ei-toivottujen liiketyyppien (esimerkiksi puiden oksat, kameroiden aikaleimat) aiheuttamat tunnistukset. Liikemaskeja tulisi käyttää <em>hyvin säästeliäästi</em>, sillä ylimaskaaminen vaikeuttaa kohteiden seurantaa."
       },
-      "documentTitle": "Muokkaa liikemaskia - Frigate",
+      "documentTitle": "Muokkaa liikemaskia - HighOnSwift",
       "desc": {
         "title": "Liikemaskia käytetään estämään ei-toivottujen liiketyyppien aiheuttamat tunnistukset. Liiallinen peittäminen vaikeuttaa kohteiden seurantaa.",
         "documentation": "Dokumentaatio"
@@ -242,7 +242,7 @@
           "noName": "Kohdemaski on tallennettu."
         }
       },
-      "documentTitle": "Muokkaa kohdemaskia - Frigate",
+      "documentTitle": "Muokkaa kohdemaskia - HighOnSwift",
       "desc": {
         "title": "Objektisuodatinmaskeja käytetään suodattamaan pois väärät positiiviset tulokset tietylle kohdetyypille sijainnin perusteella.",
         "documentation": "Dokumentaatio"
@@ -306,7 +306,7 @@
     "title": "Käyttäjät",
     "management": {
       "title": "Käyttäjien hallinta",
-      "desc": "Hallinnoi tämän Frigate-instanssin käyttäjätilejä."
+      "desc": "Hallinnoi tämän HighOnSwift-instanssin käyttäjätilejä."
     },
     "addUser": "Lisää käyttäjä",
     "updatePassword": "Nollaa salasana",
@@ -351,7 +351,7 @@
   "motionDetectionTuner": {
     "title": "Liiketunnistuksen säätö",
     "desc": {
-      "title": "Frigate käyttää liiketunnistusta ensimmäisenä tarkistuksena nähdäkseen, tapahtuuko kuvassa jotain, mikä kannattaisi tarkistaa kohdetunnistuksella.",
+      "title": "HighOnSwift käyttää liiketunnistusta ensimmäisenä tarkistuksena nähdäkseen, tapahtuuko kuvassa jotain, mikä kannattaisi tarkistaa kohdetunnistuksella.",
       "documentation": "Lue liikkeensäädön opas"
     },
     "Threshold": {
@@ -444,7 +444,7 @@
         },
         "actions": {
           "title": "Toiminnot",
-          "desc": "Oletuksena Frigate lähettää MQTT-viestin kaikille laukaisimille. Alatunnisteet lisäävät laukaisimen nimen kohdetunnisteeseen. Ominaisuuksia voi etsiä metadatasta, joka on tallennettu erikseen seurattavan kohteen metadataan.",
+          "desc": "Oletuksena HighOnSwift lähettää MQTT-viestin kaikille laukaisimille. Alatunnisteet lisäävät laukaisimen nimen kohdetunnisteeseen. Ominaisuuksia voi etsiä metadatasta, joka on tallennettu erikseen seurattavan kohteen metadataan.",
           "error": {
             "min": "Vähintään yksi toiminto on valittava."
           }
@@ -478,7 +478,7 @@
         "desc": "Semanttisen haun upotuksiin käytetyn mallin koko."
       },
       "title": "Semanttinen haku",
-      "desc": "Semanttisen haun avulla Frigatessa voit etsiä seurattavia kohteita tarkistettavista kohteista joko kuvan, käyttäjän määrittämän tekstikuvauksen tai automaattisesti luodun kuvauksen avulla.",
+      "desc": "Semanttisen haun avulla HighOnSwiftssa voit etsiä seurattavia kohteita tarkistettavista kohteista joko kuvan, käyttäjän määrittämän tekstikuvauksen tai automaattisesti luodun kuvauksen avulla.",
       "reindexNow": {
         "label": "Uudelleenindeksoi nyt",
         "desc": "Uudelleindeksointi luo uudelleen upotukset kaikille seuratuille kohteille. Prosessi suoritetaan taustalla ja voi kuormittaa prosessorin maksimiin ja viedä kohtalaisesti aikaa riippuen seurattujen kohteiden määrästä.",
@@ -487,7 +487,7 @@
     },
     "faceRecognition": {
       "title": "Kasvojentunnistus",
-      "desc": "Kasvojentunnistuksen avulla ihmisille voidaan antaa nimiä, ja kun heidän kasvonsa tunnistetaan, Frigate lisää henkilön nimen alaluokaksi. Nämä tiedot näkyvät käyttöliittymässä, suodattimissa ja ilmoituksissa.",
+      "desc": "Kasvojentunnistuksen avulla ihmisille voidaan antaa nimiä, ja kun heidän kasvonsa tunnistetaan, HighOnSwift lisää henkilön nimen alaluokaksi. Nämä tiedot näkyvät käyttöliittymässä, suodattimissa ja ilmoituksissa.",
       "modelSize": {
         "label": "Mallin koko",
         "desc": "Kasvojentunnistuksessa käytettävän mallin koko.",

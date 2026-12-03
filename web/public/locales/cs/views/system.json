@@ -185,7 +185,7 @@
       "title": "Úložiště kamery",
       "unused": {
         "title": "Nepoužité",
-        "tips": "Tato hodnota nemusí přesně odpovídat volnému místu dostupnému pro Frigate, pokud máte na disku další soubory kromě jeho záznamů. Frigate nesleduje využití úložiště mimo své záznamy."
+        "tips": "Tato hodnota nemusí přesně odpovídat volnému místu dostupnému pro HighOnSwift, pokud máte na disku další soubory kromě jeho záznamů. HighOnSwift nesleduje využití úložiště mimo své záznamy."
       },
       "bandwidth": "Šířka pásma",
       "unusedStorageInformation": "Informace o nepoužitém úložišti",
@@ -198,7 +198,7 @@
     "recordings": {
       "title": "Záznamy",
       "earliestRecording": "Nejstarší dostupný záznam:",
-      "tips": "Tato hodnota uvádí celkové využití disku záznamy uloženými v databázi Frigate. Frigate nesleduje využití disku ostatními soubory na vašem disku."
+      "tips": "Tato hodnota uvádí celkové využití disku záznamy uloženými v databázi HighOnSwift. HighOnSwift nesleduje využití disku ostatními soubory na vašem disku."
     },
     "title": "Úložiště",
     "overview": "Přehled",
@@ -213,17 +213,17 @@
   },
   "lastRefreshed": "Poslední aktualizace: ",
   "documentTitle": {
-    "cameras": "Statistiky kamer – Frigate",
-    "storage": "Statistiky úložiště – Frigate",
-    "general": "Obecné statistiky - Frigate",
-    "enrichments": "Statistiky obohacení – Frigate",
+    "cameras": "Statistiky kamer – HighOnSwift",
+    "storage": "Statistiky úložiště – HighOnSwift",
+    "general": "Obecné statistiky - HighOnSwift",
+    "enrichments": "Statistiky obohacení – HighOnSwift",
     "logs": {
-      "frigate": "Protokoly Frigate - Frigate",
-      "go2rtc": "Protokoly Go2RTC - Frigate",
-      "nginx": "Protokoly Nginx - Frigate",
-      "websocket": "Protokoly zpráv – Frigate"
+      "frigate": "Protokoly HighOnSwift - HighOnSwift",
+      "go2rtc": "Protokoly Go2RTC - HighOnSwift",
+      "nginx": "Protokoly Nginx - HighOnSwift",
+      "websocket": "Protokoly zpráv – HighOnSwift"
     },
-    "health": "Stav systému – Frigate"
+    "health": "Stav systému – HighOnSwift"
   },
   "title": "Systém",
   "logs": {
@@ -283,7 +283,7 @@
     "title": "Stav systému",
     "notices": {
       "title": "Hlášení",
-      "empty": "Vaše instalace Frigate je v pořádku",
+      "empty": "Vaše instalace HighOnSwift je v pořádku",
       "acknowledge": "Vzít na vědomí",
       "acknowledgeHint": "Skrýt do dalšího výskytu",
       "mute": "Trvale skrýt",
@@ -314,7 +314,7 @@
         "ffmpeg_high_cpu": "Využití CPU procesem FFmpeg je vysoké (průměr {{cpu}} %)",
         "detect_high_cpu": "Využití CPU detekcí je vysoké (průměr {{cpu}} %)",
         "shm_too_low": "Přidělenou paměť /dev/shm ({{total}} MB) je třeba zvýšit alespoň na {{min}} MB",
-        "object_processing_behind": "Zpracování sledovaných objektů nestíhalo, proto byly snímky kamer vynechány. Zkontrolujte využití CPU a zda limity CPU nebo přiřazení jader kontejneru či virtuálního stroje neposkytují Frigate příliš málo výkonu CPU",
+        "object_processing_behind": "Zpracování sledovaných objektů nestíhalo, proto byly snímky kamer vynechány. Zkontrolujte využití CPU a zda limity CPU nebo přiřazení jader kontejneru či virtuálního stroje neposkytují HighOnSwift příliš málo výkonu CPU",
         "failed_login_one": "Neúspěšný pokus o přihlášení uživatele {{user}}",
         "failed_login_other": "Neúspěšné pokusy o přihlášení uživatele {{user}}",
         "update_available": "Je dostupný Frigate {{version}}",
@@ -344,7 +344,7 @@
       "nothingConfigured": "Nic není nastaveno",
       "allCameras": "Všechny kamery",
       "probeUnavailable": "Detekce hardwaru není dostupná",
-      "justStarted": "Frigate právě nastartoval",
+      "justStarted": "HighOnSwift právě nastartoval",
       "deviceNotFound": "V tomto systému nebylo nalezeno zařízení {{devices}}",
       "detectorNotRunning": "Proces detektoru neběží",
       "inferenceVerySlow": "Inference je velmi pomalá ({{speed}} ms)",

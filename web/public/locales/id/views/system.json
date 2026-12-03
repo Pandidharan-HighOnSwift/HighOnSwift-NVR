@@ -1,14 +1,14 @@
 {
   "documentTitle": {
-    "cameras": "Statistik Kamera - Frigate",
-    "storage": "Statistik Penyimpanan - Frigate",
-    "general": "Statistik Umum - Frigate",
-    "enrichments": "Statistik Enrichment - Frigate",
+    "cameras": "Statistik Kamera - HighOnSwift",
+    "storage": "Statistik Penyimpanan - HighOnSwift",
+    "general": "Statistik Umum - HighOnSwift",
+    "enrichments": "Statistik Enrichment - HighOnSwift",
     "logs": {
-      "frigate": "Log Frigate - Frigate",
-      "go2rtc": "Log Go2RTC - Frigate",
-      "nginx": "Log Nginx - Frigate",
-      "websocket": "Log Pesan - Frigate"
+      "frigate": "Log HighOnSwift - HighOnSwift",
+      "go2rtc": "Log Go2RTC - HighOnSwift",
+      "nginx": "Log Nginx - HighOnSwift",
+      "websocket": "Log Pesan - HighOnSwift"
     }
   },
   "title": "Sistem",
@@ -127,7 +127,7 @@
     "overview": "Ringkasan",
     "recordings": {
       "title": "Rekaman",
-      "tips": "Nilai ini menunjukkan total penyimpanan yang digunakan oleh rekaman di basis data Frigate. Frigate tidak melacak penggunaan penyimpanan untuk semua file di disk Anda.",
+      "tips": "Nilai ini menunjukkan total penyimpanan yang digunakan oleh rekaman di basis data HighOnSwift. HighOnSwift tidak melacak penggunaan penyimpanan untuk semua file di disk Anda.",
       "earliestRecording": "Rekaman paling awal yang tersedia:"
     },
     "shm": {
@@ -147,7 +147,7 @@
       "bandwidth": "Bandwidth",
       "unused": {
         "title": "Tidak Terpakai",
-        "tips": "Nilai ini mungkin tidak secara akurat merepresentasikan ruang kosong yang tersedia untuk Frigate jika Anda memiliki file lain yang disimpan di drive selain rekaman Frigate. Frigate tidak melacak penggunaan penyimpanan di luar rekamannya."
+        "tips": "Nilai ini mungkin tidak secara akurat merepresentasikan ruang kosong yang tersedia untuk HighOnSwift jika Anda memiliki file lain yang disimpan di drive selain rekaman HighOnSwift. HighOnSwift tidak melacak penggunaan penyimpanan di luar rekamannya."
       }
     }
   },

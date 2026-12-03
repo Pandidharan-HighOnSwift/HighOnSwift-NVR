@@ -1,5 +1,5 @@
 {
-    "documentTitle": "Ricerca movimenti - Frigate",
+    "documentTitle": "Ricerca movimenti - HighOnSwift",
     "title": "Ricerca movimenti",
     "description": "Disegna un poligono per definire la regione di interesse e specifica un intervallo di tempo per la ricerca di cambiamenti di movimento all'interno di tale regione.",
     "selectCamera": "La ricerca di movimenti è in fase di caricamento",

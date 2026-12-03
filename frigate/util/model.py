@@ -272,13 +272,26 @@ def post_process_yolox(
     grids: np.ndarray,
     expanded_strides: np.ndarray,
 ) -> np.ndarray:
-    predictions[..., :2] = (predictions[..., :2] + grids) * expanded_strides
-    predictions[..., 2:4] = np.exp(predictions[..., 2:4]) * expanded_strides
-
     # process organized predictions
     predictions = predictions[0]
-    boxes = predictions[:, :4]
     scores = predictions[:, 4:5] * predictions[:, 5:]
+    cls_inds = scores.argmax(1)
+    scores = scores[np.arange(len(cls_inds)), cls_inds]
+
+    # Only a handful of the thousands of anchors can pass the score threshold,
+    # so drop the rest before decoding boxes and running NMS
+    candidates = np.flatnonzero(scores > 0.4)
+    detections = np.zeros((20, 6), np.float32)
+
+    if candidates.size == 0:
+        return detections
+
+    scores = scores[candidates]
+    cls_inds = cls_inds[candidates]
+    boxes = predictions[candidates, :4]
+    strides = expanded_strides[0][candidates]
+    boxes[:, :2] = (boxes[:, :2] + grids[0][candidates]) * strides
+    boxes[:, 2:4] = np.exp(boxes[:, 2:4]) * strides
 
     boxes_xyxy = np.ones_like(boxes)
     boxes_xyxy[:, 0] = boxes[:, 0] - boxes[:, 2] / 2
@@ -286,14 +299,10 @@ def post_process_yolox(
     boxes_xyxy[:, 2] = boxes[:, 0] + boxes[:, 2] / 2
     boxes_xyxy[:, 3] = boxes[:, 1] + boxes[:, 3] / 2
 
-    cls_inds = scores.argmax(1)
-    scores = scores[np.arange(len(cls_inds)), cls_inds]
-
     indices = cv2.dnn.NMSBoxes(
         xyxy_to_xywh_for_nms(boxes_xyxy), scores, score_threshold=0.4, nms_threshold=0.4
     )
 
-    detections = np.zeros((20, 6), np.float32)
     for i, (bbox, confidence, class_id) in enumerate(
         zip(boxes_xyxy[indices], scores[indices], cls_inds[indices])
     ):

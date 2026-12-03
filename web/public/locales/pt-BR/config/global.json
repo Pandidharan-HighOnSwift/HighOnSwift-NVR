@@ -5,11 +5,11 @@
     },
     "safe_mode": {
         "label": "Modo Seguro",
-        "description": "Quando habilitado, Frigate inicia em modo seguro com recursos reduzidos para solucionar problemas."
+        "description": "Quando habilitado, HighOnSwift inicia em modo seguro com recursos reduzidos para solucionar problemas."
     },
     "environment_vars": {
         "label": "Variáveis de ambiente",
-        "description": "Pares de chave/valor de variáveis de ambiente para atribuir ao processo do Frigate no Home Assistant OS. Usuários que não usam HAOS devem usar variáveis de ambiente do Docker."
+        "description": "Pares de chave/valor de variáveis de ambiente para atribuir ao processo do HighOnSwift no Home Assistant OS. Usuários que não usam HAOS devem usar variáveis de ambiente do Docker."
     },
     "logger": {
         "label": "Logando",
@@ -68,7 +68,7 @@
         "description": "Configurações de autenticação e relacionadas à sessão, incluindo opções de cookies e limite de taxa.",
         "enabled": {
             "label": "Habilitar autenticação",
-            "description": "Ative a autenticação nativa para a interface do usuário do Frigate."
+            "description": "Ative a autenticação nativa para a interface do usuário do HighOnSwift."
         },
         "reset_admin_password": {
             "label": "Redefinir senha de administrador",
@@ -136,7 +136,7 @@
         },
         "model": {
             "label": "Modelo de transcrição de áudio ou nome do provedor de IA generativa",
-            "description": "O backend de transcrição: 'whisper' para os modelos locais integrados do Frigate, ou o nome de um provedor de IA generativa com a função transcribe."
+            "description": "O backend de transcrição: 'whisper' para os modelos locais integrados do HighOnSwift, ou o nome de um provedor de IA generativa com a função transcribe."
         }
     },
     "detect": {
@@ -1059,7 +1059,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Calibrar ao iniciar",
-                "description": "Meça as velocidades do motor PTZ na inicialização para melhorar a precisão do rastreamento. O Frigate atualizará a configuração com movement_weights após a calibração."
+                "description": "Meça as velocidades do motor PTZ na inicialização para melhorar a precisão do rastreamento. O HighOnSwift atualizará a configuração com movement_weights após a calibração."
             },
             "zooming": {
                 "label": "Modo de zoom",
@@ -1096,7 +1096,7 @@
         },
         "ignore_time_mismatch": {
             "label": "Ignorar diferença de tempo",
-            "description": "Ignorar diferenças de horário na sincronização entre câmera e servidor Frigate nas comunicações ONVIF."
+            "description": "Ignorar diferenças de horário na sincronização entre câmera e servidor HighOnSwift nas comunicações ONVIF."
         }
     },
     "timestamp_style": {
@@ -1151,7 +1151,7 @@
             "description": "Porta do broker MQTT (geralmente 1883 para MQTT sem criptografia)."
         },
         "topic_prefix": {
-            "description": "Prefixo de tópico MQTT para todos os tópicos do Frigate; deve ser único se você executar várias instâncias.",
+            "description": "Prefixo de tópico MQTT para todos os tópicos do HighOnSwift; deve ser único se você executar várias instâncias.",
             "label": "Prefixo do tópico"
         },
         "client_id": {
@@ -1232,10 +1232,10 @@
         }
     },
     "database": {
-        "description": "Configurações do banco de dados SQLite usado pelo Frigate para armazenar os metadados de objetos rastreados e de gravações.",
+        "description": "Configurações do banco de dados SQLite usado pelo HighOnSwift para armazenar os metadados de objetos rastreados e de gravações.",
         "path": {
             "label": "Caminho do banco de dados",
-            "description": "Caminho no sistema de arquivos onde o arquivo do banco de dados SQLite do Frigate será armazenado."
+            "description": "Caminho no sistema de arquivos onde o arquivo do banco de dados SQLite do HighOnSwift será armazenado."
         },
         "label": "Banco de dados"
     },
@@ -1245,12 +1245,12 @@
     },
     "networking": {
         "label": "Rede",
-        "description": "Configurações relacionadas à rede, como a habilitação de IPv6 nos endpoints do Frigate.",
+        "description": "Configurações relacionadas à rede, como a habilitação de IPv6 nos endpoints do HighOnSwift.",
         "ipv6": {
             "label": "Configuração de IPv6",
-            "description": "Configurações específicas de IPv6 para os serviços de rede do Frigate.",
+            "description": "Configurações específicas de IPv6 para os serviços de rede do HighOnSwift.",
             "enabled": {
-                "description": "Habilita o suporte a IPv6 nos serviços do Frigate (API e interface), quando aplicável.",
+                "description": "Habilita o suporte a IPv6 nos serviços do HighOnSwift (API e interface), quando aplicável.",
                 "label": "Habilitar IPv6"
             }
         },
@@ -1258,12 +1258,12 @@
             "description": "Configuração das portas de escuta internas e externas. Destina-se a usuários avançados. Na maioria dos casos, recomenda-se alterar a seção de portas do seu arquivo Docker Compose.",
             "internal": {
                 "label": "Porta interna",
-                "description": "Porta de escuta interna do Frigate (padrão 5000)."
+                "description": "Porta de escuta interna do HighOnSwift (padrão 5000)."
             },
             "label": "Configuração das portas de escuta",
             "external": {
                 "label": "Porta externa",
-                "description": "Porta de escuta externa do Frigate (padrão 8971)."
+                "description": "Porta de escuta externa do HighOnSwift (padrão 8971)."
             }
         }
     },
@@ -1271,7 +1271,7 @@
         "label": "Proxy",
         "header_map": {
             "label": "Mapeamento de cabeçalhos",
-            "description": "Mapeia os cabeçalhos recebidos do proxy para os campos de usuário e função do Frigate na autenticação via proxy.",
+            "description": "Mapeia os cabeçalhos recebidos do proxy para os campos de usuário e função do HighOnSwift na autenticação via proxy.",
             "user": {
                 "description": "Cabeçalho que contém o nome de usuário autenticado fornecido pelo proxy de origem.",
                 "label": "Cabeçalho de usuário"
@@ -1282,10 +1282,10 @@
             },
             "role_map": {
                 "label": "Mapeamento de funções",
-                "description": "Mapeia os valores de grupo do proxy de origem para funções do Frigate (por exemplo, mapear grupos de administradores para a função admin)."
+                "description": "Mapeia os valores de grupo do proxy de origem para funções do HighOnSwift (por exemplo, mapear grupos de administradores para a função admin)."
             }
         },
-        "description": "Configurações para integrar o Frigate atrás de um proxy reverso que repassa cabeçalhos de usuário autenticado.",
+        "description": "Configurações para integrar o HighOnSwift atrás de um proxy reverso que repassa cabeçalhos de usuário autenticado.",
         "logout_url": {
             "label": "URL de logout",
             "description": "URL para a qual os usuários são redirecionados ao sair pelo proxy."
@@ -1331,16 +1331,16 @@
             }
         },
         "version_check": {
-            "description": "Habilita uma verificação externa para detectar se há uma versão mais recente do Frigate disponível.",
+            "description": "Habilita uma verificação externa para detectar se há uma versão mais recente do HighOnSwift disponível.",
             "label": "Verificação de versão"
         }
     },
     "tls": {
         "label": "TLS",
-        "description": "Configurações de TLS para os endpoints web do Frigate (porta 8971).",
+        "description": "Configurações de TLS para os endpoints web do HighOnSwift (porta 8971).",
         "enabled": {
             "label": "Habilitar TLS",
-            "description": "Habilita o TLS para a interface web e a API do Frigate na porta TLS configurada."
+            "description": "Habilita o TLS para a interface web e a API do HighOnSwift na porta TLS configurada."
         }
     },
     "genai": {

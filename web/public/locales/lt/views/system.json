@@ -1,15 +1,15 @@
 {
   "documentTitle": {
-    "cameras": "Kamerų Statistika - Frigate",
-    "storage": "Saugyklos Statistika - Frigate",
+    "cameras": "Kamerų Statistika - HighOnSwift",
+    "storage": "Saugyklos Statistika - HighOnSwift",
     "logs": {
-      "frigate": "Frigate Žurnalas - Frigate",
-      "go2rtc": "Go2RTC Žurnalas - Frigate",
-      "nginx": "Nginx Žurnalas - Frigate",
-      "websocket": "Žinučių Išrašas - Frigate"
+      "frigate": "HighOnSwift Žurnalas - HighOnSwift",
+      "go2rtc": "Go2RTC Žurnalas - HighOnSwift",
+      "nginx": "Nginx Žurnalas - HighOnSwift",
+      "websocket": "Žinučių Išrašas - HighOnSwift"
     },
-    "general": "Bendroji Statistika - Frigate",
-    "enrichments": "Pagerinimų Statistika - Frigate"
+    "general": "Bendroji Statistika - HighOnSwift",
+    "enrichments": "Pagerinimų Statistika - HighOnSwift"
   },
   "title": "Sistema",
   "metrics": "Sistemos metrikos",
@@ -127,7 +127,7 @@
     "overview": "Apžvalga",
     "recordings": {
       "title": "Įrašai",
-      "tips": "Ši reikšmė nurodo kiek iš viso Frigate duombazėje esantys įrašai užima vietos saugykloje. Frigate neseka kiek vietos užima visi kiti failai esantys laikmenoje.",
+      "tips": "Ši reikšmė nurodo kiek iš viso HighOnSwift duombazėje esantys įrašai užima vietos saugykloje. HighOnSwift neseka kiek vietos užima visi kiti failai esantys laikmenoje.",
       "earliestRecording": "Anksčiausias esantis įrašas:"
     },
     "cameraStorage": {
@@ -139,7 +139,7 @@
       "bandwidth": "Pralaidumas",
       "unused": {
         "title": "Nepanaudota",
-        "tips": "Jei saugykloje turite daugiau failų apart Frigate įrašų, ši reikšmė neatspindės tikslios likusios laisvos vietos Frigate panaudojimui. Frigate neseka saugyklos panaudojimo už savo įrašų ribų."
+        "tips": "Jei saugykloje turite daugiau failų apart HighOnSwift įrašų, ši reikšmė neatspindės tikslios likusios laisvos vietos HighOnSwift panaudojimui. HighOnSwift neseka saugyklos panaudojimo už savo įrašų ribų."
       }
     },
     "shm": {

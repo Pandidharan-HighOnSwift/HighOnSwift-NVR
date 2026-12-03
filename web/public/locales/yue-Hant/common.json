@@ -52,7 +52,7 @@
     "today": "今日",
     "month_other": "{{time}}月",
     "second_other": "{{time}}秒",
-    "untilForRestart": "直到 Frigate 重新啟動。",
+    "untilForRestart": "直到 HighOnSwift 重新啟動。",
     "ago": "{{timeAgo}} 前",
     "d": "{{time}}日",
     "lastWeek": "上個星期",
@@ -229,7 +229,7 @@
       "title": "文件",
       "label": "Frigate 文件"
     },
-    "restart": "重新啟動 Frigate",
+    "restart": "重新啟動 HighOnSwift",
     "live": {
       "title": "即時",
       "allCameras": "所有鏡頭",
@@ -261,7 +261,7 @@
   "role": {
     "admin": "管理員",
     "viewer": "檢視者",
-    "desc": "管理員擁有 Frigate UI 全功能存取權限。檢視者只能查看鏡頭、審查項目和歷史影像。",
+    "desc": "管理員擁有 HighOnSwift UI 全功能存取權限。檢視者只能查看鏡頭、審查項目和歷史影像。",
     "title": "角色"
   },
   "pagination": {
@@ -278,7 +278,7 @@
   },
   "accessDenied": {
     "title": "拒絕存取",
-    "documentTitle": "拒絕存取 - Frigate",
+    "documentTitle": "拒絕存取 - HighOnSwift",
     "desc": "你無權查看此頁面。"
   },
   "selectItem": "選擇 {{item}}",
@@ -294,7 +294,7 @@
     "copyUrlToClipboard": "已複製 URL 到剪貼簿。"
   },
   "notFound": {
-    "documentTitle": "找不到頁面 - Frigate",
+    "documentTitle": "找不到頁面 - HighOnSwift",
     "desc": "找不到頁面",
     "title": "404"
   },
@@ -309,7 +309,7 @@
   },
   "field": {
     "optional": "選填",
-    "internalID": "Frigate 在設定及資料庫中使用的內部編號"
+    "internalID": "HighOnSwift 在設定及資料庫中使用的內部編號"
   },
   "error": {
     "title": "頁面停止運作",

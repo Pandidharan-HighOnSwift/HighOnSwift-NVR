@@ -1,6 +1,6 @@
 {
     "title": "Depuración de reproducción",
-    "description": "Reproducir grabaciones de cámara para depuración. La lista de objetos muestra un resumen con retraso temporal de los objetos detectados y la pestaña Mensajes muestra un flujo de los mensajes internos de Frigate de la grabación reproducida.",
+    "description": "Reproducir grabaciones de cámara para depuración. La lista de objetos muestra un resumen con retraso temporal de los objetos detectados y la pestaña Mensajes muestra un flujo de los mensajes internos de HighOnSwift de la grabación reproducida.",
     "websocket_messages": "Mensajes",
     "dialog": {
         "title": "Iniciar depuración de reproducción",
@@ -30,7 +30,7 @@
         "noSessionDesc": "Inicia una reproducción de depuración desde la vista Historial haciendo clic en el botón Acciones de la barra de herramientas y seleccionando Reproducción de depuración.",
         "goToRecordings": "Ir al historial",
         "preparingClip": "Preparando clip…",
-        "preparingClipDesc": "Frigate está uniendo las grabaciones del intervalo de tiempo seleccionado. Esto puede tardar un minuto en intervalos más largos.",
+        "preparingClipDesc": "HighOnSwift está uniendo las grabaciones del intervalo de tiempo seleccionado. Esto puede tardar un minuto en intervalos más largos.",
         "startingCamera": "Iniciando reproducción de depuración…",
         "startError": {
             "title": "No se pudo iniciar la reproducción de depuración",
@@ -54,6 +54,6 @@
         "activeTracking": "Seguimiento activo",
         "noActiveTracking": "No hay seguimiento activo",
         "configuration": "Configuración",
-        "configurationDesc": "Ajusta con precisión la detección de movimiento y los ajustes de seguimiento de objetos para la cámara de repetición de depuración. No se guardará ningún cambio en el archivo de configuración de Frigate."
+        "configurationDesc": "Ajusta con precisión la detección de movimiento y los ajustes de seguimiento de objetos para la cámara de repetición de depuración. No se guardará ningún cambio en el archivo de configuración de HighOnSwift."
     }
 }

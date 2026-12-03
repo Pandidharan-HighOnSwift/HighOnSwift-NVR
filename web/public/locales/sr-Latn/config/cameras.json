@@ -890,7 +890,7 @@
             },
             "calibrate_on_startup": {
                 "label": "Kalibracija pri pokretanju",
-                "description": "Izmeri brzine PTZ motora prilikom pokretanja sistema radi veće preciznosti praćenja. Frigate će nakon kalibracije ažurirati konfiguraciju parametrom movement_weights."
+                "description": "Izmeri brzine PTZ motora prilikom pokretanja sistema radi veće preciznosti praćenja. HighOnSwift će nakon kalibracije ažurirati konfiguraciju parametrom movement_weights."
             },
             "zooming": {
                 "label": "Režim zumiranja",
@@ -927,7 +927,7 @@
         },
         "ignore_time_mismatch": {
             "label": "Zanemari vremensko neslaganje",
-            "description": "Zanemari razlike u sinhronizaciji vremena između kamere i Frigate servera za ONVIF komunikaciju."
+            "description": "Zanemari razlike u sinhronizaciji vremena između kamere i HighOnSwift servera za ONVIF komunikaciju."
         }
     },
     "zones": {

@@ -40,9 +40,9 @@
     "trackedPoint": "Praćena točka",
     "clickToSeek": "Kliknite za pomicanje na ovo vrijeme"
   },
-  "documentTitle": "Pregled - Frigate",
+  "documentTitle": "Pregled - HighOnSwift",
   "recordings": {
-    "documentTitle": "Snimke - Frigate"
+    "documentTitle": "Snimke - HighOnSwift"
   },
   "calendarFilter": {
     "last24Hours": "Zadnja 24 sata"

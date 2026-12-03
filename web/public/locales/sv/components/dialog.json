@@ -2,12 +2,12 @@
   "restart": {
     "button": "Starta om",
     "restarting": {
-      "title": "Frigate startar om",
+      "title": "HighOnSwift startar om",
       "content": "Sidan uppdateras om {{countdown}} sekunder.",
       "button": "Tvinga omladdning nu"
     },
-    "title": "Är du säker på att du vill starta om Frigate?",
-    "description": "Frigate stoppas tillfälligt under omstarten."
+    "title": "Är du säker på att du vill starta om HighOnSwift?",
+    "description": "HighOnSwift stoppas tillfälligt under omstarten."
   },
   "explore": {
     "plus": {
@@ -191,10 +191,10 @@
     "shareTimestamp": {
       "label": "Dela tidsstämpel",
       "title": "Dela tidsstämpel",
-      "description": "Dela en tidsstämplad URL för spelarens nuvarande position eller välj en anpassad tidsstämpel. Observera att detta inte är en offentlig delnings-URL och endast är tillgänglig för användare med åtkomst till Frigate och den här kameran.",
+      "description": "Dela en tidsstämplad URL för spelarens nuvarande position eller välj en anpassad tidsstämpel. Observera att detta inte är en offentlig delnings-URL och endast är tillgänglig för användare med åtkomst till HighOnSwift och den här kameran.",
       "custom": "Anpassad tidsstämpel",
       "button": "Dela URL med tidsstämpel",
-      "shareTitle": "Tidsstämpel för Frigate-granskning: {{camera}}"
+      "shareTitle": "Tidsstämpel för HighOnSwift-granskning: {{camera}}"
     },
     "genaiDescription": {
       "toast": {

@@ -4,7 +4,7 @@
     "justNow": "ตอนนี้",
     "yesterday": "เมื่อวาน",
     "lastWeek": "สัปดาห์ที่แล้ว",
-    "untilForRestart": "จนกว่า Frigate รีสตาร์ท.",
+    "untilForRestart": "จนกว่า HighOnSwift รีสตาร์ท.",
     "untilRestart": "จนกว่า รีสตาร์ท",
     "ago": "{{timeAgo}} ที่แล้ว",
     "last7": "7 วันที่แล้ว",
@@ -110,7 +110,7 @@
     "unsuspended": "ยกเลิกถูกระงับ"
   },
   "menu": {
-    "restart": "รีสตาร์ท Frigate",
+    "restart": "รีสตาร์ท HighOnSwift",
     "user": {
       "logout": "ออกจากระบบ",
       "title": "ผู้ใช้",
@@ -203,7 +203,7 @@
     "viewer": "ผู้ชม",
     "title": "บทบาท",
     "admin": "ผู้ดูแล",
-    "desc": "ผู้ดูแลสามารถเข้าถึงระบบได้ทั้งหมดใน UI Frigate. ผู้ชมสามารถทำได้แค่ ดูกล้อง, ดูรีวิว, และ ประวัติคลิปใน UI."
+    "desc": "ผู้ดูแลสามารถเข้าถึงระบบได้ทั้งหมดใน UI HighOnSwift. ผู้ชมสามารถทำได้แค่ ดูกล้อง, ดูรีวิว, และ ประวัติคลิปใน UI."
   },
   "toast": {
     "save": {
@@ -228,12 +228,12 @@
     "label": "แบ่งหน้า"
   },
   "accessDenied": {
-    "documentTitle": "ไม่สามารถเข้าถึงได้ - Frigate",
+    "documentTitle": "ไม่สามารถเข้าถึงได้ - HighOnSwift",
     "title": "ไม่สามารถเข้าถึงได้",
     "desc": "คุณไม่มีสิทธิ์ในการเข้าถึงหน้านี้"
   },
   "notFound": {
-    "documentTitle": "ไม่พบ - Frigate",
+    "documentTitle": "ไม่พบ - HighOnSwift",
     "desc": "ไม่พบหน้านี้",
     "title": "๔๐๔"
   },

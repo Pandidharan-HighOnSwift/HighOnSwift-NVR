@@ -3,7 +3,7 @@
   "copyConfig": "Скопировать конфигурацию",
   "saveAndRestart": "Сохранить и перезапустить",
   "saveOnly": "Только сохранить",
-  "documentTitle": "Редактор конфигурации - Frigate",
+  "documentTitle": "Редактор конфигурации - HighOnSwift",
   "toast": {
     "success": {
       "copyToClipboard": "Конфигурация скопирована в буфер обмена."
@@ -14,5 +14,5 @@
   },
   "confirm": "Выйти без сохранения?",
   "safeConfigEditor": "Редактор конфигурации (безопасный режим)",
-  "safeModeDescription": "Frigate находится в безопасном режиме из-за ошибки проверки конфигурации."
+  "safeModeDescription": "HighOnSwift находится в безопасном режиме из-за ошибки проверки конфигурации."
 }

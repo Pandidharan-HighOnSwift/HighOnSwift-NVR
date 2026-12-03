@@ -1,7 +1,7 @@
 {
   "time": {
     "untilForTime": "Do {{time}}",
-    "untilForRestart": "Do ponovnog pokretanja Frigate.",
+    "untilForRestart": "Do ponovnog pokretanja HighOnSwift.",
     "untilRestart": "Do ponovnog pokretanja",
     "never": "Nikad",
     "ago": "{{timeAgo}} prije",
@@ -118,7 +118,7 @@
   },
   "field": {
     "optional": "Opcionalno",
-    "internalID": "Unutarnji ID koji Frigate koristi u konfiguraciji i bazi podataka"
+    "internalID": "Unutarnji ID koji HighOnSwift koristi u konfiguraciji i bazi podataka"
   },
   "button": {
     "add": "Dodaj",
@@ -248,7 +248,7 @@
       "title": "Dokumentacija",
       "label": "Dokumentacija za Frigate"
     },
-    "restart": "Ponovno pokreni Frigate",
+    "restart": "Ponovno pokreni HighOnSwift",
     "live": {
       "title": "Uživo",
       "allCameras": "Sve Kamere",
@@ -292,7 +292,7 @@
     "title": "Uloga",
     "admin": "Administrator",
     "viewer": "Pregledač",
-    "desc": "Admini imaju pun pristup svim funkcijama u korisničkom sučelju Frigate. Pregledači su ograničeni na pregled kamere, pregled stavki i povijesne snimke u korisničkom sučelju."
+    "desc": "Admini imaju pun pristup svim funkcijama u korisničkom sučelju HighOnSwift. Pregledači su ograničeni na pregled kamere, pregled stavki i povijesne snimke u korisničkom sučelju."
   },
   "pagination": {
     "label": "paginacija",
@@ -307,12 +307,12 @@
     "more": "Više stranica"
   },
   "accessDenied": {
-    "documentTitle": "Pristup odbijen - Frigate",
+    "documentTitle": "Pristup odbijen - HighOnSwift",
     "title": "Pristup odbijen",
     "desc": "Nemate dozvolu za pregled ove stranice."
   },
   "notFound": {
-    "documentTitle": "Nije pronađeno - Frigate",
+    "documentTitle": "Nije pronađeno - HighOnSwift",
     "title": "404",
     "desc": "Stranica nije pronađena"
   },

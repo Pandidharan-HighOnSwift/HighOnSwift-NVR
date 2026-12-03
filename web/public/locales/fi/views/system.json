@@ -37,17 +37,17 @@
     }
   },
   "documentTitle": {
-    "cameras": "Kameroiden tilastot - Frigate",
+    "cameras": "Kameroiden tilastot - HighOnSwift",
     "storage": "Tallenteiden tilastot - Fgirage",
-    "general": "Yleiset tilastot - Frigate",
-    "enrichments": "Rikastetut tilastot - Frigate",
+    "general": "Yleiset tilastot - HighOnSwift",
+    "enrichments": "Rikastetut tilastot - HighOnSwift",
     "logs": {
-      "frigate": "Frigaten lokit - Frigate",
-      "go2rtc": "Go2RTC lokit - Frigate",
-      "nginx": "Nginx lokit - Frigate",
-      "websocket": "Viestilokit - Frigate"
+      "frigate": "HighOnSwiftn lokit - HighOnSwift",
+      "go2rtc": "Go2RTC lokit - HighOnSwift",
+      "nginx": "Nginx lokit - HighOnSwift",
+      "websocket": "Viestilokit - HighOnSwift"
     },
-    "health": "Kunto - Frigate"
+    "health": "Kunto - HighOnSwift"
   },
   "title": "Järjestelmä",
   "metrics": "Järjestelmämittarit",
@@ -104,7 +104,7 @@
     "title": "Kunto",
     "notices": {
       "title": "Tiedotteet",
-      "empty": "Frigate asennuksesi on kunnossa",
+      "empty": "HighOnSwift asennuksesi on kunnossa",
       "acknowledge": "Hyväksy",
       "acknowledgeHint": "Pillota kunnes tapahtuu uudestaan",
       "mute": "Mykistä",

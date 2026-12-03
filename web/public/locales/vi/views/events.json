@@ -9,7 +9,7 @@
   "allCameras": "Tất cả Camera",
   "detected": "Đã phát hiện",
   "recordings": {
-    "documentTitle": "Bản ghi - Frigate"
+    "documentTitle": "Bản ghi - HighOnSwift"
   },
   "events": {
     "aria": "Chọn sự kiện",
@@ -24,7 +24,7 @@
     "detection": "Không có phát hiện nào để xem xét",
     "motion": "Không tìm thấy dữ liệu chuyển động"
   },
-  "documentTitle": "Xem lại - Frigate",
+  "documentTitle": "Xem lại - HighOnSwift",
   "calendarFilter": {
     "last24Hours": "24 giờ qua"
   },

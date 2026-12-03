@@ -59,7 +59,7 @@
     },
     "ago": "Преди {{timeAgo}}",
     "untilForTime": "До {{time}}",
-    "untilForRestart": "Докато Frigate рестартира.",
+    "untilForRestart": "Докато HighOnSwift рестартира.",
     "untilRestart": "До рестарт",
     "mo": "{{time}}мес",
     "m": "{{time}}м",

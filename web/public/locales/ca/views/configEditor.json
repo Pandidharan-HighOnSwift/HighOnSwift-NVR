@@ -1,5 +1,5 @@
 {
-  "documentTitle": "Editor de Configuració - Frigate",
+  "documentTitle": "Editor de Configuració - HighOnSwift",
   "configEditor": "Editor de configuració",
   "copyConfig": "Copiar configuració",
   "saveAndRestart": "Desa i reinicia",
@@ -14,5 +14,5 @@
   },
   "confirm": "Sortir sense desar?",
   "safeConfigEditor": "Editor de Configuració (Mode Segur)",
-  "safeModeDescription": "Frigate està en mode segur a causa d'un error de validació de la configuració."
+  "safeModeDescription": "HighOnSwift està en mode segur a causa d'un error de validació de la configuració."
 }

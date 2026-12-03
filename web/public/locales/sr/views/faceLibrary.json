@@ -10,7 +10,7 @@
     "timestamp": "Временска ознака",
     "unknown": "Непознато"
   },
-  "documentTitle": "Библиотека лица - Frigate",
+  "documentTitle": "Библиотека лица - HighOnSwift",
   "uploadFaceImage": {
     "title": "Отпреми слику лица",
     "desc": "Отпремите слику за скенирање лица и укључивање за: {{pageToggle}}"

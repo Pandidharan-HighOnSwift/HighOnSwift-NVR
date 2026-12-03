@@ -1,5 +1,5 @@
 {
-    "documentTitle": "Bewegungssuche - Frigate",
+    "documentTitle": "Bewegungssuche - HighOnSwift",
     "title": "Bewegungssuche",
     "description": "Zeichnen Sie ein Polygon, um den gewünschten Bereich zu definieren, und geben Sie einen Zeitbereich an, um innerhalb dieses Bereichs nach Bewegungsänderungen zu suchen.",
     "selectCamera": "Die Bewegungssuche wird geladen",

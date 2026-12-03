@@ -738,7 +738,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
             content=(
                 {
                     "success": False,
-                    "message": "Could not write config file, be sure that Frigate has write permission on the config file.",
+                    "message": "Could not write config file, be sure that HighOnSwift has write permission on the config file.",
                 }
             ),
             status_code=400,
@@ -753,7 +753,7 @@ def config_save(save_option: str, body: Any = Body(media_type="text/plain")):
                 content=(
                     {
                         "success": True,
-                        "message": "Config successfully saved, unable to restart Frigate",
+                        "message": "Config successfully saved, unable to restart HighOnSwift",
                     }
                 ),
                 status_code=200,
@@ -1425,7 +1425,7 @@ def restart():
             content=(
                 {
                     "success": False,
-                    "message": "Unable to restart Frigate.",
+                    "message": "Unable to restart HighOnSwift.",
                 }
             ),
             status_code=500,

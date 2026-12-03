@@ -1,7 +1,7 @@
 {
   "documentTitle": {
-    "default": "Uživo - Frigate",
-    "withCamera": "{{camera}} - Uživo - Frigate"
+    "default": "Uživo - HighOnSwift",
+    "withCamera": "{{camera}} - Uživo - HighOnSwift"
   },
   "lowBandwidthMode": "Nizopojasni režim",
   "twoWayTalk": {
@@ -174,7 +174,7 @@
   },
   "noCameras": {
     "title": "Nema konfiguriranih kamera",
-    "description": "Počnite tako što ćete povezati kameru s Frigate.",
+    "description": "Počnite tako što ćete povezati kameru s HighOnSwift.",
     "buttonText": "Dodaj kameru",
     "restricted": {
       "title": "Nema dostupnih kamera",
@@ -182,7 +182,7 @@
     },
     "default": {
       "title": "Nema konfiguriranih kamera",
-      "description": "Počnite tako što ćete povezati kameru s Frigate.",
+      "description": "Počnite tako što ćete povezati kameru s HighOnSwift.",
       "buttonText": "Dodaj kameru"
     },
     "group": {

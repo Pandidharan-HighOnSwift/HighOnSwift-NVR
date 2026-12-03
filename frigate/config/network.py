@@ -11,7 +11,7 @@ class IPv6Config(FrigateBaseModel):
     enabled: bool = Field(
         default=False,
         title="Enable IPv6",
-        description="Enable IPv6 support for Frigate services (API and UI) where applicable.",
+        description="Enable IPv6 support for HighOnSwift services (API and UI) where applicable.",
     )
 
 
@@ -19,12 +19,12 @@ class ListenConfig(FrigateBaseModel):
     internal: int | str = Field(
         default=5000,
         title="Internal port",
-        description="Internal listening port for Frigate (default 5000).",
+        description="Internal listening port for HighOnSwift (default 5000).",
     )
     external: int | str = Field(
         default=8971,
         title="External port",
-        description="External listening port for Frigate (default 8971).",
+        description="External listening port for HighOnSwift (default 8971).",
     )
 
     # Runs before pydantic coerces a bool to an int port, which
@@ -54,7 +54,7 @@ class NetworkingConfig(FrigateBaseModel):
     ipv6: IPv6Config = Field(
         default_factory=IPv6Config,
         title="IPv6 configuration",
-        description="IPv6-specific settings for Frigate network services.",
+        description="IPv6-specific settings for HighOnSwift network services.",
     )
     listen: ListenConfig = Field(
         default_factory=ListenConfig,

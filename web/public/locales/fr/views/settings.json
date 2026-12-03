@@ -1,21 +1,21 @@
 {
   "documentTitle": {
-    "default": "Paramètres - Frigate",
-    "authentication": "Paramètres d'authentification - Frigate",
-    "motionTuner": "Réglage de la détection de mouvement - Frigate",
-    "general": "Paramètres de l'interface - Frigate",
-    "masksAndZones": "Éditeur de masques et de zones - Frigate",
-    "object": "Débogage - Frigate",
-    "frigatePlus": "Paramètres Frigate+ - Frigate",
-    "notifications": "Paramètres de notification - Frigate",
-    "enrichments": "Paramètres d'enrichissements - Frigate",
-    "cameraManagement": "Gestion des caméras - Frigate",
-    "cameraReview": "Paramètres des activités caméra - Frigate",
-    "globalConfig": "Configuration globale - Frigate",
-    "cameraConfig": "Configuration de la caméra - Frigate",
-    "maintenance": "Maintenance - Frigate",
-    "profiles": "Profils - Frigate",
-    "detectorsAndModel": "Détecteurs et modèle - Frigate"
+    "default": "Paramètres - HighOnSwift",
+    "authentication": "Paramètres d'authentification - HighOnSwift",
+    "motionTuner": "Réglage de la détection de mouvement - HighOnSwift",
+    "general": "Paramètres de l'interface - HighOnSwift",
+    "masksAndZones": "Éditeur de masques et de zones - HighOnSwift",
+    "object": "Débogage - HighOnSwift",
+    "frigatePlus": "Paramètres Frigate+ - HighOnSwift",
+    "notifications": "Paramètres de notification - HighOnSwift",
+    "enrichments": "Paramètres d'enrichissements - HighOnSwift",
+    "cameraManagement": "Gestion des caméras - HighOnSwift",
+    "cameraReview": "Paramètres des activités caméra - HighOnSwift",
+    "globalConfig": "Configuration globale - HighOnSwift",
+    "cameraConfig": "Configuration de la caméra - HighOnSwift",
+    "maintenance": "Maintenance - HighOnSwift",
+    "profiles": "Profils - HighOnSwift",
+    "detectorsAndModel": "Détecteurs et modèle - HighOnSwift"
   },
   "menu": {
     "ui": "Interface utilisateur",
@@ -168,7 +168,7 @@
     },
     "toast": {
       "success": {
-        "registered": "Inscription réussie aux notifications. Le redémarrage de Frigate est nécessaire avant l'envoi de toute notification (y compris une notification de test).",
+        "registered": "Inscription réussie aux notifications. Le redémarrage de HighOnSwift est nécessaire avant l'envoi de toute notification (y compris une notification de test).",
         "settingSaved": "Les paramètres de notification ont été enregistrés."
       },
       "error": {
@@ -178,10 +178,10 @@
     "cancelSuspension": "Annuler la suspension",
     "notificationSettings": {
       "title": "Paramètres de notification",
-      "desc": "Frigate peut envoyer nativement des notifications push à votre appareil lorsqu'il est exécuté dans le navigateur ou installé en tant que PWA."
+      "desc": "HighOnSwift peut envoyer nativement des notifications push à votre appareil lorsqu'il est exécuté dans le navigateur ou installé en tant que PWA."
     },
     "notificationUnavailable": {
-      "desc": "Les notifications push Web nécessitent un contexte sécurisé (<code>https://…</code>). Il s'agit d'une limitation du navigateur. Accédez à Frigate en toute sécurité pour utiliser les notifications."
+      "desc": "Les notifications push Web nécessitent un contexte sécurisé (<code>https://…</code>). Il s'agit d'une limitation du navigateur. Accédez à HighOnSwift en toute sécurité pour utiliser les notifications."
     },
     "globalSettings": {
       "title": "Paramètres globaux",
@@ -241,7 +241,7 @@
       }
     },
     "toast": {
-      "success": "Les paramètres de Frigate+ ont été enregistrés. Redémarrez Frigate pour appliquer les modifications.",
+      "success": "Les paramètres de Frigate+ ont été enregistrés. Redémarrez HighOnSwift pour appliquer les modifications.",
       "error": "Échec de l'enregistrement des modifications de configuration : {{errorMessage}}"
     },
     "restart_required": "Redémarrage requis (modèle Frigate+ changé)",
@@ -316,7 +316,7 @@
       }
     },
     "zones": {
-      "documentTitle": "Modifier la zone - Frigate",
+      "documentTitle": "Modifier la zone - HighOnSwift",
       "desc": {
         "title": "Les zones vous permettent de définir une zone spécifique de l'image afin de déterminer si un objet s'y trouve.",
         "documentation": "Documentation"
@@ -370,7 +370,7 @@
     },
     "motionMasks": {
       "label": "Masque de mouvement",
-      "documentTitle": "Modifier le masque de mouvement - Frigate",
+      "documentTitle": "Modifier le masque de mouvement - HighOnSwift",
       "context": {
         "title": "Les masques de mouvement servent à empêcher les mouvements indésirables de déclencher la détection (par exemple : branches d'arbres, horodatage des caméras). Ils doivent être utilisés <em>avec parcimonie</em>, car un surmasquage complique le suivi des objets."
       },
@@ -418,7 +418,7 @@
       "point_many": "{{count}} points",
       "point_other": "{{count}} points",
       "add": "Ajouter un masque d'objet",
-      "documentTitle": "Modifier le masque d'objet - Frigate",
+      "documentTitle": "Modifier le masque d'objet - HighOnSwift",
       "context": "Les masques de filtrage d'objets sont utilisés pour filtrer les faux positifs pour un type d'objet donné en fonction de l'emplacement."
     },
     "filter": {
@@ -444,7 +444,7 @@
     "title": "Réglage de la détection de mouvement",
     "desc": {
       "documentation": "Lisez le guide de réglage de mouvement",
-      "title": "Frigate utilise la détection de mouvement comme première ligne de contrôle pour voir s'il se passe quelque chose dans l'image qui mérite d'être vérifié avec la détection d'objets."
+      "title": "HighOnSwift utilise la détection de mouvement comme première ligne de contrôle pour voir s'il se passe quelque chose dans l'image qui mérite d'être vérifié avec la détection d'objets."
     },
     "Threshold": {
       "title": "Seuil",
@@ -506,7 +506,7 @@
     },
     "noObjects": "Aucun objet",
     "title": "Débogage",
-    "detectorDesc": "Frigate utilise vos détecteurs ({{detectors}}) pour détecter les objets dans le flux vidéo de votre caméra.",
+    "detectorDesc": "HighOnSwift utilise vos détecteurs ({{detectors}}) pour détecter les objets dans le flux vidéo de votre caméra.",
     "desc": "La vue de débogage affiche en temps réel les objets suivis et leurs statistiques. La liste des objets affiche un résumé différé des objets détectés.",
     "paths": {
       "title": "Trajets",
@@ -526,7 +526,7 @@
     "title": "Utilisateurs",
     "management": {
       "title": "Gestion des utilisateurs",
-      "desc": "Gérez les comptes utilisateurs de cette instance Frigate."
+      "desc": "Gérez les comptes utilisateurs de cette instance HighOnSwift."
     },
     "addUser": "Ajouter un utilisateur",
     "updatePassword": "Réinitialiser le mot de passe",
@@ -622,7 +622,7 @@
       },
       "createUser": {
         "title": "Créer un nouvel utilisateur",
-        "desc": "Ajoutez un nouveau compte utilisateur et spécifiez un rôle pour accéder aux zones de l'interface utilisateur Frigate.",
+        "desc": "Ajoutez un nouveau compte utilisateur et spécifiez un rôle pour accéder aux zones de l'interface utilisateur HighOnSwift.",
         "usernameOnlyInclude": "Le nom d'utilisateur ne peut inclure que des lettres, des chiffres, des points (.) ou des traits de soulignement (_).",
         "confirmPassword": "Veuillez confirmer votre mot de passe"
       }
@@ -658,7 +658,7 @@
         },
         "label": "Taille du modèle"
       },
-      "desc": "La recherche sémantique de Frigate permet de retrouver des objets suivis au sein de vos activités en utilisant l'image elle-même, une description personnalisée ou une description générée automatiquement."
+      "desc": "La recherche sémantique de HighOnSwift permet de retrouver des objets suivis au sein de vos activités en utilisant l'image elle-même, une description personnalisée ou une description générée automatiquement."
     },
     "unsavedChanges": "Modifications non enregistrées des paramètres d'enrichissements",
     "faceRecognition": {
@@ -675,15 +675,15 @@
           "desc": "Utiliser <em>grand</em> emploie un modèle d'embedding facial ArcFace et s'exécutera automatiquement sur le GPU si disponible."
         }
       },
-      "desc": "La reconnaissance faciale permet à Frigate d'identifier les individus par leur nom. Dès qu'un visage est reconnu, Frigate associe ce nom comme sous-étiquette à l'événement. Ces informations sont ensuite intégrées dans l'interface utilisateur, les options de filtrage et les notifications."
+      "desc": "La reconnaissance faciale permet à HighOnSwift d'identifier les individus par leur nom. Dès qu'un visage est reconnu, HighOnSwift associe ce nom comme sous-étiquette à l'événement. Ces informations sont ensuite intégrées dans l'interface utilisateur, les options de filtrage et les notifications."
     },
     "licensePlateRecognition": {
       "title": "Reconnaissance des plaques d'immatriculation",
-      "desc": "Frigate identifie les plaques d'immatriculation des véhicules et peut automatiquement insérer les caractères détectés dans le champ recognized_license_plate. Il est également capable d'assigner un nom familier comme sous-étiquette aux objets de type \"voiture\". Par exemple, cette fonction est souvent utilisée pour lire les plaques des véhicules empruntant une allée ou une rue."
+      "desc": "HighOnSwift identifie les plaques d'immatriculation des véhicules et peut automatiquement insérer les caractères détectés dans le champ recognized_license_plate. Il est également capable d'assigner un nom familier comme sous-étiquette aux objets de type \"voiture\". Par exemple, cette fonction est souvent utilisée pour lire les plaques des véhicules empruntant une allée ou une rue."
     },
     "toast": {
       "error": "Échec de l'enregistrement des modifications de configuration : {{errorMessage}}",
-      "success": "Les paramètres d'enrichissements ont été enregistrés. Redémarrez Frigate pour appliquer vos modifications."
+      "success": "Les paramètres d'enrichissements ont été enregistrés. Redémarrez HighOnSwift pour appliquer vos modifications."
     },
     "restart_required": "Redémarrage nécessaire (paramètres d'enrichissements modifiés)"
   },
@@ -767,7 +767,7 @@
         },
         "actions": {
           "title": "Actions",
-          "desc": "Par défaut, Frigate envoie un message MQTT pour tous les déclencheurs. Les sous-étiquettes ajoutent le nom du déclencheur à l'étiquette de l'objet. Les attributs sont des métadonnées recherchables stockées séparément dans les métadonnées de l'objet suivi.",
+          "desc": "Par défaut, HighOnSwift envoie un message MQTT pour tous les déclencheurs. Les sous-étiquettes ajoutent le nom du déclencheur à l'étiquette de l'objet. Les attributs sont des métadonnées recherchables stockées séparément dans les métadonnées de l'objet suivi.",
           "error": {
             "min": "Au moins une action doit être sélectionnée."
           }
@@ -810,7 +810,7 @@
   "roles": {
     "management": {
       "title": "Gestion des rôles Observateur",
-      "desc": "Gérer les rôles Observateur personnalisés et leurs permissions d'accès aux caméras pour cette instance de Frigate."
+      "desc": "Gérer les rôles Observateur personnalisés et leurs permissions d'accès aux caméras pour cette instance de HighOnSwift."
     },
     "addRole": "Ajouter un rôle",
     "table": {
@@ -871,7 +871,7 @@
   },
   "cameraWizard": {
     "title": "Ajouter une caméra",
-    "description": "Suivez les étapes ci-dessous pour ajouter une nouvelle caméra à votre installation Frigate.",
+    "description": "Suivez les étapes ci-dessous pour ajouter une nouvelle caméra à votre installation HighOnSwift.",
     "steps": {
       "nameAndConnection": "Nom et connexion",
       "streamConfiguration": "Configuration du flux",
@@ -1028,7 +1028,7 @@
       "estimatedBandwidth": "Bande passante estimée",
       "roles": "Rôles",
       "ffmpegModule": "Utiliser le mode de compatibilité du flux",
-      "ffmpegModuleDescription": "Si le flux ne se charge pas après plusieurs tentatives, essayez d'activer cette option. Lorsqu'elle est activée, Frigate utilisera le module ffmpeg avec go2rtc. Cela peut offrir une meilleure compatibilité avec certains flux de caméra.",
+      "ffmpegModuleDescription": "Si le flux ne se charge pas après plusieurs tentatives, essayez d'activer cette option. Lorsqu'elle est activée, HighOnSwift utilisera le module ffmpeg avec go2rtc. Cela peut offrir une meilleure compatibilité avec certains flux de caméra.",
       "none": "Aucun",
       "error": "Erreur",
       "streamValidated": "Flux {{number}} validé avec succès",
@@ -1066,7 +1066,7 @@
     "backToSettings": "Retour aux paramètres de la caméra",
     "streams": {
       "title": "Activer / désactiver les caméras",
-      "enableSuccess": "Activer {{cameraName}} dans la configuration. Redémarrer Frigate pour appliquer les changements."
+      "enableSuccess": "Activer {{cameraName}} dans la configuration. Redémarrer HighOnSwift pour appliquer les changements."
     },
     "cameraConfig": {
       "add": "Ajouter une caméra",
@@ -1156,7 +1156,7 @@
       },
       "toast": {
         "success": "Paramètres copiés vers {{cameraName}}",
-        "successWithRestart": "Paramètres copiés vers {{cameraName}}. Redémarrez Frigate afin d'appliquer tous les changements.",
+        "successWithRestart": "Paramètres copiés vers {{cameraName}}. Redémarrez HighOnSwift afin d'appliquer tous les changements.",
         "successMulti_one": "Paramètres copiés vers {{count}} caméra",
         "successMulti_many": "Paramètres copiés vers {{count}} caméras",
         "successMulti_other": "Paramètres copiés vers {{count}} caméras"
@@ -1175,13 +1175,13 @@
     },
     "review": {
       "title": "Activités",
-      "desc": "Active ou désactive temporairement les alertes et les détections pour cette caméra jusqu'au redémarrage de Frigate. Lorsque cette option est désactivée, aucune activité nouvelle n'est générée. ",
+      "desc": "Active ou désactive temporairement les alertes et les détections pour cette caméra jusqu'au redémarrage de HighOnSwift. Lorsque cette option est désactivée, aucune activité nouvelle n'est générée. ",
       "alerts": "Alertes ",
       "detections": "Détections "
     },
     "reviewClassification": {
       "title": "Classification des activités",
-      "desc": "Frigate classe les activités en deux catégories : \"Alertes\" et \"Détections\". Par défaut, les objets de type <em>personne</em> et <em>voiture</em> sont considérés comme des \"Alertes\". Vous pouvez affiner cette classification en définissant des zones spécifiques pour chaque objet.",
+      "desc": "HighOnSwift classe les activités en deux catégories : \"Alertes\" et \"Détections\". Par défaut, les objets de type <em>personne</em> et <em>voiture</em> sont considérés comme des \"Alertes\". Vous pouvez affiner cette classification en définissant des zones spécifiques pour chaque objet.",
       "noDefinedZones": "Aucune zone n'est définie pour cette caméra.",
       "objectAlertsTips": "Sur la caméra {{cameraName}}, tous les objets {{alertsLabels}} apparaîtront en tant qu'\"Alertes\".",
       "zoneObjectAlertsTips": "Sur la caméra {{cameraName}}, tous les objets {{alertsLabels}} détectés dans la zone {{zone}} apparaîtront en tant qu'\"Alertes\".",
@@ -1196,7 +1196,7 @@
       "selectDetectionsZones": "Sélectionner les zones pour les détections",
       "limitDetections": "Limiter les détections à des zones spécifiques",
       "toast": {
-        "success": "La configuration de la classification des activités a été enregistrée. Redémarrez Frigate pour appliquer les modifications."
+        "success": "La configuration de la classification des activités a été enregistrée. Redémarrez HighOnSwift pour appliquer les modifications."
       }
     }
   },

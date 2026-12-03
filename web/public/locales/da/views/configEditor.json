@@ -1,11 +1,11 @@
 {
-  "documentTitle": "Konfigurationsstyring - Frigate",
+  "documentTitle": "Konfigurationsstyring - HighOnSwift",
   "copyConfig": "Kopiér konfiguration",
   "saveAndRestart": "Gem & Genstart",
   "saveOnly": "Kun gem",
   "configEditor": "Konfigurationsværktøj",
   "safeConfigEditor": "Konfigurationsværktøj (Sikker tilstand)",
-  "safeModeDescription": "Frigate er i sikker tilstand på grund af valideringsfejl af konfigurationen.",
+  "safeModeDescription": "HighOnSwift er i sikker tilstand på grund af valideringsfejl af konfigurationen.",
   "confirm": "Afslut uden at gemme?",
   "toast": {
     "success": {

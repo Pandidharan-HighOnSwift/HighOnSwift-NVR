@@ -1,16 +1,16 @@
 {
   "documentTitle": {
-    "cameras": "Статыстыка камер - Frigate",
-    "storage": "Статыстыка сховішча - Frigate",
-    "general": "Агульная статыстыка - Frigate",
-    "enrichments": "Статыстыка ўзбагачэнняў - Frigate",
+    "cameras": "Статыстыка камер - HighOnSwift",
+    "storage": "Статыстыка сховішча - HighOnSwift",
+    "general": "Агульная статыстыка - HighOnSwift",
+    "enrichments": "Статыстыка ўзбагачэнняў - HighOnSwift",
     "logs": {
-      "frigate": "Журналы Frigate - Frigate",
-      "go2rtc": "Журналы go2rtc - Frigate",
-      "nginx": "Журналы Nginx - Frigate",
-      "websocket": "Журналы паведамленняў - Frigate"
+      "frigate": "Журналы HighOnSwift - HighOnSwift",
+      "go2rtc": "Журналы go2rtc - HighOnSwift",
+      "nginx": "Журналы Nginx - HighOnSwift",
+      "websocket": "Журналы паведамленняў - HighOnSwift"
     },
-    "health": "Стан - Frigate"
+    "health": "Стан - HighOnSwift"
   },
   "title": "Сістэма",
   "metrics": "Сістэмныя метрыкі",
@@ -128,7 +128,7 @@
     "overview": "Агляд",
     "recordings": {
       "title": "Запісы",
-      "tips": "Гэта значэнне паказвае агульны аб'ём сховішча, заняты запісамі ў базе даных Frigate. Frigate не адсочвае месца, занятае ўсімі файламі на дыску.",
+      "tips": "Гэта значэнне паказвае агульны аб'ём сховішча, заняты запісамі ў базе даных HighOnSwift. HighOnSwift не адсочвае месца, занятае ўсімі файламі на дыску.",
       "earliestRecording": "Самы ранні даступны запіс:"
     },
     "shm": {
@@ -148,7 +148,7 @@
       "bandwidth": "Паласа прапускання",
       "unused": {
         "title": "Нявыкарыстана",
-        "tips": "Гэта значэнне можа недакладна адлюстроўваць вольнае месца, даступнае Frigate, калі на дыску ёсць іншыя файлы акрамя запісаў Frigate. Frigate не адсочвае месца па-за сваімі запісамі."
+        "tips": "Гэта значэнне можа недакладна адлюстроўваць вольнае месца, даступнае HighOnSwift, калі на дыску ёсць іншыя файлы акрамя запісаў HighOnSwift. HighOnSwift не адсочвае месца па-за сваімі запісамі."
       },
       "subStream": {
         "information": "Звесткі пра сховішча дадатковай плыні",
@@ -281,7 +281,7 @@
     "title": "Стан",
     "notices": {
       "title": "Заўвагі",
-      "empty": "Ваша ўсталёўка Frigate у парадку",
+      "empty": "Ваша ўсталёўка HighOnSwift у парадку",
       "openSettings": "Адкрыць налады",
       "openLink": "Адкрыць спасылку",
       "noMatches": "Няма заўваг, якія адпавядаюць фільтру",
@@ -302,7 +302,7 @@
         "update_available": "Даступная Frigate {{version}}",
         "ffmpeg_high_cpu": "Высокае выкарыстанне CPU працэсам FFmpeg ({{cpu}}% у сярэднім)",
         "detect_high_cpu": "Высокае выкарыстанне CPU дэтэктаваннем ({{cpu}}% у сярэднім)",
-        "object_processing_behind": "Апрацоўка аб'ектаў пад адсочваннем не паспявала, таму кадры камеры адкідаліся. Праверце выкарыстанне CPU, а таксама ці не пакідаюць Frigate занадта мала CPU абмежаванні або замацоўванне працэсара на кантэйнеры ці віртуальнай машыне"
+        "object_processing_behind": "Апрацоўка аб'ектаў пад адсочваннем не паспявала, таму кадры камеры адкідаліся. Праверце выкарыстанне CPU, а таксама ці не пакідаюць HighOnSwift занадта мала CPU абмежаванні або замацоўванне працэсара на кантэйнеры ці віртуальнай машыне"
       },
       "streamPrefix": "Плынь {{index}}: {{message}}",
       "streamPrefixRestream": "Плынь {{index}} (праз go2rtc): {{message}}",
@@ -339,7 +339,7 @@
       "nothingConfigured": "Нічога не наладжана",
       "allCameras": "Усе камеры",
       "probeUnavailable": "Выяўленне абсталявання недаступнае",
-      "justStarted": "Frigate толькі што запусціўся",
+      "justStarted": "HighOnSwift толькі што запусціўся",
       "deviceNotFound": "{{devices}} не знойдзена ў гэтай сістэме",
       "detectorNotRunning": "Працэс дэтэктара не запушчаны",
       "inferenceVerySlow": "Вывядзенне вельмі павольнае ({{speed}} мс)",

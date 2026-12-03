@@ -5,7 +5,7 @@
       "renameExportFailed": "שינוי שם הייצוא נכשל: {{errorMessage}}"
     }
   },
-  "documentTitle": "ייצוא - Frigate",
+  "documentTitle": "ייצוא - HighOnSwift",
   "noExports": "לא נמצא יצוא",
   "deleteExport.desc": "האם אתה בטוח שברצונך למחוק את {{exportName}}?",
   "editExport": {

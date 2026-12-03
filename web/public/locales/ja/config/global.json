@@ -1,11 +1,11 @@
 {
     "safe_mode": {
         "label": "セーフモード",
-        "description": "有効にすると、トラブルシューティングのため機能を制限したセーフモードでFrigateを起動します。"
+        "description": "有効にすると、トラブルシューティングのため機能を制限したセーフモードでHighOnSwiftを起動します。"
     },
     "environment_vars": {
         "label": "環境変数",
-        "description": "Home Assistant OS の Frigate プロセスに設定する環境変数のキー/値ペア。HAOS をご利用でない場合は、代わりに Docker の環境変数設定を使用してください。"
+        "description": "Home Assistant OS の HighOnSwift プロセスに設定する環境変数のキー/値ペア。HAOS をご利用でない場合は、代わりに Docker の環境変数設定を使用してください。"
     },
     "audio": {
         "label": "音声検知",
@@ -59,7 +59,7 @@
         "label": "認証",
         "enabled": {
             "label": "認証を有効化",
-            "description": "Frigate UI でネイティブ認証を有効にする。"
+            "description": "HighOnSwift UI でネイティブ認証を有効にする。"
         },
         "reset_admin_password": {
             "label": "adminパスワードをリセット",
@@ -181,10 +181,10 @@
     },
     "database": {
         "label": "データベース",
-        "description": "Frigateが追跡対象や録画メタデータを保存するために使用するSQLiteデータベースの設定。",
+        "description": "HighOnSwiftが追跡対象や録画メタデータを保存するために使用するSQLiteデータベースの設定。",
         "path": {
             "label": "データベースパス",
-            "description": "FrigateのSQLiteデータベースファイルが保存されるファイルシステムパス。"
+            "description": "HighOnSwiftのSQLiteデータベースファイルが保存されるファイルシステムパス。"
         }
     },
     "detect": {
@@ -268,7 +268,7 @@
         },
         "topic_prefix": {
             "label": "トピックプレフィックス",
-            "description": "Frigate の全 MQTT トピックに付与するプレフィックス。複数インスタンスを起動する場合は重複しないようにします。"
+            "description": "HighOnSwift の全 MQTT トピックに付与するプレフィックス。複数インスタンスを起動する場合は重複しないようにします。"
         },
         "client_id": {
             "label": "クライアント ID",
@@ -336,7 +336,7 @@
         },
         "version_check": {
             "label": "バージョンチェック",
-            "description": "新しい Frigate のバージョンが利用可能かを外部にチェックする機能を有効にします。"
+            "description": "新しい HighOnSwift のバージョンが利用可能かを外部にチェックする機能を有効にします。"
         }
     },
     "notifications": {
@@ -361,13 +361,13 @@
     },
     "networking": {
         "label": "ネットワーキング",
-        "description": "Frigate エンドポイントの IPv6 有効化など、ネットワーク関連の設定。",
+        "description": "HighOnSwift エンドポイントの IPv6 有効化など、ネットワーク関連の設定。",
         "ipv6": {
             "label": "IPv6 設定",
-            "description": "Frigate ネットワークサービス向けの IPv6 固有設定。",
+            "description": "HighOnSwift ネットワークサービス向けの IPv6 固有設定。",
             "enabled": {
                 "label": "IPv6 を有効化",
-                "description": "適用可能な Frigate サービス（API および UI）で IPv6 サポートを有効にします。"
+                "description": "適用可能な HighOnSwift サービス（API および UI）で IPv6 サポートを有効にします。"
             }
         },
         "listen": {
@@ -375,20 +375,20 @@
             "description": "内部・外部の待ち受けポートの設定。上級者向け。多くの場合 Docker compose ファイルの ports セクションを変更することを推奨します。",
             "internal": {
                 "label": "内部ポート",
-                "description": "Frigate の内部待ち受けポート（デフォルト 5000）。"
+                "description": "HighOnSwift の内部待ち受けポート（デフォルト 5000）。"
             },
             "external": {
                 "label": "外部ポート",
-                "description": "Frigate の外部待ち受けポート（デフォルト 8971）。"
+                "description": "HighOnSwift の外部待ち受けポート（デフォルト 8971）。"
             }
         }
     },
     "proxy": {
         "label": "プロキシ",
-        "description": "認証済みユーザーヘッダーを渡すリバースプロキシの背後で Frigate を運用する際の設定。",
+        "description": "認証済みユーザーヘッダーを渡すリバースプロキシの背後で HighOnSwift を運用する際の設定。",
         "header_map": {
             "label": "ヘッダーマッピング",
-            "description": "プロキシベース認証のため、受信したプロキシヘッダーを Frigate のユーザー・ロールフィールドにマッピングします。",
+            "description": "プロキシベース認証のため、受信したプロキシヘッダーを HighOnSwift のユーザー・ロールフィールドにマッピングします。",
             "user": {
                 "label": "ユーザーヘッダー",
                 "description": "上流プロキシから提供される認証済みユーザー名を含むヘッダー。"
@@ -399,7 +399,7 @@
             },
             "role_map": {
                 "label": "ロールマッピング",
-                "description": "上流のグループ値を Frigate のロールにマッピングします（例: admin グループを admin ロールに）。"
+                "description": "上流のグループ値を HighOnSwift のロールにマッピングします（例: admin グループを admin ロールに）。"
             }
         },
         "logout_url": {
@@ -421,10 +421,10 @@
     },
     "tls": {
         "label": "TLS",
-        "description": "Frigate の Web エンドポイント（ポート 8971）の TLS 設定。",
+        "description": "HighOnSwift の Web エンドポイント（ポート 8971）の TLS 設定。",
         "enabled": {
             "label": "TLS を有効化",
-            "description": "設定された TLS ポートで Frigate の Web UI と API の TLS を有効にします。"
+            "description": "設定された TLS ポートで HighOnSwift の Web UI と API の TLS を有効にします。"
         }
     },
     "ui": {
@@ -1397,7 +1397,7 @@
         },
         "ignore_time_mismatch": {
             "label": "時刻差異を無視",
-            "description": "ONVIF 通信時に、カメラと Frigate サーバー間の時刻同期差異を無視します。"
+            "description": "ONVIF 通信時に、カメラと HighOnSwift サーバー間の時刻同期差異を無視します。"
         }
     }
 }

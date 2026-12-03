@@ -1,5 +1,5 @@
 {
-    "documentTitle": "움직임 검색 - Frigate",
+    "documentTitle": "움직임 검색 - HighOnSwift",
     "title": "움직임 검색",
     "description": "다각형을 그려 관심 영역(ROI)을 지정하고, 해당 영역 내에서 움직임 변화를 검색할 시간 범위를 지정하세요.",
     "selectCamera": "움직임 검색을 불러오는 중입니다",

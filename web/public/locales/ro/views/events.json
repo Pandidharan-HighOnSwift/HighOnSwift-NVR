@@ -23,7 +23,7 @@
     "noFoundForTimePeriod": "Niciun eveniment gasit pentru acest interval de timp.",
     "label": "Evenimente"
   },
-  "documentTitle": "Revizuieste - Frigate",
+  "documentTitle": "Revizuieste - HighOnSwift",
   "recordings": {
     "documentTitle": "Inregistrari - frigate",
     "invalidSharedLink": "Nu s-a putut deschide linkul înregistrării cu timestamp din cauza unei erori de parsare.",

@@ -1,13 +1,13 @@
 {
   "restart": {
-    "title": "Er du sikker på, at du vil genstarte Frigate?",
+    "title": "Er du sikker på, at du vil genstarte HighOnSwift?",
     "button": "Genstart",
     "restarting": {
-      "title": "Frigate genstarter",
+      "title": "HighOnSwift genstarter",
       "button": "Gennemtving genindlæsning nu",
       "content": "Denne side genindlæses om {{countdown}} sekunder."
     },
-    "description": "Dette vil kortvarigt stoppe Frigate under genstart."
+    "description": "Dette vil kortvarigt stoppe HighOnSwift under genstart."
   },
   "explore": {
     "plus": {
