@@ -32,3 +32,26 @@ docs/src/components/DockerComposeGenerator/config/ports.ts
 # GenAI review prompt tester local data (frames from real cameras)
 testing-scripts/genai-review-examples/*
 !testing-scripts/genai-review-examples/README.md
+
+# --- HighOnSwift-NVR Local Dev & Planning ---
+.claude/
+
+# --- Secrets, mTLS Certificates & Local Env ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+certs/
+
+# --- Local Edge Sidecar State, Models & Test Media ---
+edge-sidecars/**/data/
+edge-sidecars/**/*.db
+edge-sidecars/**/*.db-wal
+edge-sidecars/**/*.db-shm
+*.hef
+*.dfp
+*.har
+*.onnx
+test-videos/

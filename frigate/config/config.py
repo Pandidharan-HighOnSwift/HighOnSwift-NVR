@@ -562,6 +562,11 @@ class FrigateConfig(FrigateBaseModel):
         title="Safe mode",
         description="When enabled, start HighOnSwift in safe mode with reduced features for troubleshooting.",
     )
+    highonswift_strict_commercial: bool = Field(
+        default=True,
+        title="Strict commercial licensing",
+        description="Reject Frigate+, Jina semantic search models, and on-device face recognition, which are not cleared for commercial use on Edge hardware.",
+    )
 
     # Fields that install global state should be defined first, so that their validators run first.
     environment_vars: EnvVars = Field(
@@ -1042,6 +1047,51 @@ class FrigateConfig(FrigateBaseModel):
         )
         return default
 
+    def _verify_commercial_licensing(self) -> None:
+        """Reject features that are not cleared for commercial Edge deployments.
+
+        Runs before models are loaded so a Frigate+ model is never downloaded.
+        """
+        # the fallback safe mode config has no cameras and must always load
+        if not self.highonswift_strict_commercial or (
+            self.safe_mode and not self.cameras
+        ):
+            return
+
+        opt_out = "Remove it, or set highonswift_strict_commercial to false for non-commercial use."
+
+        if (
+            os.environ.get("PLUS_API_KEY")
+            or "PLUS_API_KEY" in self.environment_vars
+            or self.plus_api.is_active()
+        ):
+            raise ValueError(
+                f"Frigate+ is not allowed, but a PLUS_API_KEY is configured. {opt_out}"
+            )
+
+        for model in self.models:
+            if model.path and model.path.startswith("plus://"):
+                raise ValueError(
+                    f"Frigate+ is not allowed, but a model uses the path '{model.path}'. {opt_out}"
+                )
+
+        # only a GenAI provider may supply embeddings, every built-in model is Jina
+        search_model = self.semantic_search.model
+
+        if self.semantic_search.enabled and (
+            isinstance(search_model, SemanticSearchModelEnum)
+            or search_model not in self.genai
+        ):
+            name = getattr(search_model, "value", search_model)
+            raise ValueError(
+                f"semantic_search cannot be enabled with the model '{name}'. Built-in Jina models are not allowed; set semantic_search.model to a GenAI provider with the embeddings role, or disable semantic_search."
+            )
+
+        if self.face_recognition.enabled:
+            raise ValueError(
+                f"On-device face_recognition is not allowed on Edge hardware. {opt_out}"
+            )
+
     @model_validator(mode="after")
     def post_validation(self, info: ValidationInfo) -> Self:
         # Load plus api from context, if possible.
@@ -1052,6 +1102,8 @@ class FrigateConfig(FrigateBaseModel):
         # Ensure self._plus_api is set, if no explicit value is provided.
         if self._plus_api is None:
             self._plus_api = PlusApi()
+
+        self._verify_commercial_licensing()
 
         # set notifications state
         self.notifications.enabled_in_config = self.notifications.enabled
