@@ -1,0 +1,67 @@
+# Minimal headless configuration for a HighOnSwift Edge Box.
+# Copy to /opt/highonswift/config/config.yml, used by docker-compose.edge.yml.
+
+mqtt:
+  enabled: false
+
+# kept on the OS SSD, apart from the recordings drive
+database:
+  path: /db/frigate.db
+
+ui:
+  timezone: UTC
+
+ffmpeg:
+  # Intel Quick Sync through VAAPI
+  hwaccel_args: preset-vaapi
+
+# YOLOX-s (Apache-2.0), shipped in the image. This runs it with ONNX Runtime;
+# boxes with a Hailo-8 or MemryX MX3 replace this section with their NPU model.
+models:
+  - devices:
+      - onnx
+    model_type: yolox
+    width: 640
+    height: 640
+    input_tensor: nchw
+    input_pixel_format: bgr
+    input_dtype: float_denorm
+    path: /yolox-model/yolox_s.onnx
+    labelmap_path: /labelmap/coco-80.txt
+
+detect:
+  enabled: true
+  width: 1280
+  height: 720
+  fps: 5
+
+objects:
+  track:
+    - person
+    - car
+
+record:
+  enabled: true
+  # keep footage that contains motion for 30 days
+  motion:
+    days: 30
+
+semantic_search:
+  enabled: false
+
+face_recognition:
+  enabled: false
+
+# Add cameras here, for example:
+#
+# cameras:
+#   gate:
+#     ffmpeg:
+#       inputs:
+#         - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@192.168.1.10:554/stream
+#           roles:
+#             - detect
+#             - record
+cameras: {}
+
+version: 0.19-0

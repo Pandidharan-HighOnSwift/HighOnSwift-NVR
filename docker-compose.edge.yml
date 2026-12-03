@@ -1,0 +1,72 @@
+# Headless production profile for HighOnSwift Edge Boxes (Intel N100 with a
+# Hailo-8 or MemryX MX3 accelerator).
+#
+# Always name this file explicitly, so the local development override is not
+# merged in:
+#
+#   make version
+#   docker compose -f docker-compose.edge.yml up -d --build
+#
+# Host preparation:
+#   - The surveillance HDD must be mounted at /mnt/surveillance-hdd before the
+#     stack starts. Otherwise Docker creates the folders on the SSD and records
+#     there.
+#   - Copy config/edge.example.yml to /opt/highonswift/config/config.yml.
+#   - The containers run as uid 1000 by default, so that user needs write access
+#     to the host folders below.
+#
+# Optional settings, from the shell or an .env file:
+#   NPU_DEVICE  /dev/hailo0 (Hailo-8) or /dev/memx0 (MemryX MX3). MemryX also
+#               needs the mxa-manager socket from the host.
+#   RENDER_GID  Output of: getent group render | cut -d: -f3
+name: highonswift-edge
+
+services:
+  frigate:
+    container_name: highonswift-nvr
+    image: ${HIGHONSWIFT_IMAGE:-highonswift-nvr:latest}
+    build:
+      context: .
+      dockerfile: docker/main/Dockerfile
+      target: frigate
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # sized for 16 cameras with 1280x720 detect streams
+    shm_size: "512mb"
+    environment:
+      TZ: UTC
+    group_add:
+      - "${RENDER_GID:-109}"
+    devices:
+      # Intel Quick Sync
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      # NPU. Maps the harmless /dev/null when no accelerator is set, so the
+      # stack still starts on a box without one.
+      - ${NPU_DEVICE:-/dev/null}:${NPU_DEVICE:-/dev/null}
+    ports:
+      # Unauthenticated internal API, reachable from this host only. Containers
+      # on this Compose network use http://frigate:5000 instead. The web UI port
+      # 8971 is deliberately not published.
+      - "127.0.0.1:5000:5000"
+    volumes:
+      # Drive 1: OS SSD
+      - /opt/highonswift/config:/config
+      - /opt/highonswift/db:/db
+      - /opt/highonswift/media/clips:/media/frigate/clips
+      # Drive 2: surveillance HDD
+      - /mnt/surveillance-hdd/recordings:/media/frigate/recordings
+      - /mnt/surveillance-hdd/exports:/media/frigate/exports
+      # recording segments are assembled in RAM to spare the drives
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test -f /dev/shm/.frigate-is-stopping && exit 0; curl --fail --silent --show-error http://127.0.0.1:5000/api/version || exit 1
+      # the first start installs the NPU runtime
+      start_period: 300s
+      interval: 15s
+      timeout: 5s
+      retries: 3
