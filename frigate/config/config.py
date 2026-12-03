@@ -107,7 +107,22 @@ DEFAULT_MODEL = {
     "path": "/openvino-model/ssdlite_mobilenet_v2.xml",
     "labelmap_path": "/openvino-model/coco_91cl_bkgr.txt",
 }
-NEW_CONFIG_MODELS = [{"devices": ["openvino:CPU"], **DEFAULT_MODEL}]
+# YOLOX-s ships in the image. The ONNX detector runs it on a supported GPU when
+# the image has one available, otherwise on the CPU. The official export expects
+# unscaled BGR pixels.
+NEW_CONFIG_MODELS = [
+    {
+        "devices": ["onnx"],
+        "model_type": "yolox",
+        "width": 640,
+        "height": 640,
+        "input_tensor": "nchw",
+        "input_pixel_format": "bgr",
+        "input_dtype": "float_denorm",
+        "path": "/yolox-model/yolox_s.onnx",
+        "labelmap_path": "/labelmap/coco-80.txt",
+    }
+]
 DEFAULT_DETECT_DIMENSIONS = {"width": 1280, "height": 720}
 
 

@@ -14,10 +14,18 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# Images built before a model was added to the Dockerfile do not contain it
+$modelPath = "/yolox-model/yolox_s.onnx"
+
+function Test-ImageHasModel($image) {
+    if (-not (docker images -q $image)) { return $false }
+    docker run --rm --entrypoint test $image -f $modelPath
+    return $LASTEXITCODE -eq 0
+}
+
 # The GPU image is layered on the base image, and the GPU test below uses it
-$found = docker images -q $baseImage
-if (-not $found) {
-    Write-Host "Building the base image (first run only, this takes a long time)"
+if (-not (Test-ImageHasModel $baseImage)) {
+    Write-Host "Building the base image (the first build takes a long time)"
     docker compose @baseFiles build devcontainer
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
@@ -46,6 +54,13 @@ $files = $baseFiles
 if ($useGpu) {
     Write-Host "Starting in GPU mode"
     $files += @("-f", "docker-compose.gpu.yml")
+
+    $gpuImage = "frigate-devcontainer-gpu:latest"
+    if (-not (Test-ImageHasModel $gpuImage)) {
+        Write-Host "Building the GPU image"
+        docker compose @files build devcontainer
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
 } else {
     Write-Host "Starting in CPU mode"
 }
