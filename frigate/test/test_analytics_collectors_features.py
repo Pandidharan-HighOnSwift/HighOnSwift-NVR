@@ -16,6 +16,8 @@ from frigate.test.const import TEST_DB, TEST_DB_CLEANUPS
 
 CONFIG = {
     "mqtt": {"host": "mqtt", "enabled": True},
+    # these cover features the commercial licensing guard rejects
+    "highonswift_strict_commercial": False,
     "genai": {
         "local": {
             "provider": "ollama",

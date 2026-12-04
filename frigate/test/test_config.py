@@ -1589,6 +1589,8 @@ class TestConfig(unittest.TestCase):
 
         config = {
             "mqtt": {"host": "mqtt"},
+            # the commercial licensing guard rejects Frigate+
+            "highonswift_strict_commercial": False,
             "models": [{"path": "plus://test", "devices": ["cpu"]}],
             "cameras": {
                 "back": {
@@ -1619,6 +1621,8 @@ class TestConfig(unittest.TestCase):
     def test_plus_unreachable_is_validation_error(self, _):
         config = {
             "mqtt": {"host": "mqtt"},
+            # the commercial licensing guard rejects Frigate+
+            "highonswift_strict_commercial": False,
             "models": [{"path": "plus://unreachable", "devices": ["cpu"]}],
             "cameras": {
                 "back": {

@@ -50,6 +50,8 @@ class HardwareStatsTestCase(unittest.TestCase):
     def make_config(self, hwaccel_args: str = "", **overrides) -> FrigateConfig:
         config = {
             "mqtt": {"host": "mqtt"},
+            # these cover features the commercial licensing guard rejects
+            "highonswift_strict_commercial": False,
             "cameras": {
                 "back": {
                     "ffmpeg": {

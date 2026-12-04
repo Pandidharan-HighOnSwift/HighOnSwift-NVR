@@ -82,6 +82,8 @@ class TestEmbeddingsStats(unittest.TestCase):
         self.config = FrigateConfig(
             **{
                 "mqtt": {"host": "mqtt"},
+                # the commercial licensing guard rejects face recognition
+                "highonswift_strict_commercial": False,
                 "face_recognition": {"enabled": True},
                 "cameras": {
                     "front_door": {
