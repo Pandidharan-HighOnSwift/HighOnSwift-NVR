@@ -27,6 +27,7 @@ class CentroidTracker(ObjectTracker):
         obj["start_time"] = obj["frame_time"]
         obj["motionless_count"] = 0
         obj["position_changes"] = 0
+        self._set_unpredicted(obj)
         self.tracked_objects[id] = obj
         self.disappeared[id] = 0
         self.positions[id] = {
@@ -43,6 +44,23 @@ class CentroidTracker(ObjectTracker):
     def deregister(self, id: str) -> None:
         del self.tracked_objects[id]
         del self.disappeared[id]
+        del self.positions[id]
+
+    def reset(self) -> None:
+        """Drop every tracked object, used when the camera is disabled."""
+        self.tracked_objects.clear()
+        self.disappeared.clear()
+        self.positions.clear()
+
+    def sync_trackers(self) -> None:
+        """Called on autotracking config changes, which need no action here."""
+
+    @staticmethod
+    def _set_unpredicted(obj: dict[str, Any]) -> None:
+        # the camera process and speed zones expect a motion estimate, and
+        # without a motion model that is the detected box at rest
+        obj["estimate"] = obj["box"]
+        obj["estimate_velocity"] = np.zeros((2, 2))
 
     # tracks the current position of the object based on the last N bounding boxes
     # returns False if the object has moved outside its previous position
@@ -128,6 +146,7 @@ class CentroidTracker(ObjectTracker):
                 self.tracked_objects[id]["position_changes"] += 1
             self.tracked_objects[id]["motionless_count"] = 0
 
+        self._set_unpredicted(new_obj)
         self.tracked_objects[id].update(new_obj)
 
     def update_frame_times(self, frame_name: str, frame_time: float) -> None:
