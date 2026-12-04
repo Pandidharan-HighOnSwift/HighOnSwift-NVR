@@ -271,7 +271,24 @@ def post_process_yolox(
     height: int,
     grids: np.ndarray,
     expanded_strides: np.ndarray,
+    score_threshold: float = 0.2,
 ) -> np.ndarray:
+    """Decode YOLOX output into the (20, 6) detection array.
+
+    Args:
+        predictions: Raw model output of shape (1, anchors, 5 + classes).
+        width: Model input width.
+        height: Model input height.
+        grids: Anchor grid offsets of shape (1, anchors, 2).
+        expanded_strides: Anchor strides of shape (1, anchors, 1).
+        score_threshold: Detections scoring at or below this are dropped. The
+            default is low so that a tracker can use weak detections to hold on
+            to occluded or blurred objects.
+
+    Returns:
+        Rows of [class_id, score, y_min, x_min, y_max, x_max] with normalized
+        coordinates, highest score first and zero padded.
+    """
     # process organized predictions
     predictions = predictions[0]
     scores = predictions[:, 4:5] * predictions[:, 5:]
@@ -280,7 +297,7 @@ def post_process_yolox(
 
     # Only a handful of the thousands of anchors can pass the score threshold,
     # so drop the rest before decoding boxes and running NMS
-    candidates = np.flatnonzero(scores > 0.4)
+    candidates = np.flatnonzero(scores > score_threshold)
     detections = np.zeros((20, 6), np.float32)
 
     if candidates.size == 0:
@@ -300,7 +317,10 @@ def post_process_yolox(
     boxes_xyxy[:, 3] = boxes[:, 1] + boxes[:, 3] / 2
 
     indices = cv2.dnn.NMSBoxes(
-        xyxy_to_xywh_for_nms(boxes_xyxy), scores, score_threshold=0.4, nms_threshold=0.4
+        xyxy_to_xywh_for_nms(boxes_xyxy),
+        scores,
+        score_threshold=score_threshold,
+        nms_threshold=0.4,
     )
 
     for i, (bbox, confidence, class_id) in enumerate(

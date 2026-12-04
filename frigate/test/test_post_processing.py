@@ -147,17 +147,46 @@ class TestYoloxPostProcess(unittest.TestCase):
         np.testing.assert_allclose(detections[0], [0, 0.90, *A_ROW], atol=2e-3)
         np.testing.assert_allclose(detections[1], [1, 0.85, *B_ROW], atol=2e-3)
 
-    def test_scores_below_threshold_return_no_detections(self):
+    def _detect(self, scores: list[float], **kwargs: float) -> np.ndarray:
+        """Run boxes A and B, in that order, with the given final scores."""
         rows = np.zeros((10, 7), dtype=np.float32)
-        rows[0] = [A_CX, A_CY, math.log(A_W), math.log(A_H), 0.5, 0.7, 0.0]
+
+        for i, (score, cx, cy) in enumerate(zip(scores, (A_CX, B_CX), (A_CY, B_CY))):
+            # objectness 1.0 makes the class score the final score
+            rows[i] = [cx, cy, math.log(A_W), math.log(A_H), 1.0, score, 0.0]
+
         grids = np.zeros((1, 10, 2), dtype=np.float32)
         expanded_strides = np.ones((1, 10, 1), dtype=np.float32)
 
-        detections = post_process_yolox(
-            rows[np.newaxis, ...], WIDTH, HEIGHT, grids, expanded_strides
+        return post_process_yolox(
+            rows[np.newaxis, ...], WIDTH, HEIGHT, grids, expanded_strides, **kwargs
         )
 
-        np.testing.assert_array_equal(detections, np.zeros((20, 6)))
+    def test_scores_below_threshold_return_no_detections(self):
+        for scores, kwargs in (
+            ([0.15, 0.19], {}),
+            ([0.45, 0.55], {"score_threshold": 0.6}),
+        ):
+            with self.subTest(scores=scores, **kwargs):
+                detections = self._detect(scores, **kwargs)
+
+                self.assertEqual(detections.dtype, np.float32)
+                np.testing.assert_array_equal(detections, np.zeros((20, 6), np.float32))
+
+    def test_default_threshold_keeps_low_confidence_detections(self):
+        detections = kept(self._detect([0.35, 0.25]))
+
+        self.assertEqual(len(detections), 2)
+        np.testing.assert_allclose(detections[0], [0, 0.35, *A_ROW], atol=2e-3)
+        np.testing.assert_allclose(detections[1], [0, 0.25, *B_ROW], atol=2e-3)
+
+    def test_explicit_threshold_drops_low_confidence_detections(self):
+        self.assertEqual(len(kept(self._detect([0.35, 0.25], score_threshold=0.4))), 0)
+
+        detections = kept(self._detect([0.90, 0.25], score_threshold=0.4))
+
+        self.assertEqual(len(detections), 1)
+        np.testing.assert_allclose(detections[0], [0, 0.90, *A_ROW], atol=2e-3)
 
 
 class TestDfinePostProcess(unittest.TestCase):
