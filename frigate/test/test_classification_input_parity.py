@@ -6,6 +6,7 @@ loads the saved crop from the dataset. If the two resize it differently, the
 model learns pixels it never sees live.
 """
 
+import importlib
 import math
 import os
 import sys
@@ -119,7 +120,10 @@ def _training_batch(dataset_crop_bgr: np.ndarray) -> np.ndarray:
             os.makedirs(class_dir)
             cv2.imwrite(os.path.join(class_dir, "crop.png"), dataset_crop_bgr)
 
-        import tensorflow as tf
+        # patch the modules the training code imports from. tf.keras is lazy
+        # loaded, so attribute access can return a different object
+        applications = importlib.import_module("tensorflow.keras.applications")
+        models = importlib.import_module("tensorflow.keras.models")
 
         captured = []
 
@@ -137,8 +141,8 @@ def _training_batch(dataset_crop_bgr: np.ndarray) -> np.ndarray:
         with (
             patch.object(classification, "CLIPS_DIR", clips_dir),
             patch.object(classification, "MODEL_CACHE_DIR", model_cache),
-            patch.object(tf.keras.applications, "MobileNetV2"),
-            patch.object(tf.keras.models, "Sequential", return_value=model),
+            patch.object(applications, "MobileNetV2"),
+            patch.object(models, "Sequential", return_value=model),
         ):
             process._ClassificationTrainingProcess__train_classification_model()
 

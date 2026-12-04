@@ -228,6 +228,8 @@ class TestHttpApp(BaseTestHttp):
 
         self.addCleanup(os.remove, model_path)
         self.addCleanup(os.remove, f"{model_path}.json")
+        # the commercial licensing guard rejects Frigate+
+        self.minimal_config["highonswift_strict_commercial"] = False
         self.minimal_config["models"] = [
             {"path": f"plus://{model_id}", "devices": ["cpu"]}
         ]
