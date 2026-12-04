@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from frigate.detectors.detector_config import DEFAULT_SCENE, SCENE_PATTERN
@@ -72,6 +74,11 @@ class DetectConfig(FrigateBaseModel):
         default=5,
         title="Detect FPS",
         description="Desired frames per second to run detection on; lower values reduce CPU usage (recommended value is 5, only set higher - at most 10 - if tracking extremely fast moving objects).",
+    )
+    tracker_type: Literal["norfair", "centroid", "bytetrack"] = Field(
+        default="norfair",
+        title="Object tracker",
+        description="How detections are linked into tracked objects: 'norfair' (default), 'bytetrack' (also uses low confidence detections to keep tracks through brief occlusion) or 'centroid' (matches by distance between box centers). 'bytetrack' and 'centroid' ignore the initialization frames and stationary classifier settings. Cameras with autotracking configured always use 'norfair'. Takes effect after a restart.",
     )
     min_initialized: int | None = Field(
         default=None,

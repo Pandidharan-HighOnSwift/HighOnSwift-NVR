@@ -32,6 +32,8 @@ from frigate.notices import raise_notice
 from frigate.object_detection.base import RemoteObjectDetector
 from frigate.ptz.autotrack import ptz_moving_at_frame_time
 from frigate.track import ObjectTracker
+from frigate.track.byte_tracker import ByteTracker
+from frigate.track.centroid_tracker import CentroidTracker
 from frigate.track.norfair_tracker import NorfairTracker
 from frigate.track.tracked_object import TrackedObjectAttribute
 from frigate.util.builtin import EventsPerSecond
@@ -113,6 +115,32 @@ class DroppedFrameTracker:
         self._sender.start()
 
 
+def create_object_tracker(
+    config: CameraConfig, ptz_metrics: PTZMetrics
+) -> ObjectTracker:
+    """Create the object tracker selected by the camera's detect config."""
+    tracker_type = config.detect.tracker_type
+    autotracking = config.onvif.autotracking
+
+    # only norfair compensates for camera motion, and autotracking that is
+    # configured can be switched on at runtime
+    if tracker_type != "norfair" and (
+        autotracking.enabled or autotracking.enabled_in_config
+    ):
+        logger.warning(
+            f"{config.name}: tracker_type '{tracker_type}' does not support autotracking, using norfair"
+        )
+        tracker_type = "norfair"
+
+    if tracker_type == "bytetrack":
+        return ByteTracker(config.detect)
+
+    if tracker_type == "centroid":
+        return CentroidTracker(config.detect)
+
+    return NorfairTracker(config, ptz_metrics)
+
+
 class CameraTracker(FrigateProcess):
     def __init__(
         self,
@@ -169,7 +197,7 @@ class CameraTracker(FrigateProcess):
             self.stop_event,
         )
 
-        object_tracker = NorfairTracker(self.config, self.ptz_metrics)
+        object_tracker = create_object_tracker(self.config, self.ptz_metrics)
 
         frame_manager = SharedMemoryFrameManager()
 
@@ -322,19 +350,23 @@ def process_frames(
             )
             prev_enabled = camera_enabled
 
-            # Clear norfair's dictionaries
-            object_tracker.tracked_objects.clear()
-            object_tracker.disappeared.clear()
-            object_tracker.stationary_box_history.clear()
-            object_tracker.positions.clear()
-            object_tracker.track_id_map.clear()
+            if isinstance(object_tracker, CentroidTracker):
+                # also covers ByteTracker
+                object_tracker.reset()
+            else:
+                # Clear norfair's dictionaries
+                object_tracker.tracked_objects.clear()
+                object_tracker.disappeared.clear()
+                object_tracker.stationary_box_history.clear()
+                object_tracker.positions.clear()
+                object_tracker.track_id_map.clear()
 
-            # Clear internal norfair states
-            for trackers_by_type in object_tracker.trackers.values():
-                for tracker in trackers_by_type.values():
+                # Clear internal norfair states
+                for trackers_by_type in object_tracker.trackers.values():
+                    for tracker in trackers_by_type.values():
+                        tracker.tracked_objects = []
+                for tracker in object_tracker.default_tracker.values():
                     tracker.tracked_objects = []
-            for tracker in object_tracker.default_tracker.values():
-                tracker.tracked_objects = []
 
         if not camera_enabled:
             time.sleep(0.1)
