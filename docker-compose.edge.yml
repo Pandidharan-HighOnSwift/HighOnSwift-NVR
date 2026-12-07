@@ -24,6 +24,10 @@
 # SITE_ID, BOX_ID and CLOUD_EVENTS_URL (https://) are set and the box's mTLS
 # files are in /opt/highonswift/certs (client.crt, client.key, ca.crt).
 #   MQTT_HOST   Broker that Frigate publishes frigate/events to (default: mqtt)
+#
+# Fleet management. The fleet agent exits until BOX_ID and FLEET_WS_URL (wss://)
+# are set; it uses the same mTLS files as the sync sidecar.
+#   HDD_DEVICE  The surveillance HDD for S.M.A.R.T. checks, such as /dev/sda
 name: highonswift-edge
 
 services:
@@ -101,3 +105,43 @@ services:
       # Drive 1: OS SSD. The queue must survive restarts and uplink outages.
       - /opt/highonswift/sync:/data
       - /opt/highonswift/certs:/certs:ro
+
+  fleet-agent:
+    container_name: highonswift-fleet
+    image: ${HIGHONSWIFT_FLEET_IMAGE:-highonswift-fleet:latest}
+    build:
+      context: .
+      dockerfile: edge-sidecars/fleet-agent/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - frigate
+    environment:
+      TZ: UTC
+      BOX_ID: ${BOX_ID:-}
+      FLEET_WS_URL: ${FLEET_WS_URL:-}
+      CLIENT_CERT: /certs/client.crt
+      CLIENT_KEY: /certs/client.key
+      CA_BUNDLE: /certs/ca.crt
+      CONFIG_PATH: /config/config.yml
+      HDD_DEVICE: ${HDD_DEVICE:-}
+      # 127.0.0.1 inside this container is the agent itself
+      FRIGATE_API_URL: http://frigate:5000
+    # runs as root for smartctl, with only the capabilities it needs
+    cap_drop:
+      - ALL
+    cap_add:
+      # keep config.yml owned by Frigate's user
+      - CHOWN
+      # write into the config folder owned by uid 1000
+      - DAC_OVERRIDE
+      # S.M.A.R.T. queries
+      - SYS_RAWIO
+    devices:
+      # maps the harmless /dev/null when no HDD is set
+      - ${HDD_DEVICE:-/dev/null}:${HDD_DEVICE:-/dev/null}
+    volumes:
+      # Drive 1: OS SSD. SYNC_CONFIG replaces config.yml here.
+      - /opt/highonswift/config:/config
+      - /opt/highonswift/certs:/certs:ro
+      # Drive 2: only read, for disk usage
+      - /mnt/surveillance-hdd:/hdd:ro
