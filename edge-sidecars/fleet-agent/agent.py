@@ -6,6 +6,9 @@ Messages are JSON objects with a "type":
     cloud -> box  {"type": "SYNC_CONFIG", "id": "...", "config_yaml": "..."}
     box -> cloud  {"type": "COMMAND_RESULT", "id": "...", "command": "SYNC_CONFIG",
                    "ok": true, "detail": "...", "timestamp_utc": "..."}
+
+The media commands START_STREAM, STOP_STREAM, FETCH_PLAYBACK and EXPORT_CLIP
+are described in media_bridge. Their results may carry a "data" object.
 """
 
 import asyncio
@@ -25,6 +28,15 @@ from typing import Any, Protocol
 import requests
 import yaml
 from health import HealthCollector, utc_now
+from media_bridge import COMMANDS as MEDIA_COMMANDS
+from media_bridge import (
+    ClipExporter,
+    ExportRequest,
+    MediaBridge,
+    MediaError,
+    PlaybackProxy,
+    StreamManager,
+)
 from websockets.asyncio.client import connect
 from websockets.exceptions import WebSocketException
 
@@ -225,9 +237,13 @@ class Connection(Protocol):
 
 
 def command_result(
-    command_id: Any, command: Any, ok: bool, detail: str
+    command_id: Any,
+    command: Any,
+    ok: bool,
+    detail: str,
+    data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    return {
+    result: dict[str, Any] = {
         "type": "COMMAND_RESULT",
         "id": command_id,
         "command": command,
@@ -235,6 +251,9 @@ def command_result(
         "detail": detail,
         "timestamp_utc": utc_now(),
     }
+    if data is not None:
+        result["data"] = data
+    return result
 
 
 class FleetAgent:
@@ -243,12 +262,19 @@ class FleetAgent:
         collector: HealthCollector,
         config_manager: ConfigManager,
         heartbeat_seconds: float = 30.0,
+        media: MediaBridge | None = None,
     ) -> None:
         self.collector = collector
         self.config_manager = config_manager
         self.heartbeat_seconds = heartbeat_seconds
+        self.media = media
         # a second config arriving mid-restart waits for the first
         self.sync_lock = asyncio.Lock()
+        # clips are exported one at a time, to spare the HDD and the uplink
+        self.export_lock = asyncio.Lock()
+        # the open portal connection, for results that finish later
+        self.connection: Connection | None = None
+        self.background_tasks: set[asyncio.Task[None]] = set()
 
     async def handle_message(self, raw: str | bytes) -> dict[str, Any]:
         try:
@@ -258,6 +284,9 @@ class FleetAgent:
         except (ValueError, KeyError, TypeError, AttributeError):
             logger.warning("Ignoring unreadable message from the portal")
             return command_result(None, None, False, "Unreadable message")
+
+        if command in MEDIA_COMMANDS and self.media is not None:
+            return await self.handle_media(self.media, command_id, command, message)
 
         if command != "SYNC_CONFIG":
             return command_result(command_id, command, False, "Unknown command")
@@ -276,6 +305,55 @@ class FleetAgent:
         logger.info("SYNC_CONFIG %s: %s", command_id, detail)
         return command_result(command_id, command, True, detail)
 
+    async def handle_media(
+        self,
+        media: MediaBridge,
+        command_id: Any,
+        command: str,
+        message: dict[str, Any],
+    ) -> dict[str, Any]:
+        try:
+            if command != "EXPORT_CLIP":
+                detail, data = await asyncio.to_thread(media.handle, command, message)
+                return command_result(command_id, command, True, detail, data)
+            request = media.prepare_export(message)
+        except MediaError as error:
+            logger.warning("%s %s refused: %s", command, command_id, error)
+            return command_result(command_id, command, False, str(error))
+
+        # an upload can take minutes, so it must not hold up other commands
+        task = asyncio.create_task(self.export_clip(media, command_id, request))
+        self.background_tasks.add(task)
+        task.add_done_callback(self.background_tasks.discard)
+        return command_result(command_id, command, True, "Export started")
+
+    async def export_clip(
+        self, media: MediaBridge, command_id: Any, request: ExportRequest
+    ) -> None:
+        """Export a clip and report how it went on whichever connection is
+        open by then."""
+        async with self.export_lock:
+            try:
+                detail = await asyncio.to_thread(media.export, request)
+                ok = True
+            except MediaError as error:
+                detail, ok = str(error), False
+            except Exception:
+                logger.exception("EXPORT_CLIP %s failed", command_id)
+                detail, ok = "Export failed unexpectedly", False
+
+        logger.info("EXPORT_CLIP %s: %s", command_id, detail)
+        result = command_result(command_id, "EXPORT_CLIP", ok, detail)
+        result["type"] = "EXPORT_RESULT"
+
+        if self.connection is None:
+            logger.warning("EXPORT_CLIP %s finished while disconnected", command_id)
+            return
+        try:
+            await self.connection.send(json.dumps(result))
+        except WebSocketException as error:
+            logger.warning("EXPORT_CLIP %s result not sent: %s", command_id, error)
+
     async def send_heartbeats(self, connection: Connection) -> None:
         while True:
             payload = await asyncio.to_thread(self.collector.collect)
@@ -284,12 +362,15 @@ class FleetAgent:
 
     async def session(self, connection: Connection) -> None:
         """Serve one connection until the portal closes it."""
+        self.connection = connection
         heartbeats = asyncio.create_task(self.send_heartbeats(connection))
         try:
             async for raw in connection:
                 reply = await self.handle_message(raw)
                 await connection.send(json.dumps(reply))
         finally:
+            if self.connection is connection:
+                self.connection = None
             heartbeats.cancel()
             with contextlib.suppress(asyncio.CancelledError, WebSocketException):
                 await heartbeats
@@ -343,6 +424,9 @@ class Settings:
     hdd_path: str = "/hdd"
     hdd_device: str = ""
     npu_temp_path: str = ""
+    go2rtc_api_url: str = "http://127.0.0.1:1984"
+    max_streams: int = 4
+    export_tmp_dir: str = "/tmp"
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Settings":
@@ -389,6 +473,11 @@ def main() -> None:
             settings.restart_timeout,
         ),
         settings.heartbeat_seconds,
+        MediaBridge(
+            StreamManager(settings.go2rtc_api_url, max_streams=settings.max_streams),
+            PlaybackProxy(settings.frigate_api_url),
+            ClipExporter(settings.frigate_api_url, tmp_dir=settings.export_tmp_dir),
+        ),
     )
     asyncio.run(agent.run(settings.fleet_ws_url, ssl_context, settings.box_id))
 

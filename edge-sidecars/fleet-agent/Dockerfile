@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir \
 WORKDIR /app
 
 COPY edge-sidecars/fleet-agent/health.py \
+     edge-sidecars/fleet-agent/media_bridge.py \
      edge-sidecars/fleet-agent/agent.py \
      ./
 
