@@ -5,9 +5,10 @@ from unittest.mock import patch
 import numpy as np
 from pydantic import ValidationError
 
-from frigate.config import DetectConfig
+from frigate.config import DetectConfig, FrigateConfig, ModelConfig
 from frigate.track.byte_tracker import ByteTracker
 from frigate.track.centroid_tracker import CentroidTracker
+from frigate.track.tracked_object import TrackedObject
 from frigate.video.detect import create_object_tracker
 
 Box = tuple[int, int, int, int]
@@ -253,6 +254,7 @@ class TestTrackerSelection(unittest.TestCase):
         config = SimpleNamespace(
             name="front",
             detect=DetectConfig(tracker_type=tracker_type, max_disappeared=5),
+            objects=SimpleNamespace(filters={}),
             onvif=SimpleNamespace(
                 autotracking=SimpleNamespace(
                     enabled=enabled, enabled_in_config=enabled_in_config
@@ -274,6 +276,48 @@ class TestTrackerSelection(unittest.TestCase):
         for flags in ({"enabled": True}, {"enabled_in_config": True}):
             with self.assertLogs("frigate.video.detect", "WARNING"):
                 self.assertEqual(self.create("bytetrack", **flags), "norfair")
+
+
+class TestTrackedObjectProcessing(unittest.TestCase):
+    """Object processing builds a TrackedObject from each new tracked object."""
+
+    def test_accepts_tracker_output(self) -> None:
+        config = FrigateConfig(
+            mqtt={"host": "mqtt"},
+            cameras={
+                "front": {
+                    "ffmpeg": {
+                        "inputs": [{"path": "rtsp://cam/detect", "roles": ["detect"]}]
+                    },
+                    "detect": {"width": 1280, "height": 720},
+                }
+            },
+        )
+        camera = config.cameras["front"]
+
+        for tracker_class in (ByteTracker, CentroidTracker):
+            with self.subTest(tracker_class.__name__):
+                tracker = tracker_class(camera.detect)
+                frame_times = [1000.0, 1000.2]
+
+                for frame_time, x in zip(frame_times, (100, 130)):
+                    tracker.match_and_update(
+                        "frame", frame_time, [detection(person_box(x))]
+                    )
+
+                    # as the camera process sends it
+                    data = {
+                        **next(iter(tracker.tracked_objects.values())),
+                        "attributes": [],
+                    }
+
+                    if frame_time == frame_times[0]:
+                        obj = TrackedObject(ModelConfig(), camera, config.ui, {}, data)
+
+                    obj.update(frame_time, data, False)
+
+                self.assertEqual(obj.score_history, [0.85, 0.85])
+                self.assertFalse(obj.false_positive)
 
 
 class TestTrackerTypeConfig(unittest.TestCase):

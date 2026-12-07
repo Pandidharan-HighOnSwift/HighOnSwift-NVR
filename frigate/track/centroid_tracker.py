@@ -27,6 +27,9 @@ class CentroidTracker(ObjectTracker):
         obj["start_time"] = obj["frame_time"]
         obj["motionless_count"] = 0
         obj["position_changes"] = 0
+        # read once by TrackedObject when the object is first seen, as norfair
+        # does for an object with no earlier detections
+        obj["score_history"] = []
         self._set_unpredicted(obj)
         self.tracked_objects[id] = obj
         self.disappeared[id] = 0

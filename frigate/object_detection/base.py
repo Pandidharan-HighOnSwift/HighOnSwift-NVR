@@ -31,10 +31,15 @@ from .util import tensor_transform
 
 logger = logging.getLogger(__name__)
 
+# detections scoring below this are dropped unless the caller asks otherwise
+DEFAULT_DETECTION_THRESHOLD = 0.4
+
 
 class ObjectDetector(ABC):
     @abstractmethod
-    def detect(self, tensor_input: np.ndarray, threshold: float = 0.4) -> list:
+    def detect(
+        self, tensor_input: np.ndarray, threshold: float = DEFAULT_DETECTION_THRESHOLD
+    ) -> list:
         pass
 
 
@@ -80,7 +85,9 @@ class BaseLocalDetector(ObjectDetector):
 
         return tensor_input
 
-    def detect(self, tensor_input: np.ndarray, threshold: float = 0.4) -> list:
+    def detect(
+        self, tensor_input: np.ndarray, threshold: float = DEFAULT_DETECTION_THRESHOLD
+    ) -> list:
         detections = []
 
         raw_detections = self.detect_raw(tensor_input)  # type: ignore[attr-defined]
@@ -436,7 +443,9 @@ class RemoteObjectDetector:
         )
         self.detector_subscriber = ObjectDetectorSubscriber(name)
 
-    def detect(self, tensor_input: np.ndarray, threshold: float = 0.4) -> list:
+    def detect(
+        self, tensor_input: np.ndarray, threshold: float = DEFAULT_DETECTION_THRESHOLD
+    ) -> list:
         detections: list = []
 
         if self.stop_event.is_set():

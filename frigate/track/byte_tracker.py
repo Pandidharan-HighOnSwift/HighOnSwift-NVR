@@ -15,7 +15,8 @@ from scipy.optimize import linear_sum_assignment
 from frigate.config import DetectConfig
 from frigate.track.centroid_tracker import CentroidTracker
 
-# detections at or above this can match any track and start new ones
+# detections at or above this, and the object's min_score, can match any track
+# and start new ones
 HIGH_SCORE = 0.5
 # detections below this are ignored
 LOW_SCORE = 0.15
@@ -132,9 +133,17 @@ class ByteTracker(CentroidTracker):
     max_disappeared frames before it is removed.
     """
 
-    def __init__(self, config: DetectConfig) -> None:
+    def __init__(
+        self, config: DetectConfig, min_scores: dict[str, float] | None = None
+    ) -> None:
         super().__init__(config)
         self.filters: dict[str, KalmanBoxFilter] = {}
+        # the configured min_score of each label
+        self.min_scores: dict[str, float] = min_scores or {}
+
+    def start_score(self, label: str) -> float:
+        """Lowest score of a detection that can start a track for this label."""
+        return max(HIGH_SCORE, self.min_scores.get(label, HIGH_SCORE))
 
     def register(self, obj: dict[str, Any]) -> None:
         super().register(obj)
@@ -250,8 +259,9 @@ class ByteTracker(CentroidTracker):
             self._set_estimate(id)
 
         for label in tracks.keys() | groups.keys():
-            high = [d for d in groups.get(label, []) if d["score"] >= HIGH_SCORE]
-            low = [d for d in groups.get(label, []) if d["score"] < HIGH_SCORE]
+            start_score = self.start_score(label)
+            high = [d for d in groups.get(label, []) if d["score"] >= start_score]
+            low = [d for d in groups.get(label, []) if d["score"] < start_score]
 
             unmatched, new_detections = self._match(
                 tracks.get(label, []), high, HIGH_MATCH_IOU
