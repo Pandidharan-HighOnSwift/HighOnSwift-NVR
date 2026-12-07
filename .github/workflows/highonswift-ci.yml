@@ -1,0 +1,50 @@
+name: HighOnSwift CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install ruff
+
+      - name: Ruff check custom paths
+        run: |
+          ruff check --no-cache \
+            frigate/util/model.py \
+            frigate/config/config.py \
+            frigate/track/ \
+            frigate/highonswift/ \
+            frigate/test/test_highonswift_*.py \
+            $(if [ -d edge-sidecars ]; then echo "edge-sidecars/"; fi)
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: |
+          pip install -r docker/main/requirements.txt 2>/dev/null || true
+          pip install pydantic numpy scipy norfair
+
+      - name: Run unit tests
+        run: |
+          python -m pytest -v \
+            frigate/test/test_post_processing.py \
+            $(find frigate/test -name 'test_highonswift_*.py' 2>/dev/null) \
+            $(find edge-sidecars -path '*/tests/*.py' -name 'test_*.py' 2>/dev/null)
