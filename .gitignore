@@ -34,7 +34,6 @@ testing-scripts/genai-review-examples/*
 !testing-scripts/genai-review-examples/README.md
 
 # --- HighOnSwift-NVR Local Dev & Planning ---
-CLAUDE.md
 .claude/
 
 # --- Secrets, mTLS Certificates & Local Env ---
