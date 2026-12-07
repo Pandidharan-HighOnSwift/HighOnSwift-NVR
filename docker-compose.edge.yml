@@ -19,6 +19,11 @@
 #   NPU_DEVICE  /dev/hailo0 (Hailo-8) or /dev/memx0 (MemryX MX3). MemryX also
 #               needs the mxa-manager socket from the host.
 #   RENDER_GID  Output of: getent group render | cut -d: -f3
+#
+# Cloud sync, from the shell or an .env file. The sync sidecar exits until
+# SITE_ID, BOX_ID and CLOUD_EVENTS_URL (https://) are set and the box's mTLS
+# files are in /opt/highonswift/certs (client.crt, client.key, ca.crt).
+#   MQTT_HOST   Broker that Frigate publishes frigate/events to (default: mqtt)
 name: highonswift-edge
 
 services:
@@ -70,3 +75,29 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
+
+  sync-sidecar:
+    container_name: highonswift-sync
+    image: ${HIGHONSWIFT_SYNC_IMAGE:-highonswift-sync:latest}
+    build:
+      context: .
+      dockerfile: edge-sidecars/sync-sidecar/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - frigate
+    environment:
+      TZ: UTC
+      SITE_ID: ${SITE_ID:-}
+      BOX_ID: ${BOX_ID:-}
+      CLOUD_EVENTS_URL: ${CLOUD_EVENTS_URL:-}
+      CLIENT_CERT: /certs/client.crt
+      CLIENT_KEY: /certs/client.key
+      CA_BUNDLE: /certs/ca.crt
+      QUEUE_PATH: /data/outbox.db
+      MQTT_HOST: ${MQTT_HOST:-mqtt}
+      # 127.0.0.1 inside this container is the sidecar itself
+      FRIGATE_API_URL: http://frigate:5000
+    volumes:
+      # Drive 1: OS SSD. The queue must survive restarts and uplink outages.
+      - /opt/highonswift/sync:/data
+      - /opt/highonswift/certs:/certs:ro

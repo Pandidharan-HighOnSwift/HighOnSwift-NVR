@@ -123,7 +123,8 @@ def iou_matrix(boxes_a: np.ndarray, boxes_b: np.ndarray) -> np.ndarray:
     area_a = np.prod(boxes_a[:, 2:] - boxes_a[:, :2], axis=1)
     area_b = np.prod(boxes_b[:, 2:] - boxes_b[:, :2], axis=1)
     union = area_a[:, None] + area_b[None, :] - intersection
-    return intersection / np.maximum(union, 1e-9)
+    overlap: np.ndarray = intersection / np.maximum(union, 1e-9)
+    return overlap
 
 
 class ByteTracker(CentroidTracker):
@@ -159,13 +160,17 @@ class ByteTracker(CentroidTracker):
 
     def _set_estimate(self, id: str) -> None:
         """Store the filtered box and the per frame velocity of its corners."""
+        width, height = self.detect_config.width, self.detect_config.height
+        # filled in from the stream when the config loads, before any frame
+        assert width is not None and height is not None
+
         kalman = self.filters[id]
         x1, y1, x2, y2 = kalman.box
         estimate = (
             max(0, int(x1)),
             max(0, int(y1)),
-            min(self.detect_config.width - 1, int(x2)),
-            min(self.detect_config.height - 1, int(y2)),
+            min(width - 1, int(x2)),
+            min(height - 1, int(y2)),
         )
         obj = self.tracked_objects[id]
 
