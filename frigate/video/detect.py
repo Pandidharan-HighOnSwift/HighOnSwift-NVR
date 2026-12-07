@@ -6,6 +6,7 @@ import random
 import threading
 import time
 from collections import deque
+from collections.abc import Collection
 from datetime import UTC, datetime, timedelta
 from multiprocessing import Queue
 from multiprocessing.synchronize import Event as MpEvent
@@ -29,7 +30,10 @@ from frigate.const import (
 from frigate.motion import MotionDetector
 from frigate.motion.improved_motion import ImprovedMotionDetector
 from frigate.notices import raise_notice
-from frigate.object_detection.base import RemoteObjectDetector
+from frigate.object_detection.base import (
+    DEFAULT_DETECTION_THRESHOLD,
+    RemoteObjectDetector,
+)
 from frigate.ptz.autotrack import ptz_moving_at_frame_time
 from frigate.track import ObjectTracker
 from frigate.track.byte_tracker import ByteTracker
@@ -65,6 +69,10 @@ DROPPED_FRAMES_NOTICE_COUNT = 5
 DROPPED_FRAMES_WINDOW_S = 30
 
 DROPPED_FRAMES_NOTICE_INTERVAL_S = 60
+
+# with ByteTrack, object detections down to this score reach the tracker,
+# which uses the ones below min_score only to continue existing tracks
+BYTETRACK_SCORE_FLOOR = 0.2
 
 
 class DroppedFrameTracker:
@@ -115,6 +123,13 @@ class DroppedFrameTracker:
         self._sender.start()
 
 
+def get_min_scores(config: CameraConfig) -> dict[str, float]:
+    """Get the configured min_score of each object label."""
+    return {
+        label: filters.min_score for label, filters in config.objects.filters.items()
+    }
+
+
 def create_object_tracker(
     config: CameraConfig, ptz_metrics: PTZMetrics
 ) -> ObjectTracker:
@@ -133,7 +148,7 @@ def create_object_tracker(
         tracker_type = "norfair"
 
     if tracker_type == "bytetrack":
-        return ByteTracker(config.detect)
+        return ByteTracker(config.detect, get_min_scores(config))
 
     if tracker_type == "centroid":
         return CentroidTracker(config.detect)
@@ -238,11 +253,29 @@ def detect(
     region,
     objects_to_track,
     object_filters,
+    score_floor: float | None = None,
+    attributes: Collection[str] = (),
 ):
+    """Detect objects in a region of the frame.
+
+    Args:
+        score_floor: When set, keep object detections down to this score,
+            ignoring a higher min_score. Attributes keep their usual cutoffs
+        attributes: Attribute labels, such as face and license_plate
+    """
     tensor_input = create_tensor_input(frame, model_config, region)
 
     detections = []
-    region_detections = object_detector.detect(tensor_input)
+
+    if score_floor is None:
+        region_detections = object_detector.detect(tensor_input)
+    else:
+        region_detections = [
+            d
+            for d in object_detector.detect(tensor_input, score_floor)
+            if d[0] not in attributes or d[1] >= DEFAULT_DETECTION_THRESHOLD
+        ]
+
     for d in region_detections:
         box = d[2]
         size = region[2] - region[0]
@@ -261,7 +294,12 @@ def detect(
         ratio = width / max(1, height)
         det = (d[0], d[1], (x_min, y_min, x_max, y_max), area, ratio, region)
         # apply object filters
-        if is_object_filtered(det, objects_to_track, object_filters):
+        if is_object_filtered(
+            det,
+            objects_to_track,
+            object_filters,
+            None if d[0] in attributes else score_floor,
+        ):
             continue
         detections.append(det)
     return detections
@@ -323,6 +361,12 @@ def process_frames(
             attr for attr in model_config.all_attributes if attr != "license_plate"
         ]
 
+    # follows the tracker actually running, which is norfair for autotracking
+    # cameras whatever tracker_type says
+    score_floor = (
+        BYTETRACK_SCORE_FLOOR if isinstance(object_tracker, ByteTracker) else None
+    )
+
     while not stop_event.is_set():
         updated_configs = config_subscriber.check_for_updates()
 
@@ -333,6 +377,9 @@ def process_frames(
         if "motion" in updated_configs:
             motion_detector.config = camera_config.motion
             motion_detector.update_mask()
+
+        if "objects" in updated_configs and isinstance(object_tracker, ByteTracker):
+            object_tracker.min_scores = get_min_scores(camera_config)
 
         if "autotracking" in updated_configs or "onvif" in updated_configs:
             motion_detector.autotracking_enabled = (
@@ -529,10 +576,15 @@ def process_frames(
                         region,
                         camera_config.objects.track,
                         camera_config.objects.filters,
+                        score_floor,
+                        # every attribute label, so plates on LPR cameras too
+                        model_config.all_attributes,
                     )
                 )
 
-            consolidated_detections = reduce_detections(frame_shape, detections)
+            consolidated_detections = reduce_detections(
+                frame_shape, detections, score_floor, model_config.all_attributes
+            )
 
             # if detection was run on this frame, consolidate
             if len(regions) > 0:

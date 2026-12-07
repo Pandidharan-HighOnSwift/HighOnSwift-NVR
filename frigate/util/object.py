@@ -4,6 +4,7 @@ import datetime
 import logging
 import math
 from collections import defaultdict
+from collections.abc import Collection
 from typing import Any
 
 import cv2
@@ -33,6 +34,11 @@ from frigate.util.image import (
 logger = logging.getLogger(__name__)
 
 GRID_SIZE = 8
+
+# detections scoring below this are dropped by NMS, unless a floor is given
+NMS_SCORE_THRESHOLD = 0.5
+# score given to detections on the edge of their region during NMS
+CLIPPED_CONFIDENCE = 0.6
 
 
 def create_empty_regions_grid() -> list[list[dict[str, Any]]]:
@@ -214,7 +220,15 @@ def get_region_from_grid(
     )
 
 
-def is_object_filtered(obj, objects_to_track, object_filters):
+def is_object_filtered(
+    obj, objects_to_track, object_filters, score_floor: float | None = None
+):
+    """Check whether a detection should be dropped.
+
+    Args:
+        score_floor: When set, detections pass the score check down to this
+            score, or to the object's min_score if that is lower
+    """
     object_name = obj[0]
     object_score = obj[1]
     object_box = obj[2]
@@ -238,7 +252,12 @@ def is_object_filtered(obj, objects_to_track, object_filters):
             return True
 
         # if the score is lower than the min_score, skip
-        if obj_settings.min_score > object_score:
+        min_score = obj_settings.min_score
+
+        if score_floor is not None:
+            min_score = min(min_score, score_floor)
+
+        if min_score > object_score:
             return True
 
         # if the object is not proportionally wide enough
@@ -491,8 +510,16 @@ def get_startup_regions(
 def reduce_detections(
     frame_shape: tuple[int, int],
     all_detections: list[tuple[Any]],
+    score_floor: float | None = None,
+    floor_exempt_labels: Collection[str] = (),
 ) -> list[tuple[Any]]:
-    """Take a list of detections and reduce overlaps to create a list of confident detections."""
+    """Take a list of detections and reduce overlaps to create a list of confident detections.
+
+    Args:
+        score_floor: When set, keep detections down to this score instead of
+            NMS_SCORE_THRESHOLD, except for the labels in floor_exempt_labels
+        floor_exempt_labels: Labels that keep NMS_SCORE_THRESHOLD
+    """
 
     def reduce_overlapping_detections(detections: list[tuple[Any]]) -> list[tuple[Any]]:
         """apply non-maxima suppression to suppress weak, overlapping bounding boxes."""
@@ -515,13 +542,29 @@ def reduce_detections(
                 for o in group
             ]
 
+            if score_floor is None or label in floor_exempt_labels:
+                score_threshold = NMS_SCORE_THRESHOLD
+            else:
+                score_threshold = score_floor
+
             # reduce confidences for objects that are on edge of region
             # 0.6 should be used to ensure that the object is still considered and not dropped
-            # due to min score requirement of NMSBoxes
-            confidences = [0.6 if clipped(o, frame_shape) else o[1] for o in group]
+            # due to min score requirement of NMSBoxes. With a score floor, that
+            # requirement is lower, and raising a weak detection to 0.6 would
+            # let it replace a stronger one
+            confidences = [
+                CLIPPED_CONFIDENCE
+                if clipped(o, frame_shape)
+                and (score_floor is None or o[1] >= NMS_SCORE_THRESHOLD)
+                else o[1]
+                for o in group
+            ]
 
             indices = cv2.dnn.NMSBoxes(
-                boxes, confidences, 0.5, LABEL_NMS_MAP.get(label, LABEL_NMS_DEFAULT)
+                boxes,
+                confidences,
+                score_threshold,
+                LABEL_NMS_MAP.get(label, LABEL_NMS_DEFAULT),
             )
 
             # add objects
