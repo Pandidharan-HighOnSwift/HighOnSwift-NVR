@@ -1,0 +1,39 @@
+# Fall and man-down detection with a CenterPose model on the Hailo-8, for one
+# or two priority cameras, such as a warehouse aisle or a lone-worker area.
+#
+# Frigate has no pose pipeline, so a HighOnSwift edge service runs it from the
+# highonswift section: for each person Frigate tracks on these cameras it runs
+# the pose model on the person's box, and raises an alert when the body stays
+# horizontal. The cameras must track person, as config/edge.example.yml does.
+# The pose model shares the Hailo-8 with YOLOX-s through the
+# HailoRT scheduler, which is why the preset is limited to two cameras.
+#
+# Parts: see hailo8-yolox.yml.
+
+preset:
+  name: hailo8-fall-detection
+  scope: camera
+  enabled: false
+  max_cameras: 2
+  licenses:
+    - CenterPose (CenterNet keypoints): MIT
+    - centerpose HEF, Hailo Model Zoo, INT8 for Hailo-8: MIT
+    - COCO keypoints: CC-BY-4.0
+
+highonswift:
+  fall_detection:
+    model:
+      device: hailo
+      path: /config/model_cache/hailo/centerpose_regnetx_1.6gf_fpn.hef
+      # 17 COCO body keypoints
+      keypoints: coco-17
+      min_keypoint_score: 0.3
+    # pose runs only on a tracked person, at most this often
+    fps: 5
+    min_person_score: 0.6
+    # a torso leaning further than this from upright counts as down
+    torso_angle_degrees: 60
+    # down for this long raises a fall alert, and still down for this long
+    # after that raises a man-down alert
+    fall_seconds: 2
+    man_down_seconds: 10

@@ -9,6 +9,7 @@ debug
 !.vscode/launch.json
 config/*
 !config/*.example
+!config/presets/
 models
 *.mp4
 *.db

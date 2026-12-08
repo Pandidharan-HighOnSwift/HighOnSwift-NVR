@@ -15,8 +15,9 @@ ffmpeg:
   # Intel Quick Sync through VAAPI
   hwaccel_args: preset-vaapi
 
-# YOLOX-s (Apache-2.0), shipped in the image. This runs it with ONNX Runtime;
-# boxes with a Hailo-8 or MemryX MX3 replace this section with their NPU model.
+# YOLOX-s (Apache-2.0), shipped in the image, run with ONNX Runtime for
+# bring-up without the NPU. Production boxes run YOLOX-s on the Hailo-8 with
+# config/presets/hailo8-yolox.yml, which replaces this section.
 models:
   - devices:
       - onnx

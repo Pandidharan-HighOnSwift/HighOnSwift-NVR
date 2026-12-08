@@ -1,0 +1,50 @@
+# Primary object detection for HighOnSwift Edge Boxes: YOLOX-s on the Hailo-8
+# M.2 NPU, ByteTrack association and Intel Quick Sync decoding.
+#
+# Every preset has the same parts:
+#   preset      what it is, whether it is on, and the licenses it depends on
+#   frigate     merged into the top level of config.yml
+#   camera      merged into each camera the preset is turned on for
+#   highonswift settings for HighOnSwift edge services. Never merged into
+#               config.yml, which rejects keys it does not know.
+
+preset:
+  name: hailo8-yolox
+  scope: global
+  enabled: true
+  licenses:
+    - YOLOX-s, Megvii: Apache-2.0
+    - yolox_s_leaky.hef, Hailo Model Zoo, INT8 for Hailo-8: MIT
+    - ByteTrack association: MIT
+    - COCO labels: CC-BY-4.0
+
+frigate:
+  ffmpeg:
+    # Intel Quick Sync on the N100
+    hwaccel_args: preset-vaapi
+
+  models:
+    - devices:
+        - hailo
+      # Hailo Model Zoo HEFs have NMS compiled in, which the Hailo detector
+      # reads as yolo-generic output
+      model_type: yolo-generic
+      width: 640
+      height: 640
+      input_tensor: nhwc
+      # YOLOX is trained on unscaled BGR pixels; the HEF quantizes on chip
+      input_pixel_format: bgr
+      input_dtype: int
+      path: /config/model_cache/hailo/yolox_s_leaky.hef
+      labelmap_path: /labelmap/coco-80.txt
+      # Optional fire and smoke classes come from the same YOLOX-s pass, with
+      # no second model on the NPU: fine-tune YOLOX-s on COCO plus fire and
+      # smoke images licensed for commercial use, compile it to an INT8 HEF
+      # with the Hailo Dataflow Compiler, then point path at that HEF and
+      # labelmap_path at a copy of coco-80.txt with fire and smoke added as
+      # classes 80 and 81. Add fire and smoke to objects.track as well.
+
+  detect:
+    # ByteTrack keeps low-confidence boxes in the association step, which
+    # holds identities through occlusion better than the default norfair
+    tracker_type: bytetrack
