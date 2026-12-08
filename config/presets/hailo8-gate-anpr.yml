@@ -1,0 +1,60 @@
+# Number plate recognition at a gate, read on the box so the boom barrier
+# opens within 500 ms without waiting for the cloud.
+#
+# A HighOnSwift edge service runs it from the highonswift section: a YOLOX-s
+# plate detector on the Hailo-8 finds the plate in each vehicle Frigate tracks
+# at the gate, a small OCR model reads it on the CPU, and a plate on the
+# site's allowlist triggers the barrier. Frigate's own LPR stays off so plates
+# are not read twice.
+#
+# Parts: see hailo8-yolox.yml.
+
+preset:
+  name: hailo8-gate-anpr
+  scope: camera
+  enabled: false
+  licenses:
+    - YOLOX-s plate detector, fine-tuned on commercially licensed plates: Apache-2.0
+    - LPRNet: Apache-2.0
+    - fast-plate-ocr: MIT
+
+frigate:
+  lpr:
+    enabled: false
+
+camera:
+  detect:
+    # more looks at a moving vehicle while it is in the gate's view
+    fps: 10
+  objects:
+    track:
+      - person
+      - car
+      - motorcycle
+      - bus
+      - truck
+
+highonswift:
+  gate_anpr:
+    plate_detector:
+      device: hailo
+      path: /config/model_cache/hailo/yolox_s_plate.hef
+      width: 640
+      height: 640
+      min_score: 0.6
+    ocr:
+      # fast-plate-ocr (MIT) or lprnet (Apache-2.0), as ONNX on the CPU
+      engine: fast-plate-ocr
+      device: cpu
+      path: /config/model_cache/ocr/plate_ocr.onnx
+      min_score: 0.9
+    # from the first frame of a vehicle to the barrier command
+    latency_budget_ms: 500
+    # the same plate must be read on this many frames before the barrier opens
+    confirm_frames: 2
+    barrier:
+      # plates are allowed by the allowlist the cloud syncs to the box
+      allowlist: /config/highonswift/gate-allowlist.json
+      # the site's barrier controller, set per site
+      trigger_url: ""
+      cooldown_seconds: 10

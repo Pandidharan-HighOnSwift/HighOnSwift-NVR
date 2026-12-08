@@ -1,0 +1,39 @@
+# Audio alerts for breaking glass, screams, alarms and sirens, from the YAMNet
+# classifier built into Frigate's audio detector.
+#
+# YAMNet runs on the CPU with TensorFlow Lite, so it adds nothing to the
+# Hailo-8. The budget is under 2% of the N100's CPU per camera; check it on
+# hardware with the cameras the site really uses.
+#
+# Parts: see hailo8-yolox.yml.
+
+preset:
+  name: audio-yamnet
+  scope: camera
+  enabled: false
+  licenses:
+    - YAMNet, TensorFlow Models: Apache-2.0
+
+frigate:
+  audio:
+    # off for every camera unless the preset turns it on for that camera
+    enabled: false
+    listen:
+      - glass
+      # breaking glass, which YAMNet hears as shatter more often than glass
+      - shatter
+      # YAMNet's Screaming class, which Frigate's audio labels call yell
+      - yell
+      - alarm
+      - siren
+      - smoke_detector
+
+camera:
+  # The camera also needs an ffmpeg input with the audio role, for example:
+  #   ffmpeg:
+  #     inputs:
+  #       - path: rtsp://...
+  #         roles:
+  #           - audio
+  audio:
+    enabled: true

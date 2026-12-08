@@ -1,5 +1,5 @@
-# Headless production profile for HighOnSwift Edge Boxes (Intel N100 with a
-# Hailo-8 or MemryX MX3 accelerator).
+# Headless production profile for HighOnSwift Edge Boxes: Intel N100 (Quick
+# Sync through VAAPI) with a Hailo-8 M.2 NPU at /dev/hailo0.
 #
 # Always name this file explicitly, so the local development override is not
 # merged in:
@@ -16,8 +16,8 @@
 #     to the host folders below.
 #
 # Optional settings, from the shell or an .env file:
-#   NPU_DEVICE  /dev/hailo0 (Hailo-8) or /dev/memx0 (MemryX MX3). MemryX also
-#               needs the mxa-manager socket from the host.
+#   NPU_DEVICE  The Hailo-8 (default /dev/hailo0). /dev/null starts the stack
+#               without one, for bring-up only.
 #   RENDER_GID  Output of: getent group render | cut -d: -f3
 #
 # Cloud sync, from the shell or an .env file. The sync sidecar exits until
@@ -51,9 +51,8 @@ services:
     devices:
       # Intel Quick Sync
       - /dev/dri/renderD128:/dev/dri/renderD128
-      # NPU. Maps the harmless /dev/null when no accelerator is set, so the
-      # stack still starts on a box without one.
-      - ${NPU_DEVICE:-/dev/null}:${NPU_DEVICE:-/dev/null}
+      # Hailo-8 M.2 NPU, used by config/presets/hailo8-yolox.yml
+      - ${NPU_DEVICE:-/dev/hailo0}:${NPU_DEVICE:-/dev/hailo0}
     ports:
       # Unauthenticated internal API, reachable from this host only. Containers
       # on this Compose network use http://frigate:5000 instead. The web UI port
@@ -76,7 +75,7 @@ services:
       test:
         - CMD-SHELL
         - test -f /dev/shm/.frigate-is-stopping && exit 0; curl --fail --silent --show-error http://127.0.0.1:5000/api/version || exit 1
-      # the first start installs the NPU runtime
+      # the first start installs the Hailo runtime
       start_period: 300s
       interval: 15s
       timeout: 5s
