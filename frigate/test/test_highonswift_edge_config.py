@@ -61,8 +61,10 @@ class TestEdgeCompose(unittest.TestCase):
         self.assertIn(
             "/dev/dri/renderD128:/dev/dri/renderD128", self.frigate["devices"]
         )
+        # the Hailo-8 M.2 NPU unless NPU_DEVICE overrides it
         self.assertIn(
-            "${NPU_DEVICE:-/dev/null}:${NPU_DEVICE:-/dev/null}", self.frigate["devices"]
+            "${NPU_DEVICE:-/dev/hailo0}:${NPU_DEVICE:-/dev/hailo0}",
+            self.frigate["devices"],
         )
         self.assertEqual(self.frigate["restart"], "unless-stopped")
 
