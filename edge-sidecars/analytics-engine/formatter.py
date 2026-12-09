@@ -42,7 +42,7 @@ def to_utc_timestamp(epoch_seconds: float) -> str:
 
 
 def category_for_label(label: str) -> str | None:
-    """"person", "animal", or None for labels that are not logged."""
+    """The category, "person" or "animal", or None for labels that are not logged."""
     name = label.lower()
     if name == PERSON_LABEL:
         return CATEGORY_PERSON
@@ -54,7 +54,7 @@ def category_for_label(label: str) -> str | None:
 def format_time_window(
     start_epoch: float, end_epoch: float, tz: tzinfo | None = None
 ) -> str:
-    """"<HH:MM:SS> to <HH:MM:SS> on <DD MMM YYYY>", the date being the start's."""
+    """The window as "from <HH:MM:SS> to <HH:MM:SS> on <DD MMM YYYY>" (start date)."""
     zone = tz or get_display_tz()
     start = datetime.fromtimestamp(start_epoch, tz=zone)
     end = datetime.fromtimestamp(end_epoch, tz=zone)
