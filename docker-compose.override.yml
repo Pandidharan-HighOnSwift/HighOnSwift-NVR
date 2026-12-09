@@ -9,3 +9,33 @@ services:
       - "127.0.0.1:8554:8554"
       - "127.0.0.1:8555:8555/tcp"
       - "127.0.0.1:8555:8555/udp"
+    volumes:
+      - ./test-videos:/media/test-videos:ro
+
+  # Internal MQTT broker for frigate/events. No ports are published.
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - mqtt
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  analytics-engine:
+    build:
+      context: edge-sidecars/analytics-engine
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      TZ: ${ANALYTICS_TZ:-Asia/Kolkata}
+      MQTT_HOST: mosquitto
+    ports:
+      - "127.0.0.1:8100:8000"
+    volumes:
+      - analytics-data:/data
+
+volumes:
+  analytics-data:

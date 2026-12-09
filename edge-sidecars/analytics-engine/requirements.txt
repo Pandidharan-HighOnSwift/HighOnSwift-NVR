@@ -1,0 +1,5 @@
+fastapi >= 0.115, < 1
+paho-mqtt == 2.2.*
+# zoneinfo data for TZ, as the slim image may not ship it
+tzdata
+uvicorn[standard] >= 0.30, < 1

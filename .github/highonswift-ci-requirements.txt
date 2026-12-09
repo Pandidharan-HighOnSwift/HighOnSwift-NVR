@@ -1,7 +1,9 @@
 # What the HighOnSwift unit tests import, much smaller than the full image.
 # Pins follow docker/main/requirements-wheels.txt and the sidecar images.
 aiohttp == 3.14.*
+fastapi
 filelock
+httpx
 librosa == 0.11.*
 norfair == 2.3.*
 numpy == 1.26.*
@@ -26,6 +28,8 @@ scipy == 1.17.*
 setproctitle == 1.3.*
 sherpa-onnx == 2.0.*
 titlecase == 2.4.*
+# zoneinfo data, absent on Windows and some slim images
+tzdata
 # the default "cpu" detector, which config validation needs
 tflite_runtime @ https://github.com/frigate-nvr/TFlite-builds/releases/download/v2.17.1/tflite_runtime-2.17.1-cp311-cp311-linux_x86_64.whl; platform_machine == 'x86_64'
 tzlocal == 5.4.5
