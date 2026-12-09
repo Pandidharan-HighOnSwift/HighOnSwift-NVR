@@ -21,7 +21,35 @@ CREATE TABLE IF NOT EXISTS event_logs (
 CREATE INDEX IF NOT EXISTS idx_event_logs_category ON event_logs (category);
 CREATE INDEX IF NOT EXISTS idx_event_logs_camera ON event_logs (camera);
 CREATE INDEX IF NOT EXISTS idx_event_logs_started ON event_logs (started_at_utc);
+
+CREATE TABLE IF NOT EXISTS person_identities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person_id TEXT UNIQUE,
+    created_at_utc TEXT NOT NULL,
+    last_seen_at_utc TEXT NOT NULL,
+    last_camera TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS person_sightings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person_id TEXT NOT NULL,
+    camera TEXT NOT NULL,
+    event_id TEXT NOT NULL UNIQUE,
+    seen_at_utc TEXT NOT NULL,
+    embedding_blob BLOB NOT NULL,
+    snapshot_url TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_person_sightings_person ON person_sightings (person_id);
+CREATE INDEX IF NOT EXISTS idx_person_sightings_seen ON person_sightings (seen_at_utc);
 """
+
+SIGHTING_COLUMNS = (
+    "id",
+    "person_id",
+    "camera",
+    "event_id",
+    "seen_at_utc",
+    "snapshot_url",
+)
 
 COLUMNS = (
     "id",
@@ -124,3 +152,132 @@ class LogStore:
                 (*params, limit, offset),
             ).fetchall()
         return [dict(row) for row in rows]
+
+    # re-identification
+
+    def create_person(self, seen_at_utc: str, camera: str) -> str:
+        """Create a global person identity, such as "P-001", seen now at a camera."""
+        with self._lock, self._db:
+            cursor = self._db.execute(
+                "INSERT INTO person_identities (created_at_utc, last_seen_at_utc, "
+                "last_camera) VALUES (?, ?, ?)",
+                (seen_at_utc, seen_at_utc, camera),
+            )
+            person_id = f"P-{cursor.lastrowid:03d}"
+            self._db.execute(
+                "UPDATE person_identities SET person_id = ? WHERE id = ?",
+                (person_id, cursor.lastrowid),
+            )
+        return person_id
+
+    def get_person(self, person_id: str) -> LogRow | None:
+        with self._lock:
+            row = self._db.execute(
+                "SELECT person_id, created_at_utc, last_seen_at_utc, last_camera "
+                "FROM person_identities WHERE person_id = ?",
+                (person_id,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def has_sighting(self, event_id: str) -> bool:
+        with self._lock:
+            row = self._db.execute(
+                "SELECT 1 FROM person_sightings WHERE event_id = ?", (event_id,)
+            ).fetchone()
+        return row is not None
+
+    def add_sighting(
+        self,
+        *,
+        person_id: str,
+        camera: str,
+        event_id: str,
+        seen_at_utc: str,
+        embedding_blob: bytes,
+        snapshot_url: str | None = None,
+    ) -> bool:
+        """Store a sighting of a person. False if the event was already stored."""
+        with self._lock, self._db:
+            cursor = self._db.execute(
+                "INSERT OR IGNORE INTO person_sightings (person_id, camera, "
+                "event_id, seen_at_utc, embedding_blob, snapshot_url) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    person_id,
+                    camera,
+                    event_id,
+                    seen_at_utc,
+                    embedding_blob,
+                    snapshot_url,
+                ),
+            )
+            if cursor.rowcount == 0:
+                return False
+            # the latest sighting decides where the person is now
+            self._db.execute(
+                "UPDATE person_identities SET last_seen_at_utc = ?, "
+                "last_camera = ? WHERE person_id = ? AND last_seen_at_utc <= ?",
+                (seen_at_utc, camera, person_id, seen_at_utc),
+            )
+        return True
+
+    def recent_sightings(self, since_utc: str) -> list[LogRow]:
+        """Sightings at or after a time, with their embedding_blob."""
+        with self._lock:
+            rows = self._db.execute(
+                f"SELECT {', '.join(SIGHTING_COLUMNS)}, embedding_blob "
+                "FROM person_sightings WHERE seen_at_utc >= ? "
+                "ORDER BY seen_at_utc, id",
+                (since_utc,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def person_sightings(self, person_id: str) -> list[LogRow]:
+        """All sightings of a person, oldest first, without embeddings."""
+        with self._lock:
+            rows = self._db.execute(
+                f"SELECT {', '.join(SIGHTING_COLUMNS)} FROM person_sightings "
+                "WHERE person_id = ? ORDER BY seen_at_utc, id",
+                (person_id,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def journeys(
+        self, *, limit: int = 50, active_since_utc: str | None = None
+    ) -> list[LogRow]:
+        """People seen on two or more cameras, most recently active first.
+
+        Each item has person_id, last_seen_at_utc and sightings (oldest first).
+        With active_since_utc, only people seen at or after that time.
+        """
+        having = "COUNT(DISTINCT camera) >= 2"
+        params: list[Any] = []
+        if active_since_utc is not None:
+            having += " AND MAX(seen_at_utc) >= ?"
+            params.append(active_since_utc)
+        with self._lock:
+            people = self._db.execute(
+                "SELECT person_id, MAX(seen_at_utc) AS last_seen_at_utc "
+                f"FROM person_sightings GROUP BY person_id HAVING {having} "
+                "ORDER BY last_seen_at_utc DESC, person_id DESC LIMIT ?",
+                (*params, limit),
+            ).fetchall()
+            if not people:
+                return []
+            marks = ", ".join("?" for _ in people)
+            rows = self._db.execute(
+                f"SELECT {', '.join(SIGHTING_COLUMNS)} FROM person_sightings "
+                f"WHERE person_id IN ({marks}) ORDER BY seen_at_utc, id",
+                [person["person_id"] for person in people],
+            ).fetchall()
+        sightings: dict[str, list[LogRow]] = {}
+        for row in rows:
+            sightings.setdefault(row["person_id"], []).append(dict(row))
+        return [
+            {
+                "person_id": person["person_id"],
+                "last_seen_at_utc": person["last_seen_at_utc"],
+                "sightings": sightings[person["person_id"]],
+            }
+            for person in people
+        ]

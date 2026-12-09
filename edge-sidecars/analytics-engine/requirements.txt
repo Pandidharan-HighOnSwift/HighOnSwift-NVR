@@ -1,5 +1,8 @@
 fastapi >= 0.115, < 1
+numpy == 1.26.*
+onnxruntime == 1.32.*
 paho-mqtt == 2.2.*
+pillow == 13.0.*
 # zoneinfo data for TZ, as the slim image may not ship it
 tzdata
 uvicorn[standard] >= 0.30, < 1

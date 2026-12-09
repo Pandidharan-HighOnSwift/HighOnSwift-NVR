@@ -4,20 +4,35 @@ import asyncio
 import json
 import logging
 import os
-from collections.abc import AsyncIterator
+import time
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import tzinfo
 from typing import Any
 
+import numpy as np
 import paho.mqtt.client as mqtt
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from formatter import (
+    CATEGORY_PERSON,
     category_for_label,
     format_event_message,
     get_display_tz,
     to_utc_timestamp,
 )
+from reid import (
+    DEFAULT_MODEL_PATH,
+    DEFAULT_THRESHOLD,
+    DEFAULT_WINDOW_MINUTES,
+    CrossCameraMatcher,
+    MatchResult,
+    OSNetEmbedder,
+    describe_journey,
+    make_snapshot_embedder,
+)
 from store import LogRow, LogStore
+
+EmbedPerson = Callable[[LogRow], np.ndarray | None]
 
 logger = logging.getLogger("analytics-engine")
 
@@ -49,13 +64,70 @@ class AnalyticsService:
     """Turns frigate/events messages into stored, broadcast log entries."""
 
     def __init__(
-        self, store: LogStore, hub: AlertHub, tz: tzinfo | None = None
+        self,
+        store: LogStore,
+        hub: AlertHub,
+        tz: tzinfo | None = None,
+        matcher: CrossCameraMatcher | None = None,
+        embed_person: EmbedPerson | None = None,
     ) -> None:
         self.store = store
         self.hub = hub
         self.tz = tz
+        # Re-ID runs only with both: embed_person gives a log entry's embedding
+        self.matcher = matcher
+        self.embed_person = embed_person
         # set while the app runs, so MQTT's thread can reach the event loop
         self.loop: asyncio.AbstractEventLoop | None = None
+
+    def _broadcast(self, message: dict[str, Any]) -> None:
+        if self.loop is not None:
+            asyncio.run_coroutine_threadsafe(self.hub.broadcast(message), self.loop)
+
+    def track_person(self, embedding: Any, entry: LogRow) -> MatchResult | None:
+        """Link a person's log entry to a global person id.
+
+        Broadcasts a cross_camera alert when a known person shows up on a
+        different camera than where they were last seen.
+        """
+        if self.matcher is None:
+            return None
+        result = self.matcher.observe(
+            embedding,
+            camera=entry["camera"],
+            event_id=entry["event_id"],
+            seen_at_utc=entry["started_at_utc"],
+            snapshot_url=entry["snapshot_url"],
+        )
+        if result is not None and result.cross_camera:
+            journey = describe_journey(
+                result.person_id, self.store.person_sightings(result.person_id), self.tz
+            )
+            self._broadcast(
+                {
+                    "type": "cross_camera",
+                    "person_id": result.person_id,
+                    "camera": entry["camera"],
+                    "previous_camera": result.previous_camera,
+                    "event_id": entry["event_id"],
+                    "seen_at_utc": entry["started_at_utc"],
+                    "similarity": round(result.similarity or 0.0, 4),
+                    "summary": journey["summary"],
+                    "hops": journey["hops"],
+                }
+            )
+        return result
+
+    def _reidentify(self, entry: LogRow) -> None:
+        if self.matcher is None or self.embed_person is None:
+            return
+        try:
+            embedding = self.embed_person(entry)
+            if embedding is not None:
+                self.track_person(embedding, entry)
+        except Exception:
+            # the log entry is already stored and sent
+            logger.exception("Re-ID failed for event %s", entry["event_id"])
 
     def ingest(self, payload: bytes | str) -> LogRow | None:
         """Handle one frigate/events message.
@@ -103,10 +175,10 @@ class AnalyticsService:
                 }
             ),
         )
-        if entry is not None and self.loop is not None:
-            asyncio.run_coroutine_threadsafe(
-                self.hub.broadcast({"type": "log", "entry": entry}), self.loop
-            )
+        if entry is not None:
+            self._broadcast({"type": "log", "entry": entry})
+            if category == CATEGORY_PERSON:
+                self._reidentify(entry)
         return entry
 
 
@@ -157,8 +229,12 @@ def create_app(
     store: LogStore | None = None,
     *,
     start_mqtt: bool | None = None,
+    embed_person: EmbedPerson | None = None,
 ) -> FastAPI:
     """Build the app. Settings come from the environment unless passed in.
+
+    Without embed_person, Re-ID uses the OSNet model at REID_MODEL_PATH and
+    stays off if the weights are missing.
 
     Run it with: uvicorn app:create_app --factory
     """
@@ -168,6 +244,21 @@ def create_app(
     owns_store = store is None
     if store is None:
         store = LogStore(os.environ.get("DB_PATH", "/data/analytics.db"))
+    if embed_person is None:
+        embedder = OSNetEmbedder(os.environ.get("REID_MODEL_PATH", DEFAULT_MODEL_PATH))
+        if embedder.enabled:
+            embed_person = make_snapshot_embedder(
+                embedder, os.environ.get("FRIGATE_API_URL", "http://frigate:5000")
+            )
+    matcher = None
+    if embed_person is not None:
+        matcher = CrossCameraMatcher(
+            store,
+            window_minutes=float(
+                os.environ.get("REID_WINDOW_MINUTES", DEFAULT_WINDOW_MINUTES)
+            ),
+            threshold=float(os.environ.get("REID_THRESHOLD", DEFAULT_THRESHOLD)),
+        )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -193,7 +284,9 @@ def create_app(
                 service.store.close()
 
     app = FastAPI(title="HighOnSwift analytics engine", lifespan=lifespan)
-    app.state.service = AnalyticsService(store, AlertHub(), get_display_tz())
+    app.state.service = AnalyticsService(
+        store, AlertHub(), get_display_tz(), matcher, embed_person
+    )
     app.state.listener = None
 
     @app.get("/api/analytics/health")
@@ -215,6 +308,26 @@ def create_app(
             category=category, camera=camera, limit=limit, offset=offset
         )
         return {"logs": rows}
+
+    @app.get("/api/analytics/journeys")
+    def journeys(
+        limit: int = Query(default=50, ge=1, le=200),
+        active_minutes: int | None = Query(default=None, ge=1),
+    ) -> dict[str, Any]:
+        """People seen on two or more cameras, most recently active first."""
+        service: AnalyticsService = app.state.service
+        since = (
+            to_utc_timestamp(time.time() - active_minutes * 60)
+            if active_minutes is not None
+            else None
+        )
+        rows = service.store.journeys(limit=limit, active_since_utc=since)
+        return {
+            "journeys": [
+                describe_journey(row["person_id"], row["sightings"], service.tz)
+                for row in rows
+            ]
+        }
 
     @app.websocket("/ws/alerts")
     async def alerts(websocket: WebSocket) -> None:
