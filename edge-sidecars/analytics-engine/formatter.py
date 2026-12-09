@@ -1,0 +1,98 @@
+"""Human-readable log lines for person and animal events.
+
+All times are shown in the local display timezone: the TZ environment
+variable, Asia/Kolkata when it is not set. Stored timestamps stay UTC.
+"""
+
+import os
+from datetime import UTC, datetime, tzinfo
+from zoneinfo import ZoneInfo
+
+DEFAULT_TIMEZONE = "Asia/Kolkata"
+
+PERSON_LABEL = "person"
+ANIMAL_LABELS = frozenset(
+    {
+        "dog",
+        "cat",
+        "bird",
+        "horse",
+        "sheep",
+        "cow",
+        "bear",
+        "elephant",
+        "zebra",
+        "giraffe",
+    }
+)
+
+CATEGORY_PERSON = "person"
+CATEGORY_ANIMAL = "animal"
+
+
+def get_display_tz() -> tzinfo:
+    """The timezone log lines are written in."""
+    return ZoneInfo(os.environ.get("TZ") or DEFAULT_TIMEZONE)
+
+
+def to_utc_timestamp(epoch_seconds: float) -> str:
+    """Format a Unix timestamp as ISO-8601 UTC, such as 2026-12-07T05:34:26.123Z."""
+    moment = datetime.fromtimestamp(epoch_seconds, tz=UTC)
+    return moment.isoformat(timespec="milliseconds").removesuffix("+00:00") + "Z"
+
+
+def category_for_label(label: str) -> str | None:
+    """The category, "person" or "animal", or None for labels that are not logged."""
+    name = label.lower()
+    if name == PERSON_LABEL:
+        return CATEGORY_PERSON
+    if name in ANIMAL_LABELS:
+        return CATEGORY_ANIMAL
+    return None
+
+
+def format_time_window(
+    start_epoch: float, end_epoch: float, tz: tzinfo | None = None
+) -> str:
+    """The window as "from <HH:MM:SS> to <HH:MM:SS> on <DD MMM YYYY>" (start date)."""
+    zone = tz or get_display_tz()
+    start = datetime.fromtimestamp(start_epoch, tz=zone)
+    end = datetime.fromtimestamp(end_epoch, tz=zone)
+    return (
+        f"from {start:%H:%M:%S} to {end:%H:%M:%S} on "
+        f"{start.day:02d} {start.strftime('%b')} {start.year}"
+    )
+
+
+def format_person_message(
+    camera: str, start_epoch: float, end_epoch: float, tz: tzinfo | None = None
+) -> str:
+    window = format_time_window(start_epoch, end_epoch, tz)
+    return f"Person detected at {camera} {window}"
+
+
+def format_animal_message(
+    label: str,
+    camera: str,
+    start_epoch: float,
+    end_epoch: float,
+    tz: tzinfo | None = None,
+) -> str:
+    window = format_time_window(start_epoch, end_epoch, tz)
+    return f"Animal ({label}) detected at {camera} {window}"
+
+
+def format_event_message(
+    label: str,
+    camera: str,
+    start_epoch: float,
+    end_epoch: float,
+    tz: tzinfo | None = None,
+) -> str | None:
+    """The log line for an event, or None when its label is not logged."""
+    category = category_for_label(label)
+    if category == CATEGORY_PERSON:
+        return format_person_message(camera, start_epoch, end_epoch, tz)
+    if category == CATEGORY_ANIMAL:
+        return format_animal_message(label.lower(), camera, start_epoch, end_epoch, tz)
+    return None

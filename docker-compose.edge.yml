@@ -23,7 +23,13 @@
 # Cloud sync, from the shell or an .env file. The sync sidecar exits until
 # SITE_ID, BOX_ID and CLOUD_EVENTS_URL (https://) are set and the box's mTLS
 # files are in /opt/highonswift/certs (client.crt, client.key, ca.crt).
-#   MQTT_HOST   Broker that Frigate publishes frigate/events to (default: mqtt)
+#   MQTT_HOST   Broker that Frigate publishes frigate/events to (default: mqtt,
+#               the alias of the mosquitto service below)
+#
+# Analytics engine: readable person/animal logs and live alerts, on
+# 127.0.0.1:8100. Its database is in /opt/highonswift/analytics, which uid 1000
+# must be able to write.
+#   ANALYTICS_TZ  Timezone of the log lines (default Asia/Kolkata)
 #
 # Fleet management. The fleet agent exits until BOX_ID and FLEET_WS_URL (wss://)
 # are set; it uses the same mTLS files as the sync sidecar.
@@ -80,6 +86,46 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
+
+  # Internal MQTT broker. No ports are published: only containers on this
+  # Compose network can reach it. Frigate's mqtt.host in config.yml must be
+  # "mosquitto" (or its alias "mqtt").
+  mosquitto:
+    container_name: highonswift-mqtt
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - mqtt
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mosquitto_sub -h 127.0.0.1 -t '$$SYS/broker/uptime' -C 1 -W 3 || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  analytics-engine:
+    container_name: highonswift-analytics
+    image: ${HIGHONSWIFT_ANALYTICS_IMAGE:-highonswift-analytics:latest}
+    build:
+      context: edge-sidecars/analytics-engine
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      TZ: ${ANALYTICS_TZ:-Asia/Kolkata}
+      MQTT_HOST: mosquitto
+      DB_PATH: /data/analytics.db
+    ports:
+      # Unauthenticated API and alert WebSocket, reachable from this host only
+      - "127.0.0.1:8100:8000"
+    volumes:
+      # Drive 1: OS SSD
+      - /opt/highonswift/analytics:/data
 
   sync-sidecar:
     container_name: highonswift-sync
