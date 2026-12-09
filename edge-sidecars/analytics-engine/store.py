@@ -40,7 +40,33 @@ CREATE TABLE IF NOT EXISTS person_sightings (
 );
 CREATE INDEX IF NOT EXISTS idx_person_sightings_person ON person_sightings (person_id);
 CREATE INDEX IF NOT EXISTS idx_person_sightings_seen ON person_sightings (seen_at_utc);
+
+CREATE TABLE IF NOT EXISTS plate_sightings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id TEXT NOT NULL UNIQUE,
+    plate TEXT NOT NULL,
+    camera TEXT NOT NULL,
+    vehicle_label TEXT NOT NULL,
+    seen_at_utc TEXT NOT NULL,
+    confidence REAL,
+    raw_text TEXT,
+    snapshot_url TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_plate_sightings_plate ON plate_sightings (plate);
+CREATE INDEX IF NOT EXISTS idx_plate_sightings_seen ON plate_sightings (seen_at_utc);
 """
+
+PLATE_COLUMNS = (
+    "id",
+    "event_id",
+    "plate",
+    "camera",
+    "vehicle_label",
+    "seen_at_utc",
+    "confidence",
+    "raw_text",
+    "snapshot_url",
+)
 
 SIGHTING_COLUMNS = (
     "id",
@@ -149,6 +175,76 @@ class LogStore:
             rows = self._db.execute(
                 f"SELECT {', '.join(COLUMNS)} FROM event_logs {where} "
                 "ORDER BY started_at_utc DESC, id DESC LIMIT ? OFFSET ?",
+                (*params, limit, offset),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    # number plates
+
+    def add_plate_sighting(
+        self,
+        *,
+        event_id: str,
+        plate: str,
+        camera: str,
+        vehicle_label: str,
+        seen_at_utc: str,
+        confidence: float | None = None,
+        raw_text: str | None = None,
+        snapshot_url: str | None = None,
+    ) -> LogRow | None:
+        """Store a plate sighting. Returns it, or None if the event was stored."""
+        with self._lock, self._db:
+            cursor = self._db.execute(
+                "INSERT OR IGNORE INTO plate_sightings (event_id, plate, camera, "
+                "vehicle_label, seen_at_utc, confidence, raw_text, snapshot_url) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    event_id,
+                    plate,
+                    camera,
+                    vehicle_label,
+                    seen_at_utc,
+                    confidence,
+                    raw_text,
+                    snapshot_url,
+                ),
+            )
+            if cursor.rowcount == 0:
+                return None
+            row = self._db.execute(
+                f"SELECT {', '.join(PLATE_COLUMNS)} FROM plate_sightings WHERE id = ?",
+                (cursor.lastrowid,),
+            ).fetchone()
+        return dict(row)
+
+    def query_plates(
+        self,
+        *,
+        plate: str | None = None,
+        camera: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[LogRow]:
+        """Plate sightings newest first.
+
+        plate matches part of a plate, ignoring case, spaces and punctuation:
+        "tn09" and "ab 1234" both find "TN 09 AB 1234".
+        """
+        clauses: list[str] = []
+        params: list[Any] = []
+        wanted = "".join(ch for ch in (plate or "").upper() if ch.isalnum())
+        if wanted:
+            clauses.append("REPLACE(plate, ' ', '') LIKE ?")
+            params.append(f"%{wanted}%")
+        if camera is not None:
+            clauses.append("camera = ?")
+            params.append(camera)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with self._lock:
+            rows = self._db.execute(
+                f"SELECT {', '.join(PLATE_COLUMNS)} FROM plate_sightings {where} "
+                "ORDER BY seen_at_utc DESC, id DESC LIMIT ? OFFSET ?",
                 (*params, limit, offset),
             ).fetchall()
         return [dict(row) for row in rows]

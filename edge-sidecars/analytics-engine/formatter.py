@@ -26,8 +26,12 @@ ANIMAL_LABELS = frozenset(
     }
 )
 
+VEHICLE_LABELS = frozenset({"car", "motorcycle", "bus", "truck"})
+
 CATEGORY_PERSON = "person"
 CATEGORY_ANIMAL = "animal"
+CATEGORY_FACE_HIDDEN = "face_hidden"
+CATEGORY_VEHICLE_PLATE = "vehicle_plate"
 
 
 def get_display_tz() -> tzinfo:
@@ -58,10 +62,30 @@ def format_time_window(
     zone = tz or get_display_tz()
     start = datetime.fromtimestamp(start_epoch, tz=zone)
     end = datetime.fromtimestamp(end_epoch, tz=zone)
-    return (
-        f"from {start:%H:%M:%S} to {end:%H:%M:%S} on "
-        f"{start.day:02d} {start.strftime('%b')} {start.year}"
-    )
+    return f"from {start:%H:%M:%S} to {end:%H:%M:%S} on {_date_text(start)}"
+
+
+def _date_text(moment: datetime) -> str:
+    """The date as DD MMM YYYY, such as 09 Dec 2026."""
+    return f"{moment.day:02d} {moment.strftime('%b')} {moment.year}"
+
+
+def format_instant(epoch: float, tz: tzinfo | None = None) -> str:
+    """ "at <HH:MM:SS> on <DD MMM YYYY>" for one moment in local time."""
+    moment = datetime.fromtimestamp(epoch, tz=tz or get_display_tz())
+    return f"at {moment:%H:%M:%S} on {_date_text(moment)}"
+
+
+def format_face_hidden_message(
+    camera: str, epoch: float, tz: tzinfo | None = None
+) -> str:
+    return f"Face hidden detected at {camera} {format_instant(epoch, tz)}"
+
+
+def format_vehicle_plate_message(
+    plate: str, camera: str, epoch: float, tz: tzinfo | None = None
+) -> str:
+    return f"Vehicle No {plate} sighted at {camera} {format_instant(epoch, tz)}"
 
 
 def format_person_message(

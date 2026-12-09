@@ -1,6 +1,7 @@
 """Analytics engine: turns Frigate events into readable logs and live alerts."""
 
 import asyncio
+import io
 import json
 import logging
 import os
@@ -9,17 +10,36 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import tzinfo
 from typing import Any
+from urllib.parse import quote
 
 import numpy as np
 import paho.mqtt.client as mqtt
+from anpr import (
+    DEFAULT_DETECTOR_PATH,
+    DEFAULT_OCR_MODEL,
+    PlateRecognizer,
+)
+from face_hidden import (
+    DEFAULT_CONFIRM_FRAMES,
+    DEFAULT_MIN_PERSON_HEIGHT_PX,
+    FaceHiddenDetector,
+)
+from face_hidden import DEFAULT_MODEL_PATH as DEFAULT_FACE_MODEL_PATH
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from formatter import (
+    CATEGORY_FACE_HIDDEN,
     CATEGORY_PERSON,
+    CATEGORY_VEHICLE_PLATE,
+    PERSON_LABEL,
+    VEHICLE_LABELS,
     category_for_label,
     format_event_message,
+    format_face_hidden_message,
+    format_vehicle_plate_message,
     get_display_tz,
     to_utc_timestamp,
 )
+from PIL import Image
 from reid import (
     DEFAULT_MODEL_PATH,
     DEFAULT_THRESHOLD,
@@ -28,11 +48,39 @@ from reid import (
     MatchResult,
     OSNetEmbedder,
     describe_journey,
+    fetch_image,
     make_snapshot_embedder,
 )
 from store import LogRow, LogStore
 
 EmbedPerson = Callable[[LogRow], np.ndarray | None]
+# a Frigate event id in, the BGR image of its tracked object out
+GetImage = Callable[[str], np.ndarray | None]
+
+# the object cropped out of its best snapshot, at full resolution
+OBJECT_CROP_QUERY = "crop=1&bbox=0&timestamp=0&quality=90"
+
+
+def decode_bgr(data: bytes) -> np.ndarray | None:
+    """Encoded image bytes to a BGR array. None if they are not an image."""
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            rgb = np.asarray(image.convert("RGB"))
+    except Exception:
+        return None
+    return np.ascontiguousarray(rgb[:, :, ::-1])
+
+
+def make_image_source(frigate_url: str) -> GetImage:
+    """A GetImage that downloads an event's object crop from Frigate."""
+
+    def get_image(event_id: str) -> np.ndarray | None:
+        path = f"/api/events/{quote(event_id, safe='')}/snapshot.jpg"
+        data = fetch_image(f"{frigate_url.rstrip('/')}{path}?{OBJECT_CROP_QUERY}")
+        return decode_bgr(data) if data else None
+
+    return get_image
+
 
 logger = logging.getLogger("analytics-engine")
 
@@ -70,6 +118,9 @@ class AnalyticsService:
         tz: tzinfo | None = None,
         matcher: CrossCameraMatcher | None = None,
         embed_person: EmbedPerson | None = None,
+        face_hidden: FaceHiddenDetector | None = None,
+        plate_recognizer: PlateRecognizer | None = None,
+        get_image: GetImage | None = None,
     ) -> None:
         self.store = store
         self.hub = hub
@@ -77,6 +128,10 @@ class AnalyticsService:
         # Re-ID runs only with both: embed_person gives a log entry's embedding
         self.matcher = matcher
         self.embed_person = embed_person
+        # face-hidden and ANPR each need get_image for the object's crop
+        self.face_hidden = face_hidden
+        self.plates = plate_recognizer
+        self.get_image = get_image
         # set while the app runs, so MQTT's thread can reach the event loop
         self.loop: asyncio.AbstractEventLoop | None = None
 
@@ -129,29 +184,149 @@ class AnalyticsService:
             # the log entry is already stored and sent
             logger.exception("Re-ID failed for event %s", entry["event_id"])
 
+    @staticmethod
+    def _snapshot_path(event: dict[str, Any]) -> str | None:
+        if not event.get("has_snapshot"):
+            return None
+        return f"/api/events/{event['id']}/snapshot.jpg"
+
+    def _check_face_hidden(
+        self, event: dict[str, Any], camera: str, start: float
+    ) -> LogRow | None:
+        """Look for a hidden face in a person's latest snapshot.
+
+        Logs and broadcasts face_hidden once the detector has confirmed it.
+        """
+        detector = self.face_hidden
+        if detector is None or self.get_image is None:
+            return None
+        if not event.get("has_snapshot"):
+            return None
+        track_id = event["id"]
+        frame_id = (event.get("snapshot") or {}).get("frame_time")
+        try:
+            if not detector.should_check(track_id, frame_id):
+                return None
+            crop = self.get_image(track_id)
+            if crop is None or not detector.observe(track_id, crop, frame_id):
+                return None
+            moment = float(event.get("frame_time") or start)
+            entry = self.store.add(
+                event_id=f"{track_id}:face_hidden",
+                category=CATEGORY_FACE_HIDDEN,
+                camera=camera,
+                label=PERSON_LABEL,
+                message=format_face_hidden_message(camera, moment, self.tz),
+                started_at_utc=to_utc_timestamp(moment),
+                ended_at_utc=to_utc_timestamp(moment),
+                snapshot_url=self._snapshot_path(event),
+                metadata_json=json.dumps(
+                    {
+                        "track_id": track_id,
+                        "confirm_frames": detector.confirm_frames,
+                        "score": event.get("top_score"),
+                    }
+                ),
+            )
+        except Exception:
+            logger.exception("face-hidden check failed for event %s", track_id)
+            return None
+        if entry is not None:
+            self._broadcast({"type": "face_hidden", "entry": entry})
+        return entry
+
+    def _read_plate(
+        self, event: dict[str, Any], camera: str, start: float, label: str
+    ) -> LogRow | None:
+        """Read the number plate of a finished vehicle event.
+
+        Stores the sighting, logs it and broadcasts vehicle_plate.
+        """
+        recognizer = self.plates
+        if recognizer is None or self.get_image is None:
+            return None
+        if not event.get("has_snapshot"):
+            return None
+        event_id = event["id"]
+        try:
+            image = self.get_image(event_id)
+            reading = recognizer.recognize(image) if image is not None else None
+            if reading is None:
+                return None
+            seen_at = to_utc_timestamp(start)
+            snapshot_url = self._snapshot_path(event)
+            sighting = self.store.add_plate_sighting(
+                event_id=event_id,
+                plate=reading.plate,
+                camera=camera,
+                vehicle_label=label,
+                seen_at_utc=seen_at,
+                confidence=round(reading.detection_score, 4),
+                raw_text=reading.raw_text,
+                snapshot_url=snapshot_url,
+            )
+            if sighting is None:
+                return None
+            entry = self.store.add(
+                event_id=f"{event_id}:plate",
+                category=CATEGORY_VEHICLE_PLATE,
+                camera=camera,
+                label=label,
+                message=format_vehicle_plate_message(
+                    reading.plate, camera, start, self.tz
+                ),
+                started_at_utc=seen_at,
+                ended_at_utc=seen_at,
+                snapshot_url=snapshot_url,
+                metadata_json=json.dumps(
+                    {
+                        "plate": reading.plate,
+                        "confidence": sighting["confidence"],
+                    }
+                ),
+            )
+        except Exception:
+            logger.exception("ANPR failed for event %s", event_id)
+            return None
+        if entry is not None:
+            self._broadcast(
+                {"type": "vehicle_plate", "plate": reading.plate, "entry": entry}
+            )
+        return entry
+
     def ingest(self, payload: bytes | str) -> LogRow | None:
         """Handle one frigate/events message.
 
-        Only finished person and animal events are logged, each event once.
-        Returns the new entry, or None when the message was skipped.
+        Finished person and animal events are logged, each event once. A
+        person's snapshots are also checked for a hidden face, and a finished
+        vehicle event is read for its number plate. Returns the log entry the
+        message created, or None when it created none.
         """
         try:
             message = json.loads(payload)
-            if message.get("type") != "end":
+            if message.get("type") not in ("update", "end"):
                 return None
+            kind = message["type"]
             event = message["after"]
-            label = event["label"]
-            category = category_for_label(label)
-            if category is None:
-                return None
-            start = float(event["start_time"])
-            end = float(event.get("end_time") or start)
+            label = event["label"].lower()
             event_id = event["id"]
             camera = event["camera"]
+            start = float(event["start_time"])
+            end = float(event.get("end_time") or start)
         except (ValueError, KeyError, TypeError, AttributeError):
             logger.warning("skipping a malformed frigate/events message")
             return None
 
+        if kind == "update":
+            if label == PERSON_LABEL:
+                return self._check_face_hidden(event, camera, start)
+            return None
+        if label in VEHICLE_LABELS:
+            return self._read_plate(event, camera, start, label)
+
+        category = category_for_label(label)
+        if category is None:
+            return None
         text = format_event_message(label, camera, start, end, self.tz)
         if text is None:
             return None
@@ -159,15 +334,11 @@ class AnalyticsService:
             event_id=event_id,
             category=category,
             camera=camera,
-            label=label.lower(),
+            label=label,
             message=text,
             started_at_utc=to_utc_timestamp(start),
             ended_at_utc=to_utc_timestamp(end),
-            snapshot_url=(
-                f"/api/events/{event_id}/snapshot.jpg"
-                if event.get("has_snapshot")
-                else None
-            ),
+            snapshot_url=self._snapshot_path(event),
             metadata_json=json.dumps(
                 {
                     "score": event.get("top_score"),
@@ -179,6 +350,9 @@ class AnalyticsService:
             self._broadcast({"type": "log", "entry": entry})
             if category == CATEGORY_PERSON:
                 self._reidentify(entry)
+                self._check_face_hidden(event, camera, start)
+        if category == CATEGORY_PERSON and self.face_hidden is not None:
+            self.face_hidden.forget(event_id)
         return entry
 
 
@@ -230,11 +404,15 @@ def create_app(
     *,
     start_mqtt: bool | None = None,
     embed_person: EmbedPerson | None = None,
+    face_hidden: FaceHiddenDetector | None = None,
+    plate_recognizer: PlateRecognizer | None = None,
+    get_image: GetImage | None = None,
 ) -> FastAPI:
     """Build the app. Settings come from the environment unless passed in.
 
-    Without embed_person, Re-ID uses the OSNet model at REID_MODEL_PATH and
-    stays off if the weights are missing.
+    Without embed_person, face_hidden or plate_recognizer, each feature loads
+    its model from the environment (REID_MODEL_PATH, FACE_HIDDEN_MODEL_PATH,
+    PLATE_DETECTOR_PATH) and stays off if the weights are missing.
 
     Run it with: uvicorn app:create_app --factory
     """
@@ -244,12 +422,34 @@ def create_app(
     owns_store = store is None
     if store is None:
         store = LogStore(os.environ.get("DB_PATH", "/data/analytics.db"))
+    frigate_url = os.environ.get("FRIGATE_API_URL", "http://frigate:5000")
     if embed_person is None:
         embedder = OSNetEmbedder(os.environ.get("REID_MODEL_PATH", DEFAULT_MODEL_PATH))
         if embedder.enabled:
-            embed_person = make_snapshot_embedder(
-                embedder, os.environ.get("FRIGATE_API_URL", "http://frigate:5000")
-            )
+            embed_person = make_snapshot_embedder(embedder, frigate_url)
+    if face_hidden is None:
+        face_hidden = FaceHiddenDetector(
+            os.environ.get("FACE_HIDDEN_MODEL_PATH", DEFAULT_FACE_MODEL_PATH),
+            min_person_height_px=int(
+                os.environ.get("MIN_PERSON_HEIGHT_PX", DEFAULT_MIN_PERSON_HEIGHT_PX)
+            ),
+            confirm_frames=int(
+                os.environ.get("FACE_HIDDEN_CONFIRM_FRAMES", DEFAULT_CONFIRM_FRAMES)
+            ),
+        )
+    if not face_hidden.enabled:
+        face_hidden = None
+    if plate_recognizer is None:
+        plate_recognizer = PlateRecognizer(
+            os.environ.get("PLATE_DETECTOR_PATH", DEFAULT_DETECTOR_PATH),
+            ocr_model=os.environ.get("PLATE_OCR_MODEL", DEFAULT_OCR_MODEL),
+            ocr_onnx_path=os.environ.get("PLATE_OCR_ONNX_PATH") or None,
+            ocr_config_path=os.environ.get("PLATE_OCR_CONFIG_PATH") or None,
+        )
+    if not plate_recognizer.enabled:
+        plate_recognizer = None
+    if get_image is None and (face_hidden or plate_recognizer):
+        get_image = make_image_source(frigate_url)
     matcher = None
     if embed_person is not None:
         matcher = CrossCameraMatcher(
@@ -285,7 +485,14 @@ def create_app(
 
     app = FastAPI(title="HighOnSwift analytics engine", lifespan=lifespan)
     app.state.service = AnalyticsService(
-        store, AlertHub(), get_display_tz(), matcher, embed_person
+        store,
+        AlertHub(),
+        get_display_tz(),
+        matcher,
+        embed_person,
+        face_hidden,
+        plate_recognizer,
+        get_image,
     )
     app.state.listener = None
 
@@ -299,7 +506,9 @@ def create_app(
 
     @app.get("/api/analytics/logs")
     def logs(
-        category: str | None = Query(default=None, pattern="^(person|animal)$"),
+        category: str | None = Query(
+            default=None, pattern="^(person|animal|face_hidden|vehicle_plate)$"
+        ),
         camera: str | None = None,
         limit: int = Query(default=100, ge=1, le=500),
         offset: int = Query(default=0, ge=0),
@@ -308,6 +517,19 @@ def create_app(
             category=category, camera=camera, limit=limit, offset=offset
         )
         return {"logs": rows}
+
+    @app.get("/api/analytics/plates")
+    def plates(
+        plate: str | None = Query(default=None, max_length=32),
+        camera: str | None = None,
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        """Number plate sightings, newest first. plate matches part of a plate."""
+        rows = app.state.service.store.query_plates(
+            plate=plate, camera=camera, limit=limit, offset=offset
+        )
+        return {"plates": rows}
 
     @app.get("/api/analytics/journeys")
     def journeys(
