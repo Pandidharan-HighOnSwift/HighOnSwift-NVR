@@ -362,7 +362,7 @@ RUN apt-get update \
 RUN --mount=type=bind,source=./docker/main/requirements-dev.txt,target=/workspace/frigate/requirements-dev.txt \
     pip3 install -r requirements-dev.txt
 
-COPY --from=yolox-model --chmod=644 /yolox-model/yolox_s.onnx /yolox-model/yolox_s.onnx
+COPY --from=yolox-model --chmod=755 /yolox-model/yolox_s.onnx /yolox-model/yolox_s.onnx
 
 HEALTHCHECK NONE
 
@@ -395,7 +395,9 @@ FROM deps AS frigate
 
 WORKDIR /opt/frigate/
 COPY --from=rootfs / /
-COPY --from=yolox-model --chmod=644 /yolox-model/yolox_s.onnx /yolox-model/yolox_s.onnx
+# --chmod also applies to the /yolox-model folder that this creates. Without the
+# execute bit the frigate user cannot open the model, and detection crashes.
+COPY --from=yolox-model --chmod=755 /yolox-model/yolox_s.onnx /yolox-model/yolox_s.onnx
 ENV FRIGATE_IMAGE_VARIANT=standard
 
 # Pre-compile bytecode so a read-only rootfs doesn't force re-parsing the

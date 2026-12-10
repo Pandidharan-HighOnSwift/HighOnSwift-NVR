@@ -27,8 +27,8 @@
 #               the alias of the mosquitto service below)
 #
 # Analytics engine: readable person/animal logs and live alerts, on
-# 127.0.0.1:8100. Its database is in /opt/highonswift/analytics, which uid 1000
-# must be able to write.
+# 127.0.0.1:8100. Its database is in /opt/highonswift/analytics. The container
+# gives that folder to uid 1000 when it starts, so it needs no preparation.
 #   ANALYTICS_TZ  Timezone of the log lines (default Asia/Kolkata)
 #
 # Fleet management. The fleet agent exits until BOX_ID and FLEET_WS_URL (wss://)
