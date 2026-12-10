@@ -32,6 +32,8 @@ CATEGORY_PERSON = "person"
 CATEGORY_ANIMAL = "animal"
 CATEGORY_FACE_HIDDEN = "face_hidden"
 CATEGORY_VEHICLE_PLATE = "vehicle_plate"
+# a person already seen on another camera
+CATEGORY_CROSS_CAMERA = "cross_camera"
 
 
 def get_display_tz() -> tzinfo:
@@ -80,6 +82,30 @@ def format_face_hidden_message(
     camera: str, epoch: float, tz: tzinfo | None = None
 ) -> str:
     return f"Face hidden detected at {camera} {format_instant(epoch, tz)}"
+
+
+def format_seen_again_message(
+    person_id: str,
+    camera: str,
+    epoch: float,
+    previous_camera: str,
+    previous_epoch: float,
+    tz: tzinfo | None = None,
+) -> str:
+    """Who is back, where they are now, and where they were before."""
+    zone = tz or get_display_tz()
+    now = datetime.fromtimestamp(epoch, tz=zone)
+    before = datetime.fromtimestamp(previous_epoch, tz=zone)
+    # the date is only repeated when it differs
+    when = (
+        f"at {before:%H:%M:%S}"
+        if before.date() == now.date()
+        else format_instant(previous_epoch, zone)
+    )
+    return (
+        f"Person #{person_id} seen again at {camera} {format_instant(epoch, zone)}, "
+        f"previously at {previous_camera} {when}"
+    )
 
 
 def format_vehicle_plate_message(

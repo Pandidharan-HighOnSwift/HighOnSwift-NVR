@@ -90,6 +90,8 @@ COLUMNS = (
     "metadata_json",
 )
 
+UPDATABLE_COLUMNS = frozenset({"category", "message", "ended_at_utc", "metadata_json"})
+
 LogRow = dict[str, Any]
 
 
@@ -153,6 +155,22 @@ class LogStore:
             ).fetchone()
         return dict(row)
 
+    def update(self, event_id: str, **changes: str) -> LogRow | None:
+        """Change a stored entry. Returns it, or None if the event is not logged."""
+        if not changes or not UPDATABLE_COLUMNS.issuperset(changes):
+            raise ValueError(f"cannot update {sorted(changes)}")
+        assignments = ", ".join(f"{column} = ?" for column in changes)
+        with self._lock, self._db:
+            self._db.execute(
+                f"UPDATE event_logs SET {assignments} WHERE event_id = ?",
+                (*changes.values(), event_id),
+            )
+            row = self._db.execute(
+                f"SELECT {', '.join(COLUMNS)} FROM event_logs WHERE event_id = ?",
+                (event_id,),
+            ).fetchone()
+        return dict(row) if row else None
+
     def query(
         self,
         *,
@@ -161,10 +179,15 @@ class LogStore:
         limit: int = 100,
         offset: int = 0,
     ) -> list[LogRow]:
-        """Entries newest first, optionally filtered by category and camera."""
+        """Entries newest first, optionally filtered by category and camera.
+
+        "person" includes cross_camera entries, as those are people too.
+        """
         clauses: list[str] = []
         params: list[Any] = []
-        if category is not None:
+        if category == "person":
+            clauses.append("category IN ('person', 'cross_camera')")
+        elif category is not None:
             clauses.append("category = ?")
             params.append(category)
         if camera is not None:
