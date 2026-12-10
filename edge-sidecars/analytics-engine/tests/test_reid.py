@@ -374,6 +374,26 @@ def test_embed_returns_a_unit_norm_1d_float32_vector():
     assert session.fed["images"].shape == (1, 3, 256, 128)
 
 
+class FixedBatchSession(FakeSession):
+    """An export that only takes 16 images at a time."""
+
+    class _Input:
+        name = "images"
+        shape = [16, 3, 256, 128]
+
+
+def test_embed_pads_to_a_models_fixed_batch_size():
+    output = np.ones((16, 3), dtype=np.float32)
+    output[0] = [3.0, 0.0, 4.0]
+    session = FixedBatchSession(output)
+
+    embedding = OSNetEmbedder("unused.onnx", session=session).embed(png((9, 9, 9)))
+
+    assert session.fed["images"].shape == (16, 3, 256, 128)
+    # only the first row is the person
+    assert embedding == pytest.approx([0.6, 0.0, 0.8])
+
+
 def test_embed_survives_an_unreadable_image():
     embedder = OSNetEmbedder("unused.onnx", session=FakeSession(np.ones((1, 3))))
     assert embedder.embed(b"not an image") is None

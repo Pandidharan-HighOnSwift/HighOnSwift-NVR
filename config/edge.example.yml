@@ -12,12 +12,12 @@ ui:
   timezone: UTC
 
 ffmpeg:
-  # Intel Quick Sync through VAAPI
-  hwaccel_args: preset-vaapi
+  # video decoding uses what the box has: an NVIDIA GPU or Intel Quick Sync
+  hwaccel_args: auto
 
-# YOLOX-s (Apache-2.0), shipped in the image, run with ONNX Runtime for
-# bring-up without the NPU. Production boxes run YOLOX-s on the Hailo-8 with
-# config/presets/hailo8-yolox.yml, which replaces this section.
+# YOLOX-s (Apache-2.0), shipped in the image. Leave this section as it is and
+# detection runs on the best hardware the box has: a Hailo-8 (once its model is
+# in /config/model_cache/hailo/), else an NVIDIA GPU, else the CPU.
 models:
   - devices:
       - onnx
