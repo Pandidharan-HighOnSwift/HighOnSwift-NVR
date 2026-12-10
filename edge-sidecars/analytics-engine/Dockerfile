@@ -2,6 +2,7 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    HOME=/data \
     DB_PATH=/data/analytics.db \
     REID_MODEL_PATH=/models/osnet_x0_25.onnx \
     FACE_HIDDEN_MODEL_PATH=/models/face_detection_yunet_2023mar.onnx \
@@ -18,7 +19,10 @@ COPY anpr.py app.py face_hidden.py formatter.py reid.py store.py ./
 RUN mkdir /data && chown 1000:1000 /data
 VOLUME /data
 
-USER 1000:1000
+# Docker creates a missing bind-mounted folder as root, which hides the ownership
+# set above. So the container starts as root only to hand /data to uid 1000, then
+# drops to that user before running the service.
+ENTRYPOINT ["sh", "-c", "chown -R 1000:1000 /data && exec setpriv --reuid=1000 --regid=1000 --clear-groups \"$@\"", "entrypoint"]
 
 EXPOSE 8000
 
