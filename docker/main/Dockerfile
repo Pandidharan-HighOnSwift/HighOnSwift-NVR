@@ -9,6 +9,9 @@ ARG PIP_BREAK_SYSTEM_PACKAGES=1
 ARG BASE_IMAGE=debian:12
 ARG SLIM_BASE=debian:12-slim
 
+# What the final image is built on. docker-compose.nvidia.yml sets deps-nvidia.
+ARG RUNTIME_DEPS=deps
+
 # A hook that allows us to inject commands right after the base images
 ARG BASE_HOOK=
 
@@ -390,15 +393,35 @@ COPY frigate frigate/
 COPY migrations migrations/
 COPY --from=web-build /work/dist/ web/
 
+# NVIDIA GPU runtime: CUDA libraries and the GPU build of ONNX Runtime. These are
+# the packages of docker/tensorrt/Dockerfile.amd64, installed straight onto deps.
+FROM deps AS deps-nvidia
+ARG PIP_BREAK_SYSTEM_PACKAGES
+
+COPY docker/tensorrt/requirements-amd64.txt /tmp/requirements-tensorrt.txt
+COPY docker/main/requirements-wheels.txt /tmp/requirements-wheels.txt
+
+# Constraint files cannot contain extras, so drop those lines first
+RUN sed -i '/\[.*\]/d' /tmp/requirements-wheels.txt \
+    && pip3 uninstall -y onnxruntime \
+    && pip3 install --no-cache-dir -U \
+        -c /tmp/requirements-wheels.txt -r /tmp/requirements-tensorrt.txt \
+    && rm /tmp/requirements-tensorrt.txt /tmp/requirements-wheels.txt
+
+COPY docker/tensorrt/detector/rootfs/etc/ld.so.conf.d /etc/ld.so.conf.d
+RUN ldconfig
+
+
 # Frigate final container
-FROM deps AS frigate
+FROM ${RUNTIME_DEPS} AS frigate
+ARG IMAGE_VARIANT=standard
 
 WORKDIR /opt/frigate/
 COPY --from=rootfs / /
 # --chmod also applies to the /yolox-model folder that this creates. Without the
 # execute bit the frigate user cannot open the model, and detection crashes.
 COPY --from=yolox-model --chmod=755 /yolox-model/yolox_s.onnx /yolox-model/yolox_s.onnx
-ENV FRIGATE_IMAGE_VARIANT=standard
+ENV FRIGATE_IMAGE_VARIANT=${IMAGE_VARIANT}
 
 # Pre-compile bytecode so a read-only rootfs doesn't force re-parsing the
 # source tree on every boot (pip-installed packages are already compiled)

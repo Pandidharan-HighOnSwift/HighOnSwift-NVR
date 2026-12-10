@@ -58,14 +58,15 @@ class TestEdgeCompose(unittest.TestCase):
         self.assertTrue(mounts["/media/frigate/exports"].startswith(HDD_ROOT))
 
     def test_hardware_and_restart_policy(self) -> None:
-        self.assertIn(
-            "/dev/dri/renderD128:/dev/dri/renderD128", self.frigate["devices"]
-        )
-        # the Hailo-8 M.2 NPU unless NPU_DEVICE overrides it
-        self.assertIn(
-            "${NPU_DEVICE:-/dev/hailo0}:${NPU_DEVICE:-/dev/hailo0}",
+        # only Quick Sync, and replaceable: a box may have no accelerator at all
+        self.assertEqual(
             self.frigate["devices"],
+            [
+                "${RENDER_DEVICE:-/dev/dri/renderD128}:"
+                "${RENDER_DEVICE:-/dev/dri/renderD128}"
+            ],
         )
+        self.assertNotIn("deploy", self.frigate)
         self.assertEqual(self.frigate["restart"], "unless-stopped")
 
     def test_healthcheck_uses_the_version_endpoint(self) -> None:
@@ -74,12 +75,28 @@ class TestEdgeCompose(unittest.TestCase):
         self.assertIn("http://127.0.0.1:5000/api/version", command)
 
 
+class TestEdgeHardwareOverlays(unittest.TestCase):
+    def test_hailo_overlay_passes_in_the_npu(self) -> None:
+        frigate = _load(REPO_ROOT / "docker-compose.hailo.yml")["services"]["frigate"]
+
+        self.assertEqual(frigate["devices"], ["/dev/hailo0:/dev/hailo0"])
+
+    def test_nvidia_overlay_builds_the_gpu_image_and_takes_the_gpu(self) -> None:
+        frigate = _load(REPO_ROOT / "docker-compose.nvidia.yml")["services"]["frigate"]
+        (gpu,) = frigate["deploy"]["resources"]["reservations"]["devices"]
+
+        self.assertEqual(gpu["driver"], "nvidia")
+        self.assertEqual(frigate["build"]["args"]["RUNTIME_DEPS"], "deps-nvidia")
+        # never tagged over the CPU image
+        self.assertIn("gpu", frigate["image"])
+
+
 class TestEdgeExampleConfig(unittest.TestCase):
     def setUp(self) -> None:
         self.config = _load(CONFIG_PATH)
 
     def test_headless_edge_settings(self) -> None:
-        self.assertEqual(self.config["ffmpeg"]["hwaccel_args"], "preset-vaapi")
+        self.assertEqual(self.config["ffmpeg"]["hwaccel_args"], "auto")
         self.assertEqual(self.config["ui"]["timezone"], "UTC")
         self.assertEqual(self.config["models"][0]["model_type"], "yolox")
         self.assertEqual(self.config["record"]["motion"]["days"], 30)

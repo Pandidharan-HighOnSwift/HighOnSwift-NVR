@@ -1,0 +1,6 @@
+# Added to docker-compose.edge.yml by the start script when the host has a
+# Hailo-8. The app then runs detection on it, see frigate/highonswift/accelerator.py.
+services:
+  frigate:
+    devices:
+      - /dev/hailo0:/dev/hailo0

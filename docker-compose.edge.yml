@@ -1,11 +1,15 @@
 # Headless production profile for HighOnSwift Edge Boxes: Intel N100 (Quick
-# Sync through VAAPI) with a Hailo-8 M.2 NPU at /dev/hailo0.
+# Sync through VAAPI) with a Hailo-8 M.2 NPU, or an NVIDIA GPU, or neither.
 #
-# Always name this file explicitly, so the local development override is not
-# merged in:
+# Start it with the script, which picks the detection hardware: a Hailo-8, else
+# an NVIDIA GPU, else the CPU.
 #
 #   make version
-#   docker compose -f docker-compose.edge.yml up -d --build
+#   scripts/start-edge.sh --build        (Windows: .\start-edge.ps1 -Build)
+#
+# The script adds docker-compose.hailo.yml or docker-compose.nvidia.yml to this
+# file. Name the files explicitly if you run Compose by hand, so the local
+# development override is not merged in. This file alone runs on the CPU.
 #
 # Host preparation:
 #   - The surveillance HDD must be mounted at /mnt/surveillance-hdd before the
@@ -16,9 +20,15 @@
 #     to the host folders below.
 #
 # Optional settings, from the shell or an .env file:
-#   NPU_DEVICE  The Hailo-8 (default /dev/hailo0). /dev/null starts the stack
-#               without one, for bring-up only.
-#   RENDER_GID  Output of: getent group render | cut -d: -f3
+#   HIGHONSWIFT_ACCELERATOR  hailo, nvidia or cpu, to override what the start
+#                            script detects
+#   RENDER_DEVICE  Intel Quick Sync (default /dev/dri/renderD128). The start
+#                  script uses /dev/null on a box without one.
+#   RENDER_GID     Output of: getent group render | cut -d: -f3
+#
+# The Hailo-8 also needs its model at
+# /opt/highonswift/config/model_cache/hailo/yolox_s_leaky.hef. Without it,
+# detection stays on the GPU or CPU.
 #
 # Cloud sync, from the shell or an .env file. The sync sidecar exits until
 # SITE_ID, BOX_ID and CLOUD_EVENTS_URL (https://) are set and the box's mTLS
@@ -55,10 +65,9 @@ services:
     group_add:
       - "${RENDER_GID:-109}"
     devices:
-      # Intel Quick Sync
-      - /dev/dri/renderD128:/dev/dri/renderD128
-      # Hailo-8 M.2 NPU, used by config/presets/hailo8-yolox.yml
-      - ${NPU_DEVICE:-/dev/hailo0}:${NPU_DEVICE:-/dev/hailo0}
+      # Intel Quick Sync. The Hailo-8 and NVIDIA GPU are added by their own
+      # files, because Compose fails when a listed device does not exist.
+      - ${RENDER_DEVICE:-/dev/dri/renderD128}:${RENDER_DEVICE:-/dev/dri/renderD128}
     ports:
       # Unauthenticated internal API, reachable from this host only. Containers
       # on this Compose network use http://frigate:5000 instead. The web UI port

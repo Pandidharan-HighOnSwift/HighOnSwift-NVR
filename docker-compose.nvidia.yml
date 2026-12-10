@@ -1,0 +1,20 @@
+# Added to docker-compose.edge.yml by the start script when there is no Hailo-8
+# but Docker can use an NVIDIA GPU. The image is the normal one plus the CUDA
+# libraries, which come under NVIDIA's own license.
+services:
+  frigate:
+    image: ${HIGHONSWIFT_GPU_IMAGE:-highonswift-nvr-gpu:latest}
+    build:
+      args:
+        RUNTIME_DEPS: deps-nvidia
+        IMAGE_VARIANT: tensorrt
+    environment:
+      # "video" is needed for NVDEC video decoding
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -21,6 +21,7 @@ from frigate.const import REGEX_JSON
 from frigate.detectors import ModelConfig
 from frigate.detectors.detector_config import DEFAULT_SCENE
 from frigate.detectors.device import DeviceParseError, DeviceSpec, parse_device
+from frigate.highonswift.accelerator import apply_accelerator
 from frigate.plus import PlusApi
 from frigate.util.builtin import (
     deep_merge,
@@ -1614,7 +1615,7 @@ class FrigateConfig(FrigateBaseModel):
             return cls.parse_object(safe_config, **context)
 
         # Validate and return the config dict.
-        return cls.parse_object(config, **context)
+        return cls.parse_object(apply_accelerator(config), **context)
 
     @classmethod
     def parse_yaml(cls, config_yaml, **context):
