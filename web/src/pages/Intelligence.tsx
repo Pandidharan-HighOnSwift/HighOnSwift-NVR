@@ -1,15 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
-import useSWR from "swr";
+import useSWR, { SWRConfiguration } from "swr";
+import DetailDialog from "@/components/intelligence/DetailDialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
   ANALYTICS_ALERT_EVENT,
+  Detail,
   Journey,
   LogEntry,
   PlateSighting,
   analyticsApiUrl,
   analyticsFetcher,
+  formatGap,
+  formatPercent,
   formatTimestamp,
+  journeyDetail,
+  logDetail,
+  plateDetail,
+  seenAgain,
   snapshotThumbnailUrl,
 } from "@/lib/analytics";
 
@@ -31,24 +39,34 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 const LOG_LIMIT = 100;
-// Cross-Camera shows the people of the journeys, so it looks further back
-const CROSS_CAMERA_LOG_LIMIT = 500;
 const JOURNEY_LIMIT = 50;
 const PLATE_LIMIT = 100;
 const SEARCH_DEBOUNCE_MS = 300;
 // alerts refresh the page at once; this only covers a missed alert
 const FALLBACK_REFRESH_MS = 30000;
 
+type OpenDetail = (detail: Detail) => void;
+
+// loads from the analytics-engine, and again whenever it sends an alert
+function useAnalytics<T>(url: string, options?: SWRConfiguration) {
+  const result = useSWR<T>(url, analyticsFetcher, {
+    refreshInterval: FALLBACK_REFRESH_MS,
+    ...options,
+  });
+  const { mutate } = result;
+
+  useEffect(() => {
+    const refresh = () => void mutate();
+    window.addEventListener(ANALYTICS_ALERT_EVENT, refresh);
+    return () => window.removeEventListener(ANALYTICS_ALERT_EVENT, refresh);
+  }, [mutate]);
+
+  return result;
+}
+
 function logsUrl(filter: Filter): string {
-  if (filter === "all") {
-    return analyticsApiUrl(`logs?limit=${LOG_LIMIT}`);
-  }
-  if (filter === "cross_camera") {
-    return analyticsApiUrl(
-      `logs?category=person&limit=${CROSS_CAMERA_LOG_LIMIT}`,
-    );
-  }
-  return analyticsApiUrl(`logs?category=${filter}&limit=${LOG_LIMIT}`);
+  const category = filter === "all" ? "" : `category=${filter}&`;
+  return analyticsApiUrl(`logs?${category}limit=${LOG_LIMIT}`);
 }
 
 function Thumbnail({
@@ -92,6 +110,44 @@ function CameraBadge({ camera }: { camera: string }) {
     <span className="inline-block whitespace-nowrap rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-primary">
       {camera}
     </span>
+  );
+}
+
+function SeenAgainBadge() {
+  return (
+    <span className="mr-2 inline-block whitespace-nowrap rounded-md bg-selected px-2 py-0.5 text-xs font-semibold text-white">
+      Seen again
+    </span>
+  );
+}
+
+// a table row that opens its details on click or Enter
+function ClickableRow({
+  onOpen,
+  className,
+  children,
+}: {
+  onOpen: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <tr
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+      className={cn(
+        "cursor-pointer border-t border-secondary-highlight align-middle hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none",
+        className,
+      )}
+    >
+      {children}
+    </tr>
   );
 }
 
@@ -163,38 +219,8 @@ function FilterPills({
   );
 }
 
-function EventLogs({ filter }: { filter: Filter }) {
-  const { data, error, mutate } = useSWR<{ logs: LogEntry[] }>(
-    logsUrl(filter),
-    analyticsFetcher,
-    { refreshInterval: FALLBACK_REFRESH_MS },
-  );
-  const { data: journeys } = useSWR<{ journeys: Journey[] }>(
-    filter === "cross_camera"
-      ? analyticsApiUrl(`journeys?limit=${JOURNEY_LIMIT}`)
-      : null,
-    analyticsFetcher,
-  );
-
-  useEffect(() => {
-    const refresh = () => void mutate();
-    window.addEventListener(ANALYTICS_ALERT_EVENT, refresh);
-    return () => window.removeEventListener(ANALYTICS_ALERT_EVENT, refresh);
-  }, [mutate]);
-
-  const rows = useMemo(() => {
-    const logs = data?.logs ?? [];
-    if (filter !== "cross_camera") {
-      return logs;
-    }
-    // people who were seen on more than one camera
-    const inJourneys = new Set(
-      (journeys?.journeys ?? []).flatMap((journey) =>
-        journey.hops.map((hop) => hop.event_id),
-      ),
-    );
-    return logs.filter((log) => inJourneys.has(log.event_id));
-  }, [data, journeys, filter]);
+function EventLogs({ filter, onOpen }: { filter: Filter; onOpen: OpenDetail }) {
+  const { data, error } = useAnalytics<{ logs: LogEntry[] }>(logsUrl(filter));
 
   if (error) {
     return <LoadError />;
@@ -202,7 +228,7 @@ function EventLogs({ filter }: { filter: Filter }) {
   if (!data) {
     return <Message>Loading…</Message>;
   }
-  if (rows.length === 0) {
+  if (data.logs.length === 0) {
     return <Message>No events yet.</Message>;
   }
 
@@ -218,30 +244,147 @@ function EventLogs({ filter }: { filter: Filter }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((log) => (
-            <tr
-              key={log.id}
-              className="border-t border-secondary-highlight align-middle"
-            >
-              <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
-                {formatTimestamp(log.started_at_utc)}
-              </td>
-              <td className="px-3 py-2">
-                <CameraBadge camera={log.camera} />
-              </td>
-              <td className="px-3 py-2 text-primary">{log.message}</td>
-              <td className="px-3 py-2">
-                <Thumbnail path={log.snapshot_url} alt={log.message} />
-              </td>
-            </tr>
-          ))}
+          {data.logs.map((log) => {
+            const again = seenAgain(log);
+            return (
+              <ClickableRow
+                key={log.id}
+                onOpen={() => onOpen(logDetail(log))}
+                className={cn(again && "bg-selected/10")}
+              >
+                <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
+                  {formatTimestamp(log.started_at_utc)}
+                </td>
+                <td className="px-3 py-2">
+                  <CameraBadge camera={log.camera} />
+                </td>
+                <td className="px-3 py-2 text-primary">
+                  {again && <SeenAgainBadge />}
+                  {log.message}
+                </td>
+                <td className="px-3 py-2">
+                  <div className="flex items-center gap-1">
+                    {again && (
+                      <>
+                        <Thumbnail
+                          path={again.previous_snapshot_url}
+                          alt={`Before, at ${again.previous_camera}`}
+                          className="opacity-70"
+                        />
+                        <span className="text-muted-foreground">→</span>
+                      </>
+                    )}
+                    <Thumbnail path={log.snapshot_url} alt={log.message} />
+                  </div>
+                </td>
+              </ClickableRow>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
 
-function JourneyCard({ journey }: { journey: Journey }) {
+function Sighting({
+  when,
+  camera,
+  time,
+  path,
+}: {
+  when: string;
+  camera: string;
+  time: string;
+  path: string | null;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <span className="text-xs font-medium uppercase text-muted-foreground">
+        {when}
+      </span>
+      <Thumbnail path={path} alt={`${when}, at ${camera}`} className="h-24" />
+      <CameraBadge camera={camera} />
+      <span className="whitespace-nowrap text-xs text-muted-foreground">
+        {formatTimestamp(time)}
+      </span>
+    </div>
+  );
+}
+
+// each time someone already seen turned up on another camera, newest first
+function SeenAgainList({ onOpen }: { onOpen: OpenDetail }) {
+  const { data, error } = useAnalytics<{ logs: LogEntry[] }>(
+    logsUrl("cross_camera"),
+  );
+
+  if (error) {
+    return <LoadError />;
+  }
+  if (!data) {
+    return <Message>Loading…</Message>;
+  }
+  if (data.logs.length === 0) {
+    return (
+      <Message>
+        No one has been seen again on another camera yet. This needs the Re-ID
+        model to be installed.
+      </Message>
+    );
+  }
+
+  return (
+    <div className="grid gap-3 xl:grid-cols-2">
+      {data.logs.map((log) => {
+        const again = seenAgain(log);
+        if (!again) {
+          return null;
+        }
+        return (
+          <button
+            key={log.id}
+            type="button"
+            onClick={() => onOpen(logDetail(log))}
+            className="flex flex-wrap items-center gap-4 rounded-md border border-secondary-highlight p-3 text-left hover:border-selected hover:bg-secondary"
+          >
+            <Sighting
+              when="Before"
+              camera={again.previous_camera}
+              time={again.previous_seen_at_utc}
+              path={again.previous_snapshot_url}
+            />
+            <span className="text-2xl text-muted-foreground">→</span>
+            <Sighting
+              when="Now"
+              camera={log.camera}
+              time={log.started_at_utc}
+              path={log.snapshot_url}
+            />
+            <div className="min-w-[10rem] flex-1">
+              <div className="font-semibold text-primary">
+                Person #{again.person_id} seen again
+              </div>
+              <div className="text-sm text-primary">
+                {again.previous_camera} → {log.camera}
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {formatGap(again.previous_seen_at_utc, log.started_at_utc)}{" "}
+                later · {formatPercent(again.similarity)} similar
+              </div>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function JourneyCard({
+  journey,
+  onOpen,
+}: {
+  journey: Journey;
+  onOpen: OpenDetail;
+}) {
   const path = journey.hops.map((hop) => hop.camera).join(" → ");
 
   return (
@@ -263,7 +406,11 @@ function JourneyCard({ journey }: { journey: Journey }) {
             {index > 0 && (
               <span className="mr-2 text-lg text-muted-foreground">→</span>
             )}
-            <div className="flex flex-col items-center gap-1 rounded-md bg-secondary p-2">
+            <button
+              type="button"
+              onClick={() => onOpen(journeyDetail(journey, index))}
+              className="flex flex-col items-center gap-1 rounded-md bg-secondary p-2 hover:bg-secondary-highlight"
+            >
               <Thumbnail
                 path={hop.snapshot_url}
                 alt={`Person #${journey.person_id} at ${hop.camera}`}
@@ -272,7 +419,7 @@ function JourneyCard({ journey }: { journey: Journey }) {
               <span className="whitespace-nowrap text-xs text-muted-foreground">
                 {formatTimestamp(hop.seen_at_utc)}
               </span>
-            </div>
+            </button>
           </div>
         ))}
       </div>
@@ -281,18 +428,10 @@ function JourneyCard({ journey }: { journey: Journey }) {
   );
 }
 
-function Journeys() {
-  const { data, error, mutate } = useSWR<{ journeys: Journey[] }>(
+function Journeys({ onOpen }: { onOpen: OpenDetail }) {
+  const { data, error } = useAnalytics<{ journeys: Journey[] }>(
     analyticsApiUrl(`journeys?limit=${JOURNEY_LIMIT}`),
-    analyticsFetcher,
-    { refreshInterval: FALLBACK_REFRESH_MS },
   );
-
-  useEffect(() => {
-    const refresh = () => void mutate();
-    window.addEventListener(ANALYTICS_ALERT_EVENT, refresh);
-    return () => window.removeEventListener(ANALYTICS_ALERT_EVENT, refresh);
-  }, [mutate]);
 
   if (error) {
     return <LoadError />;
@@ -312,13 +451,17 @@ function Journeys() {
   return (
     <div className="flex flex-col gap-3">
       {data.journeys.map((journey) => (
-        <JourneyCard key={journey.person_id} journey={journey} />
+        <JourneyCard
+          key={journey.person_id}
+          journey={journey}
+          onOpen={onOpen}
+        />
       ))}
     </div>
   );
 }
 
-function VehicleSightings() {
+function VehicleSightings({ onOpen }: { onOpen: OpenDetail }) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
 
@@ -335,17 +478,9 @@ function VehicleSightings() {
     return analyticsApiUrl(`plates?${params.toString()}`);
   }, [query]);
 
-  const { data, error, mutate } = useSWR<{ plates: PlateSighting[] }>(
-    url,
-    analyticsFetcher,
-    { refreshInterval: FALLBACK_REFRESH_MS, keepPreviousData: true },
-  );
-
-  useEffect(() => {
-    const refresh = () => void mutate();
-    window.addEventListener(ANALYTICS_ALERT_EVENT, refresh);
-    return () => window.removeEventListener(ANALYTICS_ALERT_EVENT, refresh);
-  }, [mutate]);
+  const { data, error } = useAnalytics<{ plates: PlateSighting[] }>(url, {
+    keepPreviousData: true,
+  });
 
   return (
     <>
@@ -379,9 +514,9 @@ function VehicleSightings() {
             </thead>
             <tbody>
               {data.plates.map((sighting) => (
-                <tr
+                <ClickableRow
                   key={sighting.id}
-                  className="border-t border-secondary-highlight align-middle"
+                  onOpen={() => onOpen(plateDetail(sighting))}
                 >
                   <td className="whitespace-nowrap px-3 py-2 font-mono font-semibold text-primary">
                     {sighting.plate}
@@ -401,7 +536,7 @@ function VehicleSightings() {
                       alt={`Vehicle ${sighting.plate}`}
                     />
                   </td>
-                </tr>
+                </ClickableRow>
               ))}
             </tbody>
           </table>
@@ -413,6 +548,7 @@ function VehicleSightings() {
 
 export default function Intelligence() {
   const [filter, setFilter] = useState<Filter>("all");
+  const [detail, setDetail] = useState<Detail>();
 
   return (
     <div className="scrollbar-container size-full overflow-y-auto p-4 md:p-6">
@@ -420,30 +556,36 @@ export default function Intelligence() {
 
       <FilterPills value={filter} onChange={setFilter} />
 
-      <Section
-        title="Live Event Logs"
-        description={
-          filter === "cross_camera"
-            ? "People who were seen on more than one camera."
-            : undefined
-        }
-      >
-        <EventLogs filter={filter} />
-      </Section>
+      {filter === "cross_camera" ? (
+        <Section
+          title="Seen Again"
+          description="People who turned up on another camera. Click one to compare the two pictures."
+        >
+          <SeenAgainList onOpen={setDetail} />
+        </Section>
+      ) : (
+        <Section title="Live Event Logs" description="Click a row to open it.">
+          <EventLogs filter={filter} onOpen={setDetail} />
+        </Section>
+      )}
 
       <Section
         title="Cross-Camera Journeys"
         description="The path each person took from camera to camera."
       >
-        <Journeys />
+        <Journeys onOpen={setDetail} />
       </Section>
 
-      <Section
-        title="Vehicle Sightings"
-        description="Number plates read from vehicles."
-      >
-        <VehicleSightings />
-      </Section>
+      {filter !== "cross_camera" && (
+        <Section
+          title="Vehicle Sightings"
+          description="Number plates read from vehicles."
+        >
+          <VehicleSightings onOpen={setDetail} />
+        </Section>
+      )}
+
+      <DetailDialog detail={detail} onClose={() => setDetail(undefined)} />
     </div>
   );
 }
