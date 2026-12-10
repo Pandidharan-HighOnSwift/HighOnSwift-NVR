@@ -27,6 +27,7 @@ from face_hidden import (
 from face_hidden import DEFAULT_MODEL_PATH as DEFAULT_FACE_MODEL_PATH
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from formatter import (
+    CATEGORY_CROSS_CAMERA,
     CATEGORY_FACE_HIDDEN,
     CATEGORY_PERSON,
     CATEGORY_VEHICLE_PLATE,
@@ -35,6 +36,7 @@ from formatter import (
     category_for_label,
     format_event_message,
     format_face_hidden_message,
+    format_seen_again_message,
     format_vehicle_plate_message,
     get_display_tz,
     to_utc_timestamp,
@@ -50,6 +52,7 @@ from reid import (
     describe_journey,
     fetch_image,
     make_snapshot_embedder,
+    parse_utc_timestamp,
 )
 from store import LogRow, LogStore
 
@@ -59,6 +62,11 @@ GetImage = Callable[[str], np.ndarray | None]
 
 # the object cropped out of its best snapshot, at full resolution
 OBJECT_CROP_QUERY = "crop=1&bbox=0&timestamp=0&quality=90"
+# a person is matched while still in view once they have been there this long,
+# so the snapshot shows more than someone half way through a doorway
+SEEN_AGAIN_MIN_SECONDS = 2.0
+# snapshots tried per event before waiting for it to end
+SEEN_AGAIN_MAX_TRIES = 3
 
 
 def decode_bgr(data: bytes) -> np.ndarray | None:
@@ -132,6 +140,10 @@ class AnalyticsService:
         self.face_hidden = face_hidden
         self.plates = plate_recognizer
         self.get_image = get_image
+        # for people still in view: the snapshots already tried, and the events
+        # already announced as seen again
+        self._early_tries: dict[str, set[Any]] = {}
+        self._alerted_early: set[str] = set()
         # set while the app runs, so MQTT's thread can reach the event loop
         self.loop: asyncio.AbstractEventLoop | None = None
 
@@ -139,50 +151,116 @@ class AnalyticsService:
         if self.loop is not None:
             asyncio.run_coroutine_threadsafe(self.hub.broadcast(message), self.loop)
 
-    def track_person(self, embedding: Any, entry: LogRow) -> MatchResult | None:
-        """Link a person's log entry to a global person id.
-
-        Broadcasts a cross_camera alert when a known person shows up on a
-        different camera than where they were last seen.
-        """
-        if self.matcher is None:
-            return None
-        result = self.matcher.observe(
-            embedding,
-            camera=entry["camera"],
-            event_id=entry["event_id"],
-            seen_at_utc=entry["started_at_utc"],
-            snapshot_url=entry["snapshot_url"],
-        )
-        if result is not None and result.cross_camera:
-            journey = describe_journey(
-                result.person_id, self.store.person_sightings(result.person_id), self.tz
-            )
-            self._broadcast(
-                {
-                    "type": "cross_camera",
-                    "person_id": result.person_id,
-                    "camera": entry["camera"],
-                    "previous_camera": result.previous_camera,
-                    "event_id": entry["event_id"],
-                    "seen_at_utc": entry["started_at_utc"],
-                    "similarity": round(result.similarity or 0.0, 4),
-                    "summary": journey["summary"],
-                    "hops": journey["hops"],
-                }
-            )
-        return result
-
-    def _reidentify(self, entry: LogRow) -> None:
+    def _reidentify(
+        self, entry: LogRow, cross_camera_only: bool = False
+    ) -> MatchResult | None:
+        """Link a person's log entry to a global person id. None if it cannot."""
         if self.matcher is None or self.embed_person is None:
-            return
+            return None
         try:
             embedding = self.embed_person(entry)
-            if embedding is not None:
-                self.track_person(embedding, entry)
+            if embedding is None:
+                return None
+            return self.matcher.observe(
+                embedding,
+                camera=entry["camera"],
+                event_id=entry["event_id"],
+                seen_at_utc=entry["started_at_utc"],
+                snapshot_url=entry["snapshot_url"],
+                cross_camera_only=cross_camera_only,
+            )
         except Exception:
-            # the log entry is already stored and sent
+            # the person is still logged as an ordinary detection
             logger.exception("Re-ID failed for event %s", entry["event_id"])
+            return None
+
+    def _as_seen_again(self, entry: LogRow, match: MatchResult) -> dict[str, str]:
+        """The fields that turn a person entry into a cross_camera one."""
+        previous = match.previous
+        assert previous is not None  # a cross-camera match always has one
+        metadata = json.loads(entry["metadata_json"])
+        metadata.update(
+            person_id=match.person_id,
+            previous_camera=previous["camera"],
+            previous_seen_at_utc=previous["seen_at_utc"],
+            previous_snapshot_url=previous["snapshot_url"],
+            similarity=round(match.similarity or 0.0, 4),
+        )
+        return {
+            "category": CATEGORY_CROSS_CAMERA,
+            "message": format_seen_again_message(
+                match.person_id,
+                entry["camera"],
+                parse_utc_timestamp(entry["started_at_utc"]),
+                previous["camera"],
+                parse_utc_timestamp(previous["seen_at_utc"]),
+                self.tz,
+            ),
+            "metadata_json": json.dumps(metadata),
+        }
+
+    def _announce_seen_again(self, entry: LogRow, match: MatchResult) -> None:
+        """Broadcast a cross_camera alert for a known person on a new camera."""
+        journey = describe_journey(
+            match.person_id, self.store.person_sightings(match.person_id), self.tz
+        )
+        metadata = json.loads(entry["metadata_json"])
+        self._broadcast(
+            {
+                "type": "cross_camera",
+                "person_id": match.person_id,
+                "camera": entry["camera"],
+                "previous_camera": match.previous_camera,
+                "previous_seen_at_utc": metadata["previous_seen_at_utc"],
+                "event_id": entry["event_id"],
+                "seen_at_utc": entry["started_at_utc"],
+                "similarity": metadata["similarity"],
+                "summary": journey["summary"],
+                "hops": journey["hops"],
+                "entry": entry,
+            }
+        )
+
+    def _check_seen_again(
+        self, event: dict[str, Any], camera: str, start: float
+    ) -> LogRow | None:
+        """Alert while a known person is still in view, not only once they leave."""
+        if self.matcher is None or not event.get("has_snapshot"):
+            return None
+        event_id = event["id"]
+        moment = float(event.get("frame_time") or start)
+        if event_id in self._alerted_early or moment - start < SEEN_AGAIN_MIN_SECONDS:
+            return None
+        tried = self._early_tries.setdefault(event_id, set())
+        snapshot_time = (event.get("snapshot") or {}).get("frame_time")
+        if snapshot_time in tried or len(tried) >= SEEN_AGAIN_MAX_TRIES:
+            return None
+        tried.add(snapshot_time)
+
+        candidate = {
+            "event_id": event_id,
+            "category": CATEGORY_PERSON,
+            "camera": camera,
+            "label": PERSON_LABEL,
+            "message": "",
+            "started_at_utc": to_utc_timestamp(start),
+            "ended_at_utc": to_utc_timestamp(moment),
+            "snapshot_url": self._snapshot_path(event),
+            "metadata_json": json.dumps(
+                {
+                    "score": event.get("top_score"),
+                    "zones": event.get("entered_zones") or [],
+                }
+            ),
+        }
+        match = self._reidentify(candidate, cross_camera_only=True)
+        if match is None:
+            return None
+        entry = self.store.add(**{**candidate, **self._as_seen_again(candidate, match)})
+        if entry is not None:
+            self._alerted_early.add(event_id)
+            self._announce_seen_again(entry, match)
+        return entry
 
     @staticmethod
     def _snapshot_path(event: dict[str, Any]) -> str | None:
@@ -297,10 +375,11 @@ class AnalyticsService:
     def ingest(self, payload: bytes | str) -> LogRow | None:
         """Handle one frigate/events message.
 
-        Finished person and animal events are logged, each event once. A
-        person's snapshots are also checked for a hidden face, and a finished
-        vehicle event is read for its number plate. Returns the log entry the
-        message created, or None when it created none.
+        Finished person and animal events are logged, each event once. A person
+        already seen on another camera is logged as cross_camera, as soon as they
+        are recognised. A person's snapshots are also checked for a hidden face,
+        and a finished vehicle event is read for its number plate. Returns the
+        log entry the message created, or None when it created none.
         """
         try:
             message = json.loads(payload)
@@ -319,7 +398,9 @@ class AnalyticsService:
 
         if kind == "update":
             if label == PERSON_LABEL:
-                return self._check_face_hidden(event, camera, start)
+                seen_again = self._check_seen_again(event, camera, start)
+                face_hidden = self._check_face_hidden(event, camera, start)
+                return seen_again or face_hidden
             return None
         if label in VEHICLE_LABELS:
             return self._read_plate(event, camera, start, label)
@@ -347,10 +428,21 @@ class AnalyticsService:
             ),
         )
         if entry is not None:
-            self._broadcast({"type": "log", "entry": entry})
+            match = self._reidentify(entry) if category == CATEGORY_PERSON else None
+            if match is not None and match.cross_camera:
+                entry = self.store.update(event_id, **self._as_seen_again(entry, match))
+                assert entry is not None  # it was added just above
+                self._announce_seen_again(entry, match)
+            else:
+                self._broadcast({"type": "log", "entry": entry})
             if category == CATEGORY_PERSON:
-                self._reidentify(entry)
                 self._check_face_hidden(event, camera, start)
+        elif event_id in self._alerted_early:
+            # logged while the person was still in view; now we know when they left
+            self.store.update(event_id, ended_at_utc=to_utc_timestamp(end))
+            self._check_face_hidden(event, camera, start)
+        self._early_tries.pop(event_id, None)
+        self._alerted_early.discard(event_id)
         if category == CATEGORY_PERSON and self.face_hidden is not None:
             self.face_hidden.forget(event_id)
         return entry
@@ -507,7 +599,8 @@ def create_app(
     @app.get("/api/analytics/logs")
     def logs(
         category: str | None = Query(
-            default=None, pattern="^(person|animal|face_hidden|vehicle_plate)$"
+            default=None,
+            pattern="^(person|animal|face_hidden|vehicle_plate|cross_camera)$",
         ),
         camera: str | None = None,
         limit: int = Query(default=100, ge=1, le=500),

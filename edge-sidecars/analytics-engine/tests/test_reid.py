@@ -454,18 +454,106 @@ def test_websocket_gets_a_cross_camera_alert_for_a_known_person(client):
         assert websocket.receive_json()["entry"]["event_id"] == "p1"
 
         service.ingest(end_message("p2", "cam2", start + 76))
-        assert websocket.receive_json()["entry"]["event_id"] == "p2"
+        # one alert for the returning person, not an ordinary one as well
         alert = websocket.receive_json()
+        service.ingest(end_message("d1", "cam3", start + 90, label="dog"))
+        assert websocket.receive_json()["entry"]["event_id"] == "d1"
 
     assert alert["type"] == "cross_camera"
     assert alert["person_id"] == "P-001"
     assert alert["camera"] == "cam2"
     assert alert["previous_camera"] == "cam1"
+    assert alert["previous_seen_at_utc"] == utc(2026, 12, 9, 4, 44, 2)
     assert alert["event_id"] == "p2"
     assert alert["similarity"] > 0.9
     assert [hop["camera"] for hop in alert["hops"]] == ["cam1", "cam2"]
     assert alert["summary"].startswith("Person #P-001: cam1 (")
     assert "→ cam2 (" in alert["summary"]
+    assert alert["entry"]["category"] == "cross_camera"
+
+
+def test_a_returning_person_is_logged_as_seen_again(client):
+    service = client.app.state.service
+    start = datetime(2026, 12, 9, 4, 44, 2, tzinfo=UTC).timestamp()
+    service.ingest(end_message("p1", "cam1", start))
+    entry = service.ingest(end_message("p2", "cam2", start + 76))
+
+    assert entry["category"] == "cross_camera"
+    assert entry["message"].startswith("Person #P-001 seen again at cam2 at ")
+    assert ", previously at cam1 at " in entry["message"]
+    metadata = json.loads(entry["metadata_json"])
+    assert metadata["person_id"] == "P-001"
+    assert metadata["previous_camera"] == "cam1"
+    assert metadata["previous_snapshot_url"] == "/api/events/p1/snapshot.jpg"
+    assert metadata["similarity"] > 0.9
+    assert metadata["score"] == 0.9
+
+    def logged(category):
+        response = client.get("/api/analytics/logs", params={"category": category})
+        return [log["event_id"] for log in response.json()["logs"]]
+
+    assert logged("cross_camera") == ["p2"]
+    # still a person
+    assert logged("person") == ["p2", "p1"]
+
+
+def update_message(event_id: str, camera: str, start: float, seconds: float) -> str:
+    return json.dumps(
+        {
+            "type": "update",
+            "before": {},
+            "after": {
+                "id": event_id,
+                "camera": camera,
+                "label": "person",
+                "start_time": start,
+                "frame_time": start + seconds,
+                "end_time": None,
+                "top_score": 0.8,
+                "entered_zones": [],
+                "has_snapshot": True,
+                "snapshot": {"frame_time": start + seconds},
+            },
+        }
+    )
+
+
+def test_a_known_person_is_announced_while_still_in_view(client):
+    service = client.app.state.service
+    start = datetime(2026, 12, 9, 4, 44, 2, tzinfo=UTC).timestamp()
+    service.ingest(end_message("p1", "cam1", start))
+
+    with client.websocket_connect("/ws/alerts") as websocket:
+        websocket.receive_json()
+        # too soon to judge
+        assert service.ingest(update_message("p2", "cam2", start + 60, 1)) is None
+        entry = service.ingest(update_message("p2", "cam2", start + 60, 3))
+        alert = websocket.receive_json()
+        # announced once, however long they stay
+        assert service.ingest(update_message("p2", "cam2", start + 60, 9)) is None
+        assert service.ingest(end_message("p2", "cam2", start + 60)) is None
+        service.ingest(end_message("d1", "cam3", start + 90, label="dog"))
+        assert websocket.receive_json()["entry"]["event_id"] == "d1"
+
+    assert entry["category"] == "cross_camera"
+    assert alert["type"] == "cross_camera"
+    assert alert["previous_camera"] == "cam1"
+    logs = client.get("/api/analytics/logs", params={"category": "person"}).json()
+    assert [log["event_id"] for log in logs["logs"]] == ["p2", "p1"]
+    # the end of the event fills in when they left
+    assert logs["logs"][0]["ended_at_utc"] == utc(2026, 12, 9, 4, 45, 22)
+
+
+def test_a_stranger_in_view_waits_for_the_event_to_end(client):
+    service = client.app.state.service
+    start = datetime(2026, 12, 9, 4, 44, 2, tzinfo=UTC).timestamp()
+    service.ingest(end_message("p1", "cam1", start))
+
+    assert service.ingest(update_message("p3", "cam2", start + 60, 3)) is None
+    entry = service.ingest(end_message("p3", "cam2", start + 60))
+
+    assert entry["category"] == "person"
+    assert entry["message"].startswith("Person detected at cam2 from ")
 
 
 def test_no_alert_for_a_new_person_or_the_same_camera(client):

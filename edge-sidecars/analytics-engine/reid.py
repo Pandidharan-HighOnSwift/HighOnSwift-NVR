@@ -161,9 +161,14 @@ class MatchResult:
     person_id: str
     is_new: bool
     similarity: float | None
-    previous_camera: str | None
+    # the person's sighting just before this one, None if there is none
+    previous: LogRow | None
     # a known person, now on a different camera than where they were last seen
     cross_camera: bool
+
+    @property
+    def previous_camera(self) -> str | None:
+        return self.previous["camera"] if self.previous else None
 
 
 class CrossCameraMatcher:
@@ -188,13 +193,15 @@ class CrossCameraMatcher:
         event_id: str,
         seen_at_utc: str,
         snapshot_url: str | None = None,
+        cross_camera_only: bool = False,
     ) -> MatchResult | None:
         """Assign a new sighting to a person and store it.
 
         The person is the best match among sightings in the window before
         seen_at_utc whose cosine similarity reaches the threshold, else a new
         person. Returns None for an event that was already stored or an unusable
-        embedding.
+        embedding. With cross_camera_only, also returns None, and stores nothing,
+        unless it is a known person arriving from another camera.
         """
         vector = l2_normalize(embedding)
         if not vector.any() or not np.isfinite(vector).all():
@@ -205,12 +212,19 @@ class CrossCameraMatcher:
             if self._store.has_sighting(event_id):
                 return None
             person_id, similarity = self._best_match(vector, seen_at_utc)
-            previous_camera = None
+            previous = None
+            if person_id is not None:
+                earlier = [
+                    sighting
+                    for sighting in self._store.person_sightings(person_id)
+                    if sighting["seen_at_utc"] <= seen_at_utc
+                ]
+                previous = earlier[-1] if earlier else None
+            cross_camera = previous is not None and previous["camera"] != camera
+            if cross_camera_only and not cross_camera:
+                return None
             if person_id is None:
                 person_id = self._store.create_person(seen_at_utc, camera)
-            else:
-                person = self._store.get_person(person_id)
-                previous_camera = person["last_camera"] if person else None
             self._store.add_sighting(
                 person_id=person_id,
                 camera=camera,
@@ -224,8 +238,8 @@ class CrossCameraMatcher:
             person_id=person_id,
             is_new=similarity is None,
             similarity=similarity,
-            previous_camera=previous_camera,
-            cross_camera=previous_camera is not None and previous_camera != camera,
+            previous=previous,
+            cross_camera=cross_camera,
         )
 
     def _best_match(

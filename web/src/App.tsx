@@ -115,8 +115,8 @@ function DefaultAppView() {
       <ChromeErrorBoundary>{isDesktop && <Statusbar />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isDesktop && <CommandMenu />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isMobile && <Bottombar />}</ChromeErrorBoundary>
-      {/* live alert pop-ups on every page; the logs show people and plates,
-          so only admins get them, as with the Intelligence page */}
+      {/* keeps the Intelligence page up to date; the alerts name people and
+          plates, so only admins get them, as with that page */}
       <ChromeErrorBoundary>
         {isAdmin && <AlertToastListener />}
       </ChromeErrorBoundary>
