@@ -20,6 +20,7 @@ import { AuthContext } from "@/context/auth-context";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { isSetupDismissed } from "@/utils/setupWizard";
 import { ChromeErrorBoundary, LazyPage } from "@/components/ErrorBoundaries";
+import AlertToastListener from "@/components/intelligence/AlertToastListener";
 
 const Live = lazy(() => import("@/pages/Live"));
 const Events = lazy(() => import("@/pages/Events"));
@@ -32,6 +33,7 @@ const UIPlayground = lazy(() => import("@/pages/UIPlayground"));
 const FaceLibrary = lazy(() => import("@/pages/FaceLibrary"));
 const Classification = lazy(() => import("@/pages/ClassificationModel"));
 const Chat = lazy(() => import("@/pages/Chat"));
+const Intelligence = lazy(() => import("@/pages/Intelligence"));
 const Logs = lazy(() => import("@/pages/Logs"));
 const AccessDenied = lazy(() => import("@/pages/AccessDenied"));
 const Replay = lazy(() => import("@/pages/Replay"));
@@ -113,6 +115,11 @@ function DefaultAppView() {
       <ChromeErrorBoundary>{isDesktop && <Statusbar />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isDesktop && <CommandMenu />}</ChromeErrorBoundary>
       <ChromeErrorBoundary>{isMobile && <Bottombar />}</ChromeErrorBoundary>
+      {/* live alert pop-ups on every page; the logs show people and plates,
+          so only admins get them, as with the Intelligence page */}
+      <ChromeErrorBoundary>
+        {isAdmin && <AlertToastListener />}
+      </ChromeErrorBoundary>
       <div
         id="pageRoot"
         className={cn(
@@ -144,6 +151,7 @@ function DefaultAppView() {
               <Route path="/faces" element={<FaceLibrary />} />
               <Route path="/classification" element={<Classification />} />
               <Route path="/chat" element={<Chat />} />
+              <Route path="/intelligence" element={<Intelligence />} />
               <Route path="/playground" element={<UIPlayground />} />{" "}
               <Route path="/replay" element={<Replay />} />{" "}
             </Route>
