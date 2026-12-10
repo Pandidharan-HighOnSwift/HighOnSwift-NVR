@@ -79,6 +79,7 @@ class OSNetEmbedder:
         self.model_path = Path(model_path)
         self._session: Any = None
         self._input_name = ""
+        self._batch_size = 1
         if session is not None:
             self._attach(session)
         else:
@@ -90,7 +91,12 @@ class OSNetEmbedder:
 
     def _attach(self, session: Any) -> None:
         self._session = session
-        self._input_name = session.get_inputs()[0].name
+        model_input = session.get_inputs()[0]
+        self._input_name = model_input.name
+        # some exports only take a fixed number of images at a time, such as 16
+        shape = getattr(model_input, "shape", None)
+        batch = shape[0] if shape else None
+        self._batch_size = batch if isinstance(batch, int) and batch > 1 else 1
 
     def _load(self) -> None:
         if not self.model_path.is_file():
@@ -139,8 +145,12 @@ class OSNetEmbedder:
             return None
         try:
             tensor = self.preprocess(image)
+            if self._batch_size > 1:
+                padding = ((0, self._batch_size - 1), (0, 0), (0, 0), (0, 0))
+                tensor = np.pad(tensor, padding)
             output = self._session.run(None, {self._input_name: tensor})[0]
-            return l2_normalize(output)
+            # the first row is the person, any others are padding
+            return l2_normalize(output[:1])
         except Exception:
             logger.warning("Re-ID could not embed an image", exc_info=True)
             return None
