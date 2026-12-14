@@ -22,13 +22,21 @@ from anpr import (
 from face_hidden import (
     DEFAULT_CONFIRM_FRAMES,
     DEFAULT_MIN_PERSON_HEIGHT_PX,
+    HEAD_FRACTION,
     FaceHiddenDetector,
 )
 from face_hidden import DEFAULT_MODEL_PATH as DEFAULT_FACE_MODEL_PATH
+from face_matcher import (
+    DEFAULT_ENROLLED_DIR,
+    DEFAULT_MATCH_THRESHOLD,
+    UNKNOWN,
+    EnrolledFaceMatcher,
+)
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from formatter import (
     CATEGORY_CROSS_CAMERA,
     CATEGORY_FACE_HIDDEN,
+    CATEGORY_FACE_RECOGNIZED,
     CATEGORY_PERSON,
     CATEGORY_VEHICLE_PLATE,
     PERSON_LABEL,
@@ -36,6 +44,7 @@ from formatter import (
     category_for_label,
     format_event_message,
     format_face_hidden_message,
+    format_face_recognized_message,
     format_seen_again_message,
     format_vehicle_plate_message,
     get_display_tz,
@@ -53,6 +62,12 @@ from reid import (
     fetch_image,
     make_snapshot_embedder,
     parse_utc_timestamp,
+)
+from remote_client import (
+    DEFAULT_COOLDOWN_SEC,
+    LocalFace,
+    RemoteInferenceClient,
+    TrackGate,
 )
 from store import LogRow, LogStore
 
@@ -88,6 +103,17 @@ def make_image_source(frigate_url: str) -> GetImage:
         return decode_bgr(data) if data else None
 
     return get_image
+
+
+def make_local_face(detector: FaceHiddenDetector) -> LocalFace:
+    """The local YuNet detector, as the remote client's fallback."""
+
+    def detect(crop: np.ndarray) -> list[float]:
+        head = crop[: max(1, int(crop.shape[0] * HEAD_FRACTION))]
+        # the detector keeps its model to itself, but both live in this service
+        return list(detector._detect_faces(head))
+
+    return detect
 
 
 logger = logging.getLogger("analytics-engine")
@@ -129,6 +155,9 @@ class AnalyticsService:
         face_hidden: FaceHiddenDetector | None = None,
         plate_recognizer: PlateRecognizer | None = None,
         get_image: GetImage | None = None,
+        remote: RemoteInferenceClient | None = None,
+        face_matcher: EnrolledFaceMatcher | None = None,
+        gate: TrackGate | None = None,
     ) -> None:
         self.store = store
         self.hub = hub
@@ -140,6 +169,10 @@ class AnalyticsService:
         self.face_hidden = face_hidden
         self.plates = plate_recognizer
         self.get_image = get_image
+        # the GPU worker, None when not configured. The gate limits calls to it
+        self.remote = remote if remote is not None and remote.enabled else None
+        self.face_matcher = face_matcher
+        self.gate = gate or TrackGate()
         # for people still in view: the snapshots already tried, and the events
         # already announced as seen again
         self._early_tries: dict[str, set[Any]] = {}
@@ -235,6 +268,9 @@ class AnalyticsService:
         snapshot_time = (event.get("snapshot") or {}).get("frame_time")
         if snapshot_time in tried or len(tried) >= SEEN_AGAIN_MAX_TRIES:
             return None
+        # waiting out the cooldown does not use up one of the tries
+        if self.remote is not None and not self.gate.ready("reid", event_id):
+            return None
         tried.add(snapshot_time)
 
         candidate = {
@@ -313,24 +349,114 @@ class AnalyticsService:
             self._broadcast({"type": "face_hidden", "entry": entry})
         return entry
 
-    def _read_plate(
-        self, event: dict[str, Any], camera: str, start: float, label: str
+    def _check_face_recognized(
+        self,
+        event: dict[str, Any],
+        camera: str,
+        start: float,
+        *,
+        final: bool = False,
     ) -> LogRow | None:
-        """Read the number plate of a finished vehicle event.
+        """Name an enrolled person from their face, once per track.
 
-        Stores the sighting, logs it and broadcasts vehicle_plate.
+        Needs the GPU worker: the edge never recognizes faces itself.
+        """
+        matcher = self.face_matcher
+        if matcher is None or self.remote is None or self.get_image is None:
+            return None
+        if not self.remote.available or not event.get("has_snapshot"):
+            return None
+        track_id = event["id"]
+        snapshot_time = (event.get("snapshot") or {}).get("frame_time")
+        try:
+            # with nobody enrolled there is nothing to send anyone's face for
+            if not matcher.profiles():
+                return None
+            if not self.gate.ready("face", track_id, snapshot_time, final=final):
+                return None
+            crop = self.get_image(track_id)
+            face = self.remote.infer_face(crop) if crop is not None else None
+            if face is None:
+                return None
+            if face.remote:
+                self.gate.seen("face", track_id, snapshot_time)
+            if face.embedding is None:
+                return None
+            match = matcher.match(face.embedding)
+            if match.name == UNKNOWN:
+                return None
+            self.gate.done("face", track_id)
+            moment = float(event.get("frame_time") or start)
+            entry = self.store.add(
+                event_id=f"{track_id}:face_recognized",
+                category=CATEGORY_FACE_RECOGNIZED,
+                camera=camera,
+                label=PERSON_LABEL,
+                message=format_face_recognized_message(
+                    match.name, camera, moment, self.tz
+                ),
+                started_at_utc=to_utc_timestamp(moment),
+                ended_at_utc=to_utc_timestamp(moment),
+                snapshot_url=self._snapshot_path(event),
+                metadata_json=json.dumps(
+                    {
+                        "track_id": track_id,
+                        "name": match.name,
+                        "similarity": round(match.similarity, 4),
+                    }
+                ),
+            )
+        except Exception:
+            logger.exception("face recognition failed for event %s", track_id)
+            return None
+        if entry is not None:
+            self._broadcast(
+                {"type": "face_recognized", "name": match.name, "entry": entry}
+            )
+        return entry
+
+    def _read_plate(
+        self,
+        event: dict[str, Any],
+        camera: str,
+        start: float,
+        label: str,
+        *,
+        final: bool = True,
+    ) -> LogRow | None:
+        """Read the number plate of a vehicle event.
+
+        With the GPU worker this also runs while the vehicle is in view, until a
+        plate is read. Stores the sighting, logs it and broadcasts vehicle_plate.
         """
         recognizer = self.plates
-        if recognizer is None or self.get_image is None:
+        remote = self.remote
+        if self.get_image is None or (recognizer is None and remote is None):
             return None
         if not event.get("has_snapshot"):
             return None
         event_id = event["id"]
+        snapshot_time = (event.get("snapshot") or {}).get("frame_time")
         try:
+            if remote is not None and not self.gate.ready(
+                "anpr", event_id, snapshot_time, final=final
+            ):
+                return None
             image = self.get_image(event_id)
-            reading = recognizer.recognize(image) if image is not None else None
+            if image is None:
+                return None
+            if remote is not None:
+                result = remote.infer_anpr(image)
+                if result.remote:
+                    self.gate.seen("anpr", event_id, snapshot_time)
+                reading = result.reading
+            else:
+                assert recognizer is not None
+                reading = recognizer.recognize(image)
             if reading is None:
                 return None
+            if remote is not None:
+                self.gate.done("anpr", event_id)
             seen_at = to_utc_timestamp(start)
             snapshot_url = self._snapshot_path(event)
             sighting = self.store.add_plate_sighting(
@@ -377,9 +503,10 @@ class AnalyticsService:
 
         Finished person and animal events are logged, each event once. A person
         already seen on another camera is logged as cross_camera, as soon as they
-        are recognised. A person's snapshots are also checked for a hidden face,
-        and a finished vehicle event is read for its number plate. Returns the
-        log entry the message created, or None when it created none.
+        are recognised. A person's snapshots are also checked for a hidden face
+        and, with the GPU worker, an enrolled one. A vehicle is read for its
+        number plate. Returns the log entry the message created, or None when it
+        created none.
         """
         try:
             message = json.loads(payload)
@@ -400,10 +527,16 @@ class AnalyticsService:
             if label == PERSON_LABEL:
                 seen_again = self._check_seen_again(event, camera, start)
                 face_hidden = self._check_face_hidden(event, camera, start)
-                return seen_again or face_hidden
+                recognized = self._check_face_recognized(event, camera, start)
+                return seen_again or face_hidden or recognized
+            # without the worker, plates are only read once the event ends
+            if label in VEHICLE_LABELS and self.remote and self.remote.available:
+                return self._read_plate(event, camera, start, label, final=False)
             return None
         if label in VEHICLE_LABELS:
-            return self._read_plate(event, camera, start, label)
+            entry = self._read_plate(event, camera, start, label)
+            self.gate.forget(event_id)
+            return entry
 
         category = category_for_label(label)
         if category is None:
@@ -445,6 +578,9 @@ class AnalyticsService:
         self._alerted_early.discard(event_id)
         if category == CATEGORY_PERSON and self.face_hidden is not None:
             self.face_hidden.forget(event_id)
+        if category == CATEGORY_PERSON:
+            self._check_face_recognized(event, camera, start, final=True)
+        self.gate.forget(event_id)
         return entry
 
 
@@ -499,12 +635,17 @@ def create_app(
     face_hidden: FaceHiddenDetector | None = None,
     plate_recognizer: PlateRecognizer | None = None,
     get_image: GetImage | None = None,
+    remote: RemoteInferenceClient | None = None,
+    face_matcher: EnrolledFaceMatcher | None = None,
 ) -> FastAPI:
     """Build the app. Settings come from the environment unless passed in.
 
     Without embed_person, face_hidden or plate_recognizer, each feature loads
     its model from the environment (REID_MODEL_PATH, FACE_HIDDEN_MODEL_PATH,
     PLATE_DETECTOR_PATH) and stays off if the weights are missing.
+
+    With REMOTE_INFERENCE_URL, Re-ID and plates run on the GPU worker, falling
+    back to those local models, and enrolled faces are recognized.
 
     Run it with: uvicorn app:create_app --factory
     """
@@ -515,10 +656,9 @@ def create_app(
     if store is None:
         store = LogStore(os.environ.get("DB_PATH", "/data/analytics.db"))
     frigate_url = os.environ.get("FRIGATE_API_URL", "http://frigate:5000")
+    embedder: OSNetEmbedder | None = None
     if embed_person is None:
         embedder = OSNetEmbedder(os.environ.get("REID_MODEL_PATH", DEFAULT_MODEL_PATH))
-        if embedder.enabled:
-            embed_person = make_snapshot_embedder(embedder, frigate_url)
     if face_hidden is None:
         face_hidden = FaceHiddenDetector(
             os.environ.get("FACE_HIDDEN_MODEL_PATH", DEFAULT_FACE_MODEL_PATH),
@@ -540,8 +680,31 @@ def create_app(
         )
     if not plate_recognizer.enabled:
         plate_recognizer = None
-    if get_image is None and (face_hidden or plate_recognizer):
+    owns_remote = remote is None
+    if remote is None:
+        # the local models are what it falls back to
+        remote = RemoteInferenceClient.from_env(
+            local_reid=embedder.embed if embedder and embedder.enabled else None,
+            local_face=make_local_face(face_hidden) if face_hidden else None,
+            local_anpr=plate_recognizer.recognize if plate_recognizer else None,
+        )
+    # the worker can do Re-ID even where the edge has no weights for it
+    if embedder is not None:
+        if remote.enabled:
+            embed_person = make_snapshot_embedder(remote, frigate_url)
+        elif embedder.enabled:
+            embed_person = make_snapshot_embedder(embedder, frigate_url)
+    if face_matcher is None and remote.enabled:
+        face_matcher = EnrolledFaceMatcher(
+            remote,
+            os.environ.get("ENROLLED_FACES_DIR", DEFAULT_ENROLLED_DIR),
+            float(os.environ.get("FACE_MATCH_THRESHOLD", DEFAULT_MATCH_THRESHOLD)),
+        )
+    if get_image is None and (face_hidden or plate_recognizer or remote.enabled):
         get_image = make_image_source(frigate_url)
+    gate = TrackGate(
+        float(os.environ.get("REMOTE_INFER_COOLDOWN_SEC") or DEFAULT_COOLDOWN_SEC)
+    )
     matcher = None
     if embed_person is not None:
         matcher = CrossCameraMatcher(
@@ -572,6 +735,8 @@ def create_app(
             if listener is not None:
                 listener.stop()
             service.loop = None
+            if owns_remote:
+                remote.close()
             if owns_store:
                 service.store.close()
 
@@ -585,6 +750,9 @@ def create_app(
         face_hidden,
         plate_recognizer,
         get_image,
+        remote,
+        face_matcher,
+        gate,
     )
     app.state.listener = None
 
@@ -600,7 +768,8 @@ def create_app(
     def logs(
         category: str | None = Query(
             default=None,
-            pattern="^(person|animal|face_hidden|vehicle_plate|cross_camera)$",
+            pattern="^(person|animal|face_hidden|face_recognized|vehicle_plate|"
+            "cross_camera)$",
         ),
         camera: str | None = None,
         limit: int = Query(default=100, ge=1, le=500),

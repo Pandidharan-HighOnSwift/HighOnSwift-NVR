@@ -32,10 +32,16 @@ services:
     environment:
       TZ: ${ANALYTICS_TZ:-Asia/Kolkata}
       MQTT_HOST: mosquitto
+      # the RunPod GPU worker. Leave the URL empty to infer on this machine
+      REMOTE_INFERENCE_URL: ${REMOTE_INFERENCE_URL:-}
+      REMOTE_INFERENCE_API_KEY: ${REMOTE_INFERENCE_API_KEY:-}
+      REMOTE_INFER_COOLDOWN_SEC: ${REMOTE_INFER_COOLDOWN_SEC:-3.0}
     ports:
       - "127.0.0.1:8100:8000"
     volumes:
       - analytics-data:/data
+      # one <name>.jpg per person to recognize
+      - ./enrolled-faces:/data/enrolled_faces:ro
 
 volumes:
   analytics-data:

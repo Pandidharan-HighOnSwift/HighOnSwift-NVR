@@ -1,0 +1,3 @@
+# photos of enrolled people are personal data: never commit them
+*
+!.gitignore

@@ -41,6 +41,16 @@
 # gives that folder to uid 1000 when it starts, so it needs no preparation.
 #   ANALYTICS_TZ  Timezone of the log lines (default Asia/Kolkata)
 #
+# Remote GPU inference (optional). Without a URL the analytics engine infers on
+# this box, and it falls back to that whenever the worker cannot be reached.
+#   REMOTE_INFERENCE_URL       The RunPod GPU worker, such as
+#                              https://<pod-id>-8000.proxy.runpod.net
+#   REMOTE_INFERENCE_API_KEY   The worker's INFERENCE_API_KEY
+#   REMOTE_INFER_COOLDOWN_SEC  Least time between calls for one tracked object
+#                              (default 3.0)
+# People to recognize are photos named ./enrolled-faces/<name>.jpg. Recognition
+# only happens on the worker.
+#
 # Fleet management. The fleet agent exits until BOX_ID and FLEET_WS_URL (wss://)
 # are set; it uses the same mTLS files as the sync sidecar.
 #   HDD_DEVICE  The surveillance HDD for S.M.A.R.T. checks, such as /dev/sda
@@ -129,12 +139,16 @@ services:
       TZ: ${ANALYTICS_TZ:-Asia/Kolkata}
       MQTT_HOST: mosquitto
       DB_PATH: /data/analytics.db
+      REMOTE_INFERENCE_URL: ${REMOTE_INFERENCE_URL:-}
+      REMOTE_INFERENCE_API_KEY: ${REMOTE_INFERENCE_API_KEY:-}
+      REMOTE_INFER_COOLDOWN_SEC: ${REMOTE_INFER_COOLDOWN_SEC:-3.0}
     ports:
       # Unauthenticated API and alert WebSocket, reachable from this host only
       - "127.0.0.1:8100:8000"
     volumes:
       # Drive 1: OS SSD
       - /opt/highonswift/analytics:/data
+      - ./enrolled-faces:/data/enrolled_faces:ro
 
   sync-sidecar:
     container_name: highonswift-sync

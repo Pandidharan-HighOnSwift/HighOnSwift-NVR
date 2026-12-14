@@ -13,7 +13,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY anpr.py app.py face_hidden.py formatter.py reid.py store.py ./
+COPY anpr.py app.py face_hidden.py face_matcher.py formatter.py reid.py \
+    remote_client.py store.py ./
 
 # the database folder is writable by the non-root user
 RUN mkdir /data && chown 1000:1000 /data
@@ -21,8 +22,9 @@ VOLUME /data
 
 # Docker creates a missing bind-mounted folder as root, which hides the ownership
 # set above. So the container starts as root only to hand /data to uid 1000, then
-# drops to that user before running the service.
-ENTRYPOINT ["sh", "-c", "chown -R 1000:1000 /data && exec setpriv --reuid=1000 --regid=1000 --clear-groups \"$@\"", "entrypoint"]
+# drops to that user before running the service. The enrolled faces are mounted
+# read-only, so they are left out: changing their owner would fail.
+ENTRYPOINT ["sh", "-c", "find /data -path /data/enrolled_faces -prune -o -exec chown -h 1000:1000 {} + && exec setpriv --reuid=1000 --regid=1000 --clear-groups \"$@\"", "entrypoint"]
 
 EXPOSE 8000
 
