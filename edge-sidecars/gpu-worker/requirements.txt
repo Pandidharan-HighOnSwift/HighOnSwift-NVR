@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+numpy == 1.26.*
+pillow == 13.0.*
+opencv-python-headless == 4.11.0.*
+# CUDA 12 with its libraries from pip. Releases from 1.27 on may need CUDA 13,
+# so move this pin only after checking the hosts' driver
+onnxruntime-gpu[cuda,cudnn] == 1.26.*
+# without its onnx extra, which would install a second, CPU-only onnxruntime
+fast-plate-ocr == 1.1.*
