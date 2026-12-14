@@ -19,6 +19,8 @@ py-vapid == 1.9.6
 git+https://github.com/fbcotter/py3nvml#egg=py3nvml
 pydantic == 2.14.*
 pytest == 9.2.*
+# FastAPI's file uploads, used by the GPU worker
+python-multipart
 pywebpush == 2.5.*
 pyyaml == 6.0.*
 pyzmq == 27.3.*
