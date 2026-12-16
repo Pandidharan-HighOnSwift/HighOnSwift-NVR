@@ -1,0 +1,41 @@
+# MediaMTX configuration for the dummy 4-channel DVR (test tool only).
+logLevel: info
+
+rtsp: true
+rtspAddress: :554
+# TCP only: UDP does not get through a published Docker port
+rtspTransports: [tcp]
+
+rtmp: false
+hls: false
+webrtc: false
+srt: false
+moq: false
+
+authMethod: internal
+authInternalUsers:
+  # the FFmpeg feeders inside this container publish without a password
+  - user: any
+    pass:
+    ips: ["127.0.0.1", "::1"]
+    permissions:
+      - action: publish
+        path:
+  # viewers (Frigate, VLC, ffprobe). stream_channels.py overrides these two
+  # values with DVR_USER and DVR_PASS
+  - user: admin
+    pass: dvr12345
+    ips: []
+    permissions:
+      - action: read
+        path:
+
+paths:
+  ch1/main:
+  ch1/sub:
+  ch2/main:
+  ch2/sub:
+  ch3/main:
+  ch3/sub:
+  ch4/main:
+  ch4/sub:
