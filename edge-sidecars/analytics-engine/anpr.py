@@ -265,8 +265,13 @@ class PlateRecognizer:
             )
             return None
 
+        # arrays must already be in the color mode the model was trained on
+        wants_rgb = recognizer.config.image_color_mode == "rgb"
+
         def read(crop: np.ndarray) -> str | None:
-            return recognizer.run_one(crop).plate
+            rgb = np.ascontiguousarray(crop[:, :, ::-1])
+            source = rgb if wants_rgb else np.asarray(Image.fromarray(rgb).convert("L"))
+            return recognizer.run_one(source).plate
 
         return read
 

@@ -1,5 +1,7 @@
 fast-plate-ocr == 1.1.*
 fastapi >= 0.115, < 1
+# calls to the RunPod GPU worker
+httpx >= 0.27, < 1
 numpy == 1.26.*
 onnxruntime == 1.32.*
 opencv-python-headless == 4.11.0.*

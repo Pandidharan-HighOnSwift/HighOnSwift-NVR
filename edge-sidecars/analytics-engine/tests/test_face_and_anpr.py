@@ -5,6 +5,7 @@ import logging
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -317,6 +318,35 @@ def test_face_hidden_disables_itself_when_the_weights_are_unreadable(tmp_path, c
 
 
 # PlateRecognizer
+
+
+@pytest.mark.parametrize(
+    ("color_mode", "pixel"),
+    # a pure blue crop: blue last in RGB, and dark in grayscale
+    [("rgb", [0, 0, 255]), ("grayscale", 29)],
+)
+def test_ocr_gets_crops_in_the_models_color_mode(monkeypatch, color_mode, pixel):
+    sources: list[np.ndarray] = []
+
+    class FakeOcr:
+        config = SimpleNamespace(image_color_mode=color_mode)
+
+        def __init__(self, model, device):
+            pass
+
+        def run_one(self, source):
+            sources.append(source)
+            return SimpleNamespace(plate="TN09AB1234")
+
+    library = ModuleType("fast_plate_ocr")
+    library.LicensePlateRecognizer = FakeOcr
+    monkeypatch.setitem(sys.modules, "fast_plate_ocr", library)
+    blue = np.full((100, 200, 3), (255, 0, 0), dtype=np.uint8)  # BGR
+
+    recognizer = PlateRecognizer(detect_plates=lambda img: [(10, 20, 110, 60, 0.9)])
+
+    assert recognizer.recognize(blue).plate == "TN 09 AB 1234"
+    assert sources[0][0, 0].tolist() == pixel
 
 
 def test_recognizer_reads_the_best_valid_plate():

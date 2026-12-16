@@ -34,6 +34,8 @@ CATEGORY_FACE_HIDDEN = "face_hidden"
 CATEGORY_VEHICLE_PLATE = "vehicle_plate"
 # a person already seen on another camera
 CATEGORY_CROSS_CAMERA = "cross_camera"
+# an enrolled person known by their face
+CATEGORY_FACE_RECOGNIZED = "face_recognized"
 
 
 def get_display_tz() -> tzinfo:
@@ -82,6 +84,12 @@ def format_face_hidden_message(
     camera: str, epoch: float, tz: tzinfo | None = None
 ) -> str:
     return f"Face hidden detected at {camera} {format_instant(epoch, tz)}"
+
+
+def format_face_recognized_message(
+    name: str, camera: str, epoch: float, tz: tzinfo | None = None
+) -> str:
+    return f"Person ({name}) recognized at {camera} {format_instant(epoch, tz)}"
 
 
 def format_seen_again_message(
