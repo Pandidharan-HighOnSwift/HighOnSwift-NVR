@@ -1,0 +1,122 @@
+# Four live cameras from the Dummy DVR (tools/dummy-dvr).
+# `.\start.ps1 -DummyDvr` copies this to config/dummy-dvr.yml and uses the copy.
+# The {FRIGATE_DVR_*} values are set by docker-compose.dvr.yml (edge stack) and
+# docker-compose.dvr.dev.yml (dev stack).
+#
+# Physical CP Plus 4-ch DVR: replace each camera URL with this one line, using
+# subtype=1 for /sub (detect) and subtype=0 for /main (record):
+#   rtsp://<user>:<pass>@<ip>:554/cam/realmonitor?channel=<N>&subtype=1
+#   rtsp://<user>:<pass>@<ip>:554/cam/realmonitor?channel=<N>&subtype=0
+
+mqtt:
+  enabled: true
+  host: mosquitto
+  port: 1883
+
+# apart from your other config's database, so that neither run expires the
+# other's recordings. The name must end in frigate.db: before a migration Frigate
+# copies it to the same path with that part replaced by backup.db
+database:
+  path: /config/dummy-dvr-frigate.db
+
+ffmpeg:
+  hwaccel_args: auto
+  # RTSP over TCP (-rtsp_transport tcp) with timeouts
+  input_args: preset-rtsp-generic
+
+# YOLOX-s (Apache-2.0), shipped in the image
+models:
+  - devices:
+      - onnx
+    model_type: yolox
+    width: 640
+    height: 640
+    input_tensor: nchw
+    input_pixel_format: bgr
+    input_dtype: float_denorm
+    path: /yolox-model/yolox_s.onnx
+    labelmap_path: /labelmap/coco-80.txt
+    # that file names buses and trucks "car", so tracking them needs their names
+    labelmap:
+      5: bus
+      7: truck
+
+detect:
+  enabled: true
+  # the size of the sub stream
+  width: 640
+  height: 360
+  fps: 5
+  tracker_type: bytetrack
+
+objects:
+  track:
+    - person
+    - car
+    - motorcycle
+    - bus
+    - truck
+    - dog
+    - cat
+
+snapshots:
+  enabled: true
+
+# movies move all the time, so keep only the footage around tracked objects
+record:
+  enabled: true
+  alerts:
+    retain:
+      days: 1
+  detections:
+    retain:
+      days: 1
+
+semantic_search:
+  enabled: false
+
+face_recognition:
+  enabled: false
+
+cameras:
+  dvr_ch1:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch1/sub
+          roles:
+            - detect
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch1/main
+          roles:
+            - record
+
+  dvr_ch2:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch2/sub
+          roles:
+            - detect
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch2/main
+          roles:
+            - record
+
+  dvr_ch3:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch3/sub
+          roles:
+            - detect
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch3/main
+          roles:
+            - record
+
+  dvr_ch4:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch4/sub
+          roles:
+            - detect
+        - path: rtsp://{FRIGATE_DVR_USER}:{FRIGATE_DVR_PASS}@{FRIGATE_DVR_IP}:554/ch4/main
+          roles:
+            - record
+
+version: 0.19-0
