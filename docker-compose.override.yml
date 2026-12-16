@@ -36,12 +36,25 @@ services:
       REMOTE_INFERENCE_URL: ${REMOTE_INFERENCE_URL:-}
       REMOTE_INFERENCE_API_KEY: ${REMOTE_INFERENCE_API_KEY:-}
       REMOTE_INFER_COOLDOWN_SEC: ${REMOTE_INFER_COOLDOWN_SEC:-3.0}
+      # the worker on this PC, used when no Pod answers
+      LOCAL_WORKER_URL: ${LOCAL_WORKER_URL-http://gpu-worker:8000}
     ports:
       - "127.0.0.1:8100:8000"
     volumes:
       - analytics-data:/data
       # one <name>.jpg per person to recognize
       - ./enrolled-faces:/data/enrolled_faces:ro
+
+  # The RunPod GPU worker, run on this PC. No ports are published. It reads the
+  # weights from ./models and uses the GPU when docker-compose.gpu.yml is added
+  gpu-worker:
+    build:
+      context: edge-sidecars
+      dockerfile: gpu-worker/Dockerfile
+    image: highonswift-gpu-worker:latest
+    restart: unless-stopped
+    volumes:
+      - ./models:/workspace/models:ro
 
 volumes:
   analytics-data:

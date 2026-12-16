@@ -26,6 +26,7 @@ from face_matcher import (  # noqa: E402
 )
 from formatter import format_face_recognized_message  # noqa: E402
 from remote_client import (  # noqa: E402
+    LOCAL_TIMEOUT_SEC,
     RETRY_AFTER_SEC,
     RemoteInferenceClient,
     TrackGate,
@@ -45,6 +46,7 @@ def clean_env(monkeypatch):
         "TZ",
         "REMOTE_INFERENCE_URL",
         "REMOTE_INFERENCE_API_KEY",
+        "LOCAL_WORKER_URL",
         "REMOTE_INFER_COOLDOWN_SEC",
     ):
         monkeypatch.delenv(name, raising=False)
@@ -147,7 +149,7 @@ def test_settings_come_from_the_environment(monkeypatch):
     client = RemoteInferenceClient.from_env()
 
     assert client.enabled and client.base_url == URL
-    assert client._http.timeout == httpx.Timeout(5.0)
+    assert client._workers[0].http.timeout == httpx.Timeout(5.0)
 
 
 def test_an_answer_without_a_plate_does_not_fall_back():
@@ -218,6 +220,109 @@ def test_without_any_model_there_is_no_answer():
     assert client.infer_reid(b"jpeg") is None
     assert client.infer_face(image()) is None
     assert client.infer_anpr(image()).reading is None
+
+
+# the worker on this machine, behind the Pod
+
+LOCAL_URL = "http://gpu-worker:8000"
+
+
+class Workers:
+    """A Pod and a local worker behind one mocked transport."""
+
+    def __init__(self) -> None:
+        self.pod = FakeWorker()
+        self.local = FakeWorker()
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        here = request.url.host == "gpu-worker"
+        return (self.local if here else self.pod)(request)
+
+    def client(self, url: str | None = URL, **options: Any) -> RemoteInferenceClient:
+        return RemoteInferenceClient(
+            url,
+            "secret",
+            fallback_url=LOCAL_URL,
+            transport=httpx.MockTransport(self),
+            **options,
+        )
+
+
+def test_the_local_worker_is_left_alone_while_the_pod_answers():
+    workers = Workers()
+
+    assert workers.client().infer_reid(b"jpeg") == pytest.approx([0.6, 0.8])
+    assert workers.local.requests == []
+
+
+@pytest.mark.parametrize("status", [404, 502, 503])
+def test_the_local_worker_takes_over_from_an_inactive_pod(status):
+    workers, clock = Workers(), Clock()
+    workers.pod.status = status
+    client = workers.client(clock=clock)
+
+    for _ in range(3):
+        assert client.infer_reid(b"jpeg") == pytest.approx([0.6, 0.8])
+
+    assert len(workers.pod.requests) == 1  # not asked again for a while
+    assert len(workers.local.requests) == 3
+
+    workers.pod.status = 200
+    clock.now += RETRY_AFTER_SEC
+    client.infer_reid(b"jpeg")
+    assert len(workers.pod.requests) == 2
+    assert len(workers.local.requests) == 3
+
+
+def test_the_local_worker_takes_over_from_an_unreachable_pod():
+    workers, clock = Workers(), Clock()
+    workers.pod.down = True
+    client = workers.client(clock=clock)
+
+    face = client.infer_face(image(300))
+    plate = client.infer_anpr(image())
+
+    assert face.remote and face.embedding == pytest.approx(ALICE)
+    assert plate.remote
+    assert client.available
+    assert workers.pod.paths() == ["/infer/face"]
+
+
+def test_the_api_key_is_not_sent_to_the_local_worker():
+    workers = Workers()
+    workers.pod.down = True
+    workers.client().infer_reid(b"jpeg")
+
+    assert workers.pod.requests[0].headers["X-API-Key"] == "secret"
+    assert "X-API-Key" not in workers.local.requests[0].headers
+
+
+def test_the_local_worker_alone_is_enough(monkeypatch):
+    workers = Workers()
+    client = workers.client(None)
+
+    assert client.enabled and client.available
+    assert client.infer_reid(b"jpeg") == pytest.approx([0.6, 0.8])
+    assert workers.pod.requests == []
+
+    monkeypatch.setenv("LOCAL_WORKER_URL", f"{LOCAL_URL}/")
+    assert RemoteInferenceClient.from_env().fallback_url == LOCAL_URL
+
+
+def test_the_local_worker_gets_longer_to_warm_up():
+    pod, local = Workers().client()._workers
+
+    assert pod.http.timeout == httpx.Timeout(5.0)
+    assert local.http.timeout == httpx.Timeout(LOCAL_TIMEOUT_SEC)
+
+
+def test_without_either_worker_the_in_process_models_answer():
+    workers = Workers()
+    workers.pod.down = workers.local.down = True
+    client = workers.client(**LOCAL)
+
+    assert_answered_locally(client)
+    assert client.enabled and not client.available
 
 
 # rate limiting

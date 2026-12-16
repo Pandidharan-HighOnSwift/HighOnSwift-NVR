@@ -1,7 +1,8 @@
-"""Inference on the RunPod GPU worker, with the local CPU models behind it.
+"""Inference on a GPU worker, with the local CPU models behind it.
 
-The edge must keep working without the worker. Any failure to use it is logged
-and answered by the local model instead.
+The worker is the RunPod Pod and, where LOCAL_WORKER_URL names one, the same
+worker on this machine for when no Pod answers. The edge must keep working
+without either. Any failure to use one is logged and answered by the next.
 """
 
 import io
@@ -23,12 +24,17 @@ from reid import l2_normalize
 logger = logging.getLogger("analytics-engine.remote")
 
 DEFAULT_TIMEOUT_SEC = 5.0
+# the first answer of a worker on this machine waits for the GPU to warm up. A
+# local worker that is down refuses the connection at once, so this costs nothing
+LOCAL_TIMEOUT_SEC = 20.0
 DEFAULT_COOLDOWN_SEC = 3.0
 # after the worker could not be reached, how long to stay local before retrying.
 # Calls run on the MQTT thread, so a dead worker must not cost 5 s every time
 RETRY_AFTER_SEC = 30.0
 # matches the face detector's default on the edge and the worker
 FACE_SCORE_THRESHOLD = 0.6
+# what a proxy or a half-started Pod answers when no worker is behind it
+NO_WORKER_STATUSES = frozenset({404, 502, 503, 504})
 # tracks remembered at once, so events that never end cannot grow memory
 MAX_TRACKS = 1000
 
@@ -94,10 +100,21 @@ def _parse_anpr(body: Any) -> PlateInference:
     return PlateInference(reading, remote=True)
 
 
-class RemoteInferenceClient:
-    """Re-ID, face and plate inference, remote when it can be.
+@dataclass
+class _Worker:
+    name: str
+    http: httpx.Client
+    # unreachable until then
+    retry_at: float = 0.0
+    # paths it had no worker for, until then
+    path_retry_at: dict[str, float] = field(default_factory=dict)
 
-    Without a base_url every call goes straight to the local models.
+
+class RemoteInferenceClient:
+    """Re-ID, face and plate inference, on a GPU worker when it can be.
+
+    base_url is asked first, then fallback_url. Without either every call goes
+    straight to the local models. The API key is only ever sent to base_url.
     """
 
     def __init__(
@@ -109,54 +126,72 @@ class RemoteInferenceClient:
         local_reid: LocalReid | None = None,
         local_face: LocalFace | None = None,
         local_anpr: LocalAnpr | None = None,
+        fallback_url: str | None = None,
         transport: httpx.BaseTransport | None = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.base_url = (base_url or "").strip().rstrip("/")
+        self.fallback_url = (fallback_url or "").strip().rstrip("/")
         self._local_reid = local_reid
         self._local_face = local_face
         self._local_anpr = local_anpr
         self._clock = clock
-        self._retry_at = 0.0
-        self._http: httpx.Client | None = None
-        if not self.base_url:
+        self._workers: list[_Worker] = []
+        if self.base_url:
+            url = urlsplit(self.base_url)
+            if url.scheme != "https":
+                logger.warning(
+                    "REMOTE_INFERENCE_URL is not HTTPS: images and the API key are "
+                    "sent unencrypted"
+                )
+            headers = {"X-API-Key": api_key} if api_key else {}
+            self._add_worker("Remote", self.base_url, headers, timeout, transport)
+            logger.info("Remote inference on %s", url.hostname)
+        else:
             logger.warning("REMOTE_INFERENCE_URL is not set: inference stays local")
-            return
-        url = urlsplit(self.base_url)
-        if url.scheme != "https":
-            logger.warning(
-                "REMOTE_INFERENCE_URL is not HTTPS: images and the API key are "
-                "sent unencrypted"
+        if self.fallback_url:
+            local_timeout = max(timeout, LOCAL_TIMEOUT_SEC)
+            self._add_worker(
+                "Local worker", self.fallback_url, {}, local_timeout, transport
             )
-        self._http = httpx.Client(
-            base_url=self.base_url,
-            headers={"X-API-Key": api_key} if api_key else {},
-            timeout=timeout,
-            transport=transport,
+            logger.info("Local GPU worker on %s", urlsplit(self.fallback_url).hostname)
+
+    def _add_worker(
+        self,
+        name: str,
+        url: str,
+        headers: dict[str, str],
+        timeout: float,
+        transport: httpx.BaseTransport | None,
+    ) -> None:
+        http = httpx.Client(
+            base_url=url, headers=headers, timeout=timeout, transport=transport
         )
-        logger.info("Remote inference on %s", url.hostname)
+        self._workers.append(_Worker(name, http))
 
     @classmethod
     def from_env(cls, **options: Any) -> "RemoteInferenceClient":
         return cls(
             os.environ.get("REMOTE_INFERENCE_URL"),
             os.environ.get("REMOTE_INFERENCE_API_KEY"),
+            fallback_url=os.environ.get("LOCAL_WORKER_URL"),
             **options,
         )
 
     @property
     def enabled(self) -> bool:
         """Whether a worker is configured, reachable or not."""
-        return self._http is not None
+        return bool(self._workers)
 
     @property
     def available(self) -> bool:
-        """Whether the worker is worth calling now."""
-        return self._http is not None and self._clock() >= self._retry_at
+        """Whether any worker is worth calling now."""
+        now = self._clock()
+        return any(now >= worker.retry_at for worker in self._workers)
 
     def close(self) -> None:
-        if self._http is not None:
-            self._http.close()
+        for worker in self._workers:
+            worker.http.close()
 
     def _post(
         self,
@@ -165,36 +200,48 @@ class RemoteInferenceClient:
         parse: Callable[[Any], Any],
         form: dict[str, str] | None = None,
     ) -> Any:
-        """The worker's parsed answer, or None when the local model must do it."""
-        if not self.available:
-            return None
-        assert self._http is not None
-        try:
-            response = self._http.post(
-                path,
-                files={"file": ("image.jpg", encode_jpeg(image), "image/jpeg")},
-                data=form,
-            )
-            response.raise_for_status()
-            return parse(response.json())
-        except httpx.TransportError as error:
-            self._retry_at = self._clock() + RETRY_AFTER_SEC
-            logger.warning(
-                "Remote %s failed (%s), using local inference for %d s",
-                path,
-                type(error).__name__,
-                RETRY_AFTER_SEC,
-            )
-        except httpx.HTTPStatusError as error:
-            logger.warning(
-                "Remote %s answered %d, using local inference",
-                path,
-                error.response.status_code,
-            )
-        except Exception:
-            logger.warning(
-                "Remote %s failed, using local inference", path, exc_info=True
-            )
+        """A worker's parsed answer, or None when the local model must do it."""
+        jpeg: bytes | None = None
+        for index, worker in enumerate(self._workers):
+            now = self._clock()
+            if now < max(worker.retry_at, worker.path_retry_at.get(path, 0.0)):
+                continue
+            try:
+                jpeg = jpeg or encode_jpeg(image)
+                response = worker.http.post(
+                    path,
+                    files={"file": ("image.jpg", jpeg, "image/jpeg")},
+                    data=form,
+                )
+                response.raise_for_status()
+                return parse(response.json())
+            except httpx.TransportError as error:
+                worker.retry_at = self._clock() + RETRY_AFTER_SEC
+                logger.warning(
+                    "%s %s failed (%s), using local inference for %d s",
+                    worker.name,
+                    path,
+                    type(error).__name__,
+                    RETRY_AFTER_SEC,
+                )
+            except httpx.HTTPStatusError as error:
+                status = error.response.status_code
+                # with another worker behind it, do not ask an absent one each time
+                if status in NO_WORKER_STATUSES and index + 1 < len(self._workers):
+                    worker.path_retry_at[path] = self._clock() + RETRY_AFTER_SEC
+                logger.warning(
+                    "%s %s answered %d, using local inference",
+                    worker.name,
+                    path,
+                    status,
+                )
+            except Exception:
+                logger.warning(
+                    "%s %s failed, using local inference",
+                    worker.name,
+                    path,
+                    exc_info=True,
+                )
         return None
 
     def infer_reid(self, image: np.ndarray | bytes) -> np.ndarray | None:
