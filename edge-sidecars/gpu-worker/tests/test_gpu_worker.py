@@ -31,6 +31,7 @@ def upload(data: bytes | None = None) -> dict[str, Any]:
 
 class FakeReId:
     loaded = True
+    name = "osnet_x0_25"
 
     def embed(self, image: np.ndarray) -> list[float]:
         return [1.0] + [0.0] * 511
@@ -124,7 +125,31 @@ def test_reid(client: TestClient) -> None:
 
     assert body["dim"] == 512
     assert len(body["embedding"]) == 512
+    assert body["model"] == "osnet_x0_25"
     assert body["latency_ms"] >= 0
+
+
+@pytest.mark.parametrize(
+    ("setting", "loaded_file"),
+    [(None, "osnet_x0_25.onnx"), ("osnet_ain_x1_0.onnx", "osnet_ain_x1_0.onnx")],
+)
+def test_the_reid_model_can_be_chosen(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    setting: str | None,
+    loaded_file: str,
+) -> None:
+    if setting is None:
+        monkeypatch.delenv("REID_MODEL_FILE", raising=False)
+    else:
+        monkeypatch.setenv("REID_MODEL_FILE", setting)
+    asked: list[str] = []
+    monkeypatch.setattr(models, "load_session", lambda path: asked.append(path.name))
+
+    registry = models.load_models(tmp_path)
+
+    assert loaded_file in asked
+    assert registry.reid.name == loaded_file.removesuffix(".onnx")
 
 
 def test_face(client: TestClient, registry: FakeRegistry) -> None:

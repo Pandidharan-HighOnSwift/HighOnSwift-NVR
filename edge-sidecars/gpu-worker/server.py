@@ -88,6 +88,7 @@ def create_app(
         return {
             "embedding": embedding,
             "dim": len(embedding),
+            "model": registry.reid.name,
             "latency_ms": elapsed_ms(started),
         }
 

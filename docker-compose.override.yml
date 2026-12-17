@@ -38,6 +38,10 @@ services:
       REMOTE_INFER_COOLDOWN_SEC: ${REMOTE_INFER_COOLDOWN_SEC:-3.0}
       # the worker on this PC, used when no Pod answers
       LOCAL_WORKER_URL: ${LOCAL_WORKER_URL-http://gpu-worker:8000}
+      # the Re-ID model, a file in ./models. A worker running another one is not
+      # used for Re-ID. scripts/export-reid-onnx.py makes the default
+      REID_MODEL_PATH: /models/${REID_MODEL:-osnet_ain_x1_0}.onnx
+      REID_THRESHOLD: ${REID_THRESHOLD:-0.65}
     ports:
       - "127.0.0.1:8100:8000"
     volumes:
@@ -55,6 +59,8 @@ services:
       dockerfile: gpu-worker/Dockerfile
     image: highonswift-gpu-worker:latest
     restart: unless-stopped
+    environment:
+      REID_MODEL_FILE: ${REID_MODEL:-osnet_ain_x1_0}.onnx
     volumes:
       - ./models:/workspace/models:ro
 

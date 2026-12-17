@@ -74,6 +74,9 @@ class FakeWorker:
         self.requests: list[httpx.Request] = []
         self.face_embedding: list[float] | None = ALICE
         self.plate: str | None = "TN 09 AB 1234"
+        # None, as from a worker that does not say which Re-ID model it runs
+        self.reid_model: str | None = None
+        self.reid_embedding = [3.0, 4.0]
         self.status = 200
         self.down = False
 
@@ -84,7 +87,7 @@ class FakeWorker:
         if self.status != 200:
             return httpx.Response(self.status, json={"detail": "no"})
         answers: dict[str, dict[str, Any]] = {
-            "/infer/reid": {"embedding": [3.0, 4.0], "dim": 2},
+            "/infer/reid": {"embedding": self.reid_embedding, "dim": 2},
             "/infer/face": {
                 "face_hidden": self.face_embedding is None,
                 "face_detected": self.face_embedding is not None,
@@ -97,6 +100,8 @@ class FakeWorker:
                 "confidence": 0.8,
             },
         }
+        if self.reid_model:
+            answers["/infer/reid"]["model"] = self.reid_model
         return httpx.Response(200, json=answers[request.url.path])
 
     def paths(self) -> list[str]:
@@ -585,3 +590,54 @@ def test_face_recognized_message_is_exact():
     assert format_face_recognized_message(
         "Asha", "front_gate", START + 5, ZoneInfo("Asia/Kolkata")
     ) == ("Person (Asha) recognized at front_gate at 14:00:05 on 09 Dec 2026")
+
+
+# embeddings from different models cannot be compared
+
+
+def reid_worker(model: str | None, embedding: list[float]) -> FakeWorker:
+    worker = FakeWorker()
+    worker.reid_model, worker.reid_embedding = model, embedding
+    return worker
+
+
+@pytest.mark.parametrize("pod_model", [None, "osnet_x0_25"])
+def test_a_pod_with_another_reid_model_is_passed_over(pod_model, caplog):
+    workers, clock = Workers(), Clock()
+    # an image from before models were named sends none, and ran osnet_x0_25
+    workers.pod = reid_worker(pod_model, [1.0, 0.0])
+    workers.local = reid_worker("osnet_ain_x1_0", [0.0, 1.0])
+    client = workers.client(reid_model="osnet_ain_x1_0", clock=clock)
+
+    with caplog.at_level(logging.WARNING, logger="analytics-engine.remote"):
+        for _ in range(3):
+            assert client.infer_reid(b"jpeg") == pytest.approx([0.0, 1.0])
+
+    assert len(workers.pod.requests) == 1  # not asked again for a while
+    assert "runs the Re-ID model osnet_x0_25, not osnet_ain_x1_0" in caplog.text
+    # only Re-ID: it still reads the plates
+    assert client.infer_anpr(image()).remote
+    assert workers.pod.paths()[-1] == "/infer/anpr"
+
+
+def test_no_embedding_comes_from_a_wrong_model_when_no_other_can():
+    workers = Workers()
+    workers.pod = reid_worker("osnet_x0_25", [1.0, 0.0])
+    workers.local = reid_worker("osnet_x0_25", [1.0, 0.0])
+
+    assert workers.client(reid_model="osnet_ain_x1_0").infer_reid(b"jpeg") is None
+
+
+@pytest.mark.parametrize(
+    ("model_path", "expected"),
+    [(None, "osnet_x0_25"), ("/models/osnet_ain_x1_0.onnx", "osnet_ain_x1_0")],
+)
+def test_the_expected_reid_model_follows_the_model_path(
+    monkeypatch, model_path, expected
+):
+    if model_path is None:
+        monkeypatch.delenv("REID_MODEL_PATH", raising=False)
+    else:
+        monkeypatch.setenv("REID_MODEL_PATH", model_path)
+
+    assert RemoteInferenceClient.from_env().reid_model == expected

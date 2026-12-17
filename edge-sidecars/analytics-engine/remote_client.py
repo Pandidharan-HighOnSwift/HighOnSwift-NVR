@@ -3,6 +3,7 @@
 The worker is the RunPod Pod and, where LOCAL_WORKER_URL names one, the same
 worker on this machine for when no Pod answers. The edge must keep working
 without either. Any failure to use one is logged and answered by the next.
+A worker running another Re-ID model counts as a failure for Re-ID.
 """
 
 import io
@@ -12,6 +13,8 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -19,7 +22,7 @@ import httpx
 import numpy as np
 from anpr import PlateReading, normalize_plate
 from PIL import Image
-from reid import l2_normalize
+from reid import DEFAULT_MODEL_PATH, l2_normalize
 
 logger = logging.getLogger("analytics-engine.remote")
 
@@ -37,6 +40,8 @@ FACE_SCORE_THRESHOLD = 0.6
 NO_WORKER_STATUSES = frozenset({404, 502, 503, 504})
 # tracks remembered at once, so events that never end cannot grow memory
 MAX_TRACKS = 1000
+# the Re-ID model of a worker that does not name one, as none did before
+UNNAMED_REID_MODEL = Path(DEFAULT_MODEL_PATH).stem
 
 # an encoded person crop in, its embedding out
 LocalReid = Callable[[bytes], np.ndarray | None]
@@ -72,7 +77,14 @@ def encode_jpeg(image: np.ndarray | bytes) -> bytes:
     return buffer.getvalue()
 
 
-def _parse_reid(body: Any) -> np.ndarray:
+class _WrongModel(Exception):
+    """The worker's Re-ID model is not this service's. The message names it."""
+
+
+def _parse_reid(body: Any, model: str | None = None) -> np.ndarray:
+    theirs = body.get("model") or UNNAMED_REID_MODEL
+    if model and theirs != model:
+        raise _WrongModel(theirs)
     embedding = l2_normalize(body["embedding"])
     if not embedding.size:
         raise ValueError("empty embedding")
@@ -115,6 +127,7 @@ class RemoteInferenceClient:
 
     base_url is asked first, then fallback_url. Without either every call goes
     straight to the local models. The API key is only ever sent to base_url.
+    With reid_model, only embeddings from the model of that name are used.
     """
 
     def __init__(
@@ -127,11 +140,13 @@ class RemoteInferenceClient:
         local_face: LocalFace | None = None,
         local_anpr: LocalAnpr | None = None,
         fallback_url: str | None = None,
+        reid_model: str | None = None,
         transport: httpx.BaseTransport | None = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.base_url = (base_url or "").strip().rstrip("/")
         self.fallback_url = (fallback_url or "").strip().rstrip("/")
+        self.reid_model = reid_model
         self._local_reid = local_reid
         self._local_face = local_face
         self._local_anpr = local_anpr
@@ -171,10 +186,12 @@ class RemoteInferenceClient:
 
     @classmethod
     def from_env(cls, **options: Any) -> "RemoteInferenceClient":
+        model_path = os.environ.get("REID_MODEL_PATH") or DEFAULT_MODEL_PATH
         return cls(
             os.environ.get("REMOTE_INFERENCE_URL"),
             os.environ.get("REMOTE_INFERENCE_API_KEY"),
             fallback_url=os.environ.get("LOCAL_WORKER_URL"),
+            reid_model=Path(model_path).stem,
             **options,
         )
 
@@ -215,6 +232,15 @@ class RemoteInferenceClient:
                 )
                 response.raise_for_status()
                 return parse(response.json())
+            except _WrongModel as error:
+                worker.path_retry_at[path] = self._clock() + RETRY_AFTER_SEC
+                logger.warning(
+                    "%s runs the Re-ID model %s, not %s: skipping it for %d s",
+                    worker.name,
+                    error,
+                    self.reid_model,
+                    RETRY_AFTER_SEC,
+                )
             except httpx.TransportError as error:
                 worker.retry_at = self._clock() + RETRY_AFTER_SEC
                 logger.warning(
@@ -246,7 +272,8 @@ class RemoteInferenceClient:
 
     def infer_reid(self, image: np.ndarray | bytes) -> np.ndarray | None:
         """The embedding of a person crop, or None when neither side can."""
-        result = self._post("/infer/reid", image, _parse_reid)
+        parse = partial(_parse_reid, model=self.reid_model)
+        result = self._post("/infer/reid", image, parse)
         if result is not None:
             return result
         if self._local_reid is None:
