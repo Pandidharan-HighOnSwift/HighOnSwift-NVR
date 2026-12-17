@@ -16,7 +16,9 @@ from server import MAX_IMAGE_BYTES, create_app  # noqa: E402
 
 API_KEY = "test-key"
 AUTH = {"X-API-Key": API_KEY}
-ENDPOINTS = ["/infer/reid", "/infer/face", "/infer/anpr"]
+ENDPOINTS = ["/infer/detect", "/infer/reid", "/infer/face", "/infer/anpr"]
+# a person filling the middle of the image, as the worker returns it
+PERSON = [0, 0.9, 0.25, 0.25, 0.75, 0.75]
 
 
 def jpeg(width: int = 64, height: int = 200) -> bytes:
@@ -57,14 +59,27 @@ class FakeAnpr:
         return models.PlateResult("TN 09 AB 1234", "TN09AB1234", 0.8)
 
 
+class FakeDetect:
+    loaded = True
+
+    def __init__(self) -> None:
+        self.thresholds: list[float] = []
+
+    def detect(self, image: np.ndarray, score_threshold: float) -> list[list[float]]:
+        self.thresholds.append(score_threshold)
+        return [PERSON]
+
+
 class FakeRegistry:
     def __init__(self) -> None:
+        self.detect = FakeDetect()
         self.reid = FakeReId()
         self.face = FakeFace()
         self.anpr = FakeAnpr()
 
     def status(self) -> dict[str, Any]:
-        return {"reid": {"loaded": True, "provider": "CPUExecutionProvider"}}
+        entry = {"loaded": True, "provider": "CPUExecutionProvider"}
+        return {"detect": entry, "reid": entry}
 
 
 @pytest.fixture
@@ -118,6 +133,153 @@ def test_health_needs_no_key(client: TestClient) -> None:
     assert body["status"] == "ok"
     assert body["gpu_available"] == ("CUDAExecutionProvider" in body["providers"])
     assert body["models"]["reid"]["loaded"] is True
+    assert body["models"]["detect"]["loaded"] is True
+
+
+def test_detect(client: TestClient) -> None:
+    body = client.post("/infer/detect", files=upload(), headers=AUTH).json()
+
+    assert set(body) == {"detections", "count", "latency_ms"}
+    assert body["detections"] == [PERSON]
+    assert body["count"] == 1
+    assert body["latency_ms"] >= 0
+
+
+@pytest.mark.parametrize(
+    "data, expected", [({}, 0.2), ({"score_threshold": "0.6"}, 0.6)]
+)
+def test_detect_score_threshold_is_forwarded(
+    client: TestClient,
+    registry: FakeRegistry,
+    data: dict[str, str],
+    expected: float,
+) -> None:
+    client.post("/infer/detect", files=upload(), data=data, headers=AUTH)
+
+    assert registry.detect.thresholds == [expected]
+
+
+@pytest.mark.parametrize("threshold", ["-0.1", "1.5", "high"])
+def test_detect_rejects_a_bad_threshold(client: TestClient, threshold: str) -> None:
+    response = client.post(
+        "/infer/detect",
+        files=upload(),
+        data={"score_threshold": threshold},
+        headers=AUTH,
+    )
+
+    assert response.status_code == 422
+
+
+class FakeYolox:
+    """Raw YOLOX-s output holding the boxes asked for, in the stride 32 cells."""
+
+    def __init__(self, boxes: list[tuple[int, int, int, float, float]]) -> None:
+        # class, column, row, score, side in pixels
+        self.boxes = boxes
+        self.fed: np.ndarray | None = None
+
+    def get_inputs(self) -> list[Any]:
+        return [SimpleNamespace(name="images", shape=[1, 3, 640, 640])]
+
+    def get_providers(self) -> list[str]:
+        return [models.CPU]
+
+    def run(self, names: Any, feed: dict[str, np.ndarray]) -> list[np.ndarray]:
+        self.fed = feed["images"]
+        output = np.zeros((1, 8400, 85), dtype=np.float32)
+        for class_id, column, row, score, side in self.boxes:
+            # the stride 32 cells follow the 6400 of stride 8 and 1600 of stride 16
+            anchor = output[0, 8000 + row * 20 + column]
+            anchor[2:4] = np.log(side / 32)
+            anchor[4] = 1.0
+            anchor[5 + class_id] = score
+        return [output]
+
+
+def detect(boxes: list[tuple[int, int, int, float, float]], **options: Any) -> Any:
+    model = models.DetectModel(FakeYolox(boxes))
+    return model.detect(np.zeros((100, 200, 3), dtype=np.uint8), **options)
+
+
+def test_detections_are_normalized_and_in_frigate_order() -> None:
+    # centred on (5 * 32, 10 * 32), 64 pixels on each side, of 640
+    (found,) = detect([(2, 5, 10, 0.9, 64)])
+
+    class_id, score, *box = found
+    assert class_id == 2 and score == pytest.approx(0.9)
+    # y_min, x_min, y_max, x_max
+    assert box == pytest.approx([0.45, 0.2, 0.55, 0.3])
+
+
+def test_boxes_reaching_past_the_image_are_clipped() -> None:
+    (found,) = detect([(0, 0, 19, 0.9, 320)])
+
+    assert found[2:] == pytest.approx([0.7, 0.0, 1.0, 0.25])
+
+
+def test_weak_and_overlapping_boxes_are_dropped() -> None:
+    boxes = [
+        (0, 5, 5, 0.9, 128),
+        (0, 6, 5, 0.8, 128),  # mostly the same box as the one above
+        (1, 15, 15, 0.3, 64),
+        (2, 2, 17, 0.1, 64),
+    ]
+
+    assert [found[0] for found in detect(boxes)] == [0, 1]
+    assert [found[0] for found in detect(boxes, score_threshold=0.5)] == [0]
+    assert detect(boxes, score_threshold=0.95) == []
+
+
+def test_only_the_20_best_detections_are_returned() -> None:
+    boxes = [
+        (0, column * 4, row * 3, 0.3 + 0.02 * (row * 5 + column), 32)
+        for row in range(6)
+        for column in range(5)
+    ]
+
+    scores = [found[1] for found in detect(boxes)]
+
+    assert len(scores) == 20
+    assert scores == sorted(scores, reverse=True)
+    assert scores[-1] == pytest.approx(0.3 + 0.02 * 10)
+
+
+def test_detector_is_fed_bgr_pixels_unscaled() -> None:
+    session = FakeYolox([])
+    image = np.full((100, 200, 3), (10, 20, 30), dtype=np.uint8)
+
+    assert models.DetectModel(session).detect(image) == []
+    assert session.fed is not None
+    assert session.fed.shape == (1, 3, 640, 640)
+    assert session.fed.dtype == np.float32
+    assert session.fed[0, :, 0, 0].tolist() == [10.0, 20.0, 30.0]
+
+
+@pytest.mark.parametrize("setting", [None, "/elsewhere/yolox_m.onnx"])
+def test_the_detection_model_path_can_be_chosen(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, setting: str | None
+) -> None:
+    if setting is None:
+        monkeypatch.delenv("DETECT_MODEL_PATH", raising=False)
+    else:
+        monkeypatch.setenv("DETECT_MODEL_PATH", setting)
+    asked: list[Path] = []
+    monkeypatch.setattr(models, "load_session", lambda path: asked.append(path))
+
+    models.load_models(tmp_path)
+
+    assert (Path(setting) if setting else tmp_path / "yolox_s.onnx") in asked
+
+
+def test_health_reports_a_loaded_detector(tmp_path: Path) -> None:
+    registry = models.load_models(tmp_path)
+    registry.detect = models.DetectModel(FakeYolox([]))
+
+    client = TestClient(create_app(registry, api_key=""))
+
+    status = client.get("/health").json()["models"]["detect"]
+    assert status == {"loaded": True, "provider": models.CPU}
 
 
 def test_reid(client: TestClient) -> None:

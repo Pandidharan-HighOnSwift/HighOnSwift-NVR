@@ -15,7 +15,12 @@ import numpy as np
 import onnxruntime
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
-from models import CUDA, ModelRegistry, load_models
+from models import (
+    CUDA,
+    DEFAULT_DETECT_SCORE_THRESHOLD,
+    ModelRegistry,
+    load_models,
+)
 from PIL import Image
 
 logger = logging.getLogger("gpu-worker.server")
@@ -79,6 +84,23 @@ def create_app(
         }
 
     # plain functions, so inference runs in the thread pool
+    @app.post("/infer/detect")
+    def infer_detect(
+        file: Annotated[UploadFile, File()],
+        score_threshold: Annotated[
+            float, Form(ge=0.0, le=1.0)
+        ] = DEFAULT_DETECT_SCORE_THRESHOLD,
+    ) -> dict[str, Any]:
+        require_loaded(registry.detect.loaded, "object detection")
+        image = decode_jpeg(file)
+        started = time.perf_counter()
+        detections = registry.detect.detect(image, score_threshold)
+        return {
+            "detections": detections,
+            "count": len(detections),
+            "latency_ms": elapsed_ms(started),
+        }
+
     @app.post("/infer/reid")
     def infer_reid(file: Annotated[UploadFile, File()]) -> dict[str, Any]:
         require_loaded(registry.reid.loaded, "Re-ID")
