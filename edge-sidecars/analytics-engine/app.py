@@ -185,13 +185,19 @@ class AnalyticsService:
             asyncio.run_coroutine_threadsafe(self.hub.broadcast(message), self.loop)
 
     def _reidentify(
-        self, entry: LogRow, cross_camera_only: bool = False
+        self,
+        entry: LogRow,
+        event: dict[str, Any],
+        *,
+        cross_camera_only: bool = False,
+        last_seen_at_utc: str | None = None,
+        in_view: bool = False,
     ) -> MatchResult | None:
         """Link a person's log entry to a global person id. None if it cannot."""
         if self.matcher is None or self.embed_person is None:
             return None
         try:
-            embedding = self.embed_person(entry)
+            embedding = self.embed_person({**entry, "snapshot": event.get("snapshot")})
             if embedding is None:
                 return None
             return self.matcher.observe(
@@ -201,6 +207,8 @@ class AnalyticsService:
                 seen_at_utc=entry["started_at_utc"],
                 snapshot_url=entry["snapshot_url"],
                 cross_camera_only=cross_camera_only,
+                last_seen_at_utc=last_seen_at_utc,
+                in_view=in_view,
             )
         except Exception:
             # the person is still logged as an ordinary detection
@@ -289,7 +297,7 @@ class AnalyticsService:
                 }
             ),
         }
-        match = self._reidentify(candidate, cross_camera_only=True)
+        match = self._reidentify(candidate, event, cross_camera_only=True, in_view=True)
         if match is None:
             return None
         entry = self.store.add(**{**candidate, **self._as_seen_again(candidate, match)})
@@ -541,6 +549,8 @@ class AnalyticsService:
         category = category_for_label(label)
         if category is None:
             return None
+        # end_time runs on for seconds after the last detection, frame_time does not
+        last_seen = to_utc_timestamp(min(float(event.get("frame_time") or end), end))
         text = format_event_message(label, camera, start, end, self.tz)
         if text is None:
             return None
@@ -561,7 +571,9 @@ class AnalyticsService:
             ),
         )
         if entry is not None:
-            match = self._reidentify(entry) if category == CATEGORY_PERSON else None
+            match = None
+            if category == CATEGORY_PERSON:
+                match = self._reidentify(entry, event, last_seen_at_utc=last_seen)
             if match is not None and match.cross_camera:
                 entry = self.store.update(event_id, **self._as_seen_again(entry, match))
                 assert entry is not None  # it was added just above
@@ -573,6 +585,7 @@ class AnalyticsService:
         elif event_id in self._alerted_early:
             # logged while the person was still in view; now we know when they left
             self.store.update(event_id, ended_at_utc=to_utc_timestamp(end))
+            self.store.end_sighting(event_id, last_seen)
             self._check_face_hidden(event, camera, start)
         self._early_tries.pop(event_id, None)
         self._alerted_early.discard(event_id)

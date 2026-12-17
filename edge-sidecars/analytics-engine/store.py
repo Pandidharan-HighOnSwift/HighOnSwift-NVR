@@ -36,7 +36,9 @@ CREATE TABLE IF NOT EXISTS person_sightings (
     event_id TEXT NOT NULL UNIQUE,
     seen_at_utc TEXT NOT NULL,
     embedding_blob BLOB NOT NULL,
-    snapshot_url TEXT
+    snapshot_url TEXT,
+    -- when they were last in view, NULL while they still are
+    ended_at_utc TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_person_sightings_person ON person_sightings (person_id);
 CREATE INDEX IF NOT EXISTS idx_person_sightings_seen ON person_sightings (seen_at_utc);
@@ -75,6 +77,7 @@ SIGHTING_COLUMNS = (
     "event_id",
     "seen_at_utc",
     "snapshot_url",
+    "ended_at_utc",
 )
 
 COLUMNS = (
@@ -107,6 +110,19 @@ class LogStore:
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA synchronous=NORMAL")
         self._db.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Add the columns that a database from an earlier version does not have."""
+        columns = self._db.execute("PRAGMA table_info(person_sightings)").fetchall()
+        if all(column["name"] != "ended_at_utc" for column in columns):
+            with self._db:
+                self._db.execute(
+                    "ALTER TABLE person_sightings ADD COLUMN ended_at_utc TEXT"
+                )
+                self._db.execute(
+                    "UPDATE person_sightings SET ended_at_utc = seen_at_utc"
+                )
 
     def close(self) -> None:
         with self._lock:
@@ -314,13 +330,14 @@ class LogStore:
         seen_at_utc: str,
         embedding_blob: bytes,
         snapshot_url: str | None = None,
+        ended_at_utc: str | None = None,
     ) -> bool:
         """Store a sighting of a person. False if the event was already stored."""
         with self._lock, self._db:
             cursor = self._db.execute(
                 "INSERT OR IGNORE INTO person_sightings (person_id, camera, "
-                "event_id, seen_at_utc, embedding_blob, snapshot_url) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
+                "event_id, seen_at_utc, embedding_blob, snapshot_url, ended_at_utc) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
                     person_id,
                     camera,
@@ -328,6 +345,7 @@ class LogStore:
                     seen_at_utc,
                     embedding_blob,
                     snapshot_url,
+                    ended_at_utc,
                 ),
             )
             if cursor.rowcount == 0:
@@ -339,6 +357,14 @@ class LogStore:
                 (seen_at_utc, camera, person_id, seen_at_utc),
             )
         return True
+
+    def end_sighting(self, event_id: str, ended_at_utc: str) -> None:
+        """Record when the person of a sighting was last in view."""
+        with self._lock, self._db:
+            self._db.execute(
+                "UPDATE person_sightings SET ended_at_utc = ? WHERE event_id = ?",
+                (ended_at_utc, event_id),
+            )
 
     def recent_sightings(self, since_utc: str) -> list[LogRow]:
         """Sightings at or after a time, with their embedding_blob."""
