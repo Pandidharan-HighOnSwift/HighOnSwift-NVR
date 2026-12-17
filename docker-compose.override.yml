@@ -44,6 +44,8 @@ services:
       - analytics-data:/data
       # one <name>.jpg per person to recognize
       - ./enrolled-faces:/data/enrolled_faces:ro
+      # weights for face-hidden detection, which always runs here
+      - ./models:/models:ro
 
   # The RunPod GPU worker, run on this PC. No ports are published. It reads the
   # weights from ./models and uses the GPU when docker-compose.gpu.yml is added
