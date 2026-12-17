@@ -1,0 +1,61 @@
+# Object detection on the GPU worker instead of the edge's own hardware.
+# Motion detection, tracking and recording stay on this machine.
+#
+# Copy to a config file of your own, then set in .env:
+#   REMOTE_INFERENCE_URL      the worker, such as the RunPod Pod's proxy URL
+#   REMOTE_INFERENCE_API_KEY  the key the worker was started with
+#
+# While the worker cannot be reached, nothing is detected.
+
+mqtt:
+  host: mqtt
+
+models:
+  - devices:
+      # listed twice to run two detectors, "gpu_worker" and "gpu_worker#2", so
+      # that one camera's frame need not wait for another's. Each waits up to
+      # 2.5 s for an answer and leaves a worker that failed alone for 30 s.
+      # To name a worker here instead of in .env: gpu_worker:http://host:8000
+      - gpu_worker
+      - gpu_worker
+    model_type: yolox
+    width: 640
+    height: 640
+    # the frame as Frigate has it, so it is only encoded before sending
+    input_tensor: nhwc
+    input_dtype: int
+    input_pixel_format: bgr
+    labelmap_path: /labelmap/coco-80.txt
+
+detect:
+  enabled: true
+  width: 640
+  height: 360
+  fps: 5
+  tracker_type: bytetrack
+
+motion:
+  enabled: true
+
+snapshots:
+  enabled: true
+
+objects:
+  track:
+    - person
+    - car
+    - motorcycle
+
+cameras:
+  camera_1:
+    ffmpeg:
+      inputs:
+        - path: rtsp://username:password@192.168.1.10:554/ch1/sub
+          roles:
+            - detect
+  camera_2:
+    ffmpeg:
+      inputs:
+        - path: rtsp://username:password@192.168.1.10:554/ch2/sub
+          roles:
+            - detect

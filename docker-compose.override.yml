@@ -9,6 +9,10 @@ services:
       - "127.0.0.1:8554:8554"
       - "127.0.0.1:8555:8555/tcp"
       - "127.0.0.1:8555:8555/udp"
+    environment:
+      # for gpu_worker detectors, see config/remote-detect.example.yml
+      REMOTE_INFERENCE_URL: ${REMOTE_INFERENCE_URL:-}
+      REMOTE_INFERENCE_API_KEY: ${REMOTE_INFERENCE_API_KEY:-}
     volumes:
       - ./test-videos:/media/test-videos:ro
 
