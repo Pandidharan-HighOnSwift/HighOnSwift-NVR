@@ -1,0 +1,45 @@
+# Dummy 4-channel RTSP DVR for local testing. It layers on the edge stack,
+# which is where the `frigate` service is defined:
+#   docker compose -f docker-compose.edge.yml -f docker-compose.dvr.yml up -d --build
+# Put ch1.mp4..ch4.mp4 in ./dummy-dvr-videos/. Cameras then connect to
+#   rtsp://<DVR_USER>:<DVR_PASS>@<DUMMY_DVR_IP>:554/ch1/main (or /sub)
+services:
+  dummy-dvr:
+    build:
+      context: tools/dummy-dvr
+    restart: unless-stopped
+    environment:
+      DVR_USER: ${DVR_USER:-admin}
+      DVR_PASS: ${DVR_PASS:-dvr12345}
+      # skip into a movie, e.g. 00:10:00
+      CH1_START_OFFSET: ${CH1_START_OFFSET:-}
+      CH2_START_OFFSET: ${CH2_START_OFFSET:-}
+      CH3_START_OFFSET: ${CH3_START_OFFSET:-}
+      CH4_START_OFFSET: ${CH4_START_OFFSET:-}
+    volumes:
+      - ./dummy-dvr-videos:/videos:ro
+    ports:
+      # for VLC on this PC; containers use the static IP instead
+      - "127.0.0.1:${DUMMY_DVR_HOST_PORT:-554}:554"
+    networks:
+      dvr_net:
+        ipv4_address: ${DUMMY_DVR_IP:-192.168.199.50}
+
+  frigate:
+    environment:
+      # filled into the camera URLs of config/dummy-dvr.example.yml
+      FRIGATE_DVR_USER: ${DVR_USER:-admin}
+      FRIGATE_DVR_PASS: ${DVR_PASS:-dvr12345}
+      FRIGATE_DVR_IP: ${DUMMY_DVR_IP:-192.168.199.50}
+    networks:
+      # keeps mosquitto and analytics-engine reachable
+      - default
+      - dvr_net
+
+networks:
+  dvr_net:
+    driver: bridge
+    ipam:
+      config:
+        # DUMMY_DVR_IP must be inside this subnet
+        - subnet: ${DUMMY_DVR_SUBNET:-192.168.199.0/24}

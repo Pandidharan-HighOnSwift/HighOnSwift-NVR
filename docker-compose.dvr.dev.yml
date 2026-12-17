@@ -1,0 +1,25 @@
+# Added by `.\start.ps1 -DummyDvr`, after docker-compose.dvr.yml: connects the
+# dev container to the dummy DVR and gives Frigate the DVR config.
+services:
+  devcontainer:
+    environment:
+      # leaves your own config/config.yml untouched
+      CONFIG_FILE: /config/dummy-dvr.yml
+      FRIGATE_DVR_USER: ${DVR_USER:-admin}
+      FRIGATE_DVR_PASS: ${DVR_PASS:-dvr12345}
+      FRIGATE_DVR_IP: ${DUMMY_DVR_IP:-192.168.199.50}
+    volumes:
+      # an image built before the Intelligence page lacks its /api/analytics route
+      - ./docker/main/rootfs/usr/local/nginx/conf/nginx.conf:/usr/local/nginx/conf/nginx.conf:ro
+    networks:
+      default:
+        # the analytics engine fetches snapshots from http://frigate:5000
+        aliases:
+          - frigate
+      dvr_net:
+
+  # docker-compose.dvr.yml also extends the edge stack's frigate service, which
+  # the dev stack does not have. The profile keeps it from starting here
+  frigate:
+    image: highonswift-nvr:latest
+    profiles: [edge]

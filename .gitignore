@@ -56,3 +56,10 @@ edge-sidecars/**/*.db-shm
 *.har
 *.onnx
 test-videos/
+dummy-dvr-videos/
+
+# Local DVR feed check (contains credentials)
+scripts/dvr_feed_check.py
+dvr_snapshots/
+scripts/dvr_record_sample.py
+scripts/recordings/

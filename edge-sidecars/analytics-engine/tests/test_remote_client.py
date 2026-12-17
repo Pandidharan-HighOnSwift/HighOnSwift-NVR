@@ -26,6 +26,7 @@ from face_matcher import (  # noqa: E402
 )
 from formatter import format_face_recognized_message  # noqa: E402
 from remote_client import (  # noqa: E402
+    LOCAL_TIMEOUT_SEC,
     RETRY_AFTER_SEC,
     RemoteInferenceClient,
     TrackGate,
@@ -45,6 +46,7 @@ def clean_env(monkeypatch):
         "TZ",
         "REMOTE_INFERENCE_URL",
         "REMOTE_INFERENCE_API_KEY",
+        "LOCAL_WORKER_URL",
         "REMOTE_INFER_COOLDOWN_SEC",
     ):
         monkeypatch.delenv(name, raising=False)
@@ -72,6 +74,9 @@ class FakeWorker:
         self.requests: list[httpx.Request] = []
         self.face_embedding: list[float] | None = ALICE
         self.plate: str | None = "TN 09 AB 1234"
+        # None, as from a worker that does not say which Re-ID model it runs
+        self.reid_model: str | None = None
+        self.reid_embedding = [3.0, 4.0]
         self.status = 200
         self.down = False
 
@@ -82,7 +87,7 @@ class FakeWorker:
         if self.status != 200:
             return httpx.Response(self.status, json={"detail": "no"})
         answers: dict[str, dict[str, Any]] = {
-            "/infer/reid": {"embedding": [3.0, 4.0], "dim": 2},
+            "/infer/reid": {"embedding": self.reid_embedding, "dim": 2},
             "/infer/face": {
                 "face_hidden": self.face_embedding is None,
                 "face_detected": self.face_embedding is not None,
@@ -95,6 +100,8 @@ class FakeWorker:
                 "confidence": 0.8,
             },
         }
+        if self.reid_model:
+            answers["/infer/reid"]["model"] = self.reid_model
         return httpx.Response(200, json=answers[request.url.path])
 
     def paths(self) -> list[str]:
@@ -147,7 +154,7 @@ def test_settings_come_from_the_environment(monkeypatch):
     client = RemoteInferenceClient.from_env()
 
     assert client.enabled and client.base_url == URL
-    assert client._http.timeout == httpx.Timeout(5.0)
+    assert client._workers[0].http.timeout == httpx.Timeout(5.0)
 
 
 def test_an_answer_without_a_plate_does_not_fall_back():
@@ -218,6 +225,109 @@ def test_without_any_model_there_is_no_answer():
     assert client.infer_reid(b"jpeg") is None
     assert client.infer_face(image()) is None
     assert client.infer_anpr(image()).reading is None
+
+
+# the worker on this machine, behind the Pod
+
+LOCAL_URL = "http://gpu-worker:8000"
+
+
+class Workers:
+    """A Pod and a local worker behind one mocked transport."""
+
+    def __init__(self) -> None:
+        self.pod = FakeWorker()
+        self.local = FakeWorker()
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        here = request.url.host == "gpu-worker"
+        return (self.local if here else self.pod)(request)
+
+    def client(self, url: str | None = URL, **options: Any) -> RemoteInferenceClient:
+        return RemoteInferenceClient(
+            url,
+            "secret",
+            fallback_url=LOCAL_URL,
+            transport=httpx.MockTransport(self),
+            **options,
+        )
+
+
+def test_the_local_worker_is_left_alone_while_the_pod_answers():
+    workers = Workers()
+
+    assert workers.client().infer_reid(b"jpeg") == pytest.approx([0.6, 0.8])
+    assert workers.local.requests == []
+
+
+@pytest.mark.parametrize("status", [404, 502, 503])
+def test_the_local_worker_takes_over_from_an_inactive_pod(status):
+    workers, clock = Workers(), Clock()
+    workers.pod.status = status
+    client = workers.client(clock=clock)
+
+    for _ in range(3):
+        assert client.infer_reid(b"jpeg") == pytest.approx([0.6, 0.8])
+
+    assert len(workers.pod.requests) == 1  # not asked again for a while
+    assert len(workers.local.requests) == 3
+
+    workers.pod.status = 200
+    clock.now += RETRY_AFTER_SEC
+    client.infer_reid(b"jpeg")
+    assert len(workers.pod.requests) == 2
+    assert len(workers.local.requests) == 3
+
+
+def test_the_local_worker_takes_over_from_an_unreachable_pod():
+    workers, clock = Workers(), Clock()
+    workers.pod.down = True
+    client = workers.client(clock=clock)
+
+    face = client.infer_face(image(300))
+    plate = client.infer_anpr(image())
+
+    assert face.remote and face.embedding == pytest.approx(ALICE)
+    assert plate.remote
+    assert client.available
+    assert workers.pod.paths() == ["/infer/face"]
+
+
+def test_the_api_key_is_not_sent_to_the_local_worker():
+    workers = Workers()
+    workers.pod.down = True
+    workers.client().infer_reid(b"jpeg")
+
+    assert workers.pod.requests[0].headers["X-API-Key"] == "secret"
+    assert "X-API-Key" not in workers.local.requests[0].headers
+
+
+def test_the_local_worker_alone_is_enough(monkeypatch):
+    workers = Workers()
+    client = workers.client(None)
+
+    assert client.enabled and client.available
+    assert client.infer_reid(b"jpeg") == pytest.approx([0.6, 0.8])
+    assert workers.pod.requests == []
+
+    monkeypatch.setenv("LOCAL_WORKER_URL", f"{LOCAL_URL}/")
+    assert RemoteInferenceClient.from_env().fallback_url == LOCAL_URL
+
+
+def test_the_local_worker_gets_longer_to_warm_up():
+    pod, local = Workers().client()._workers
+
+    assert pod.http.timeout == httpx.Timeout(5.0)
+    assert local.http.timeout == httpx.Timeout(LOCAL_TIMEOUT_SEC)
+
+
+def test_without_either_worker_the_in_process_models_answer():
+    workers = Workers()
+    workers.pod.down = workers.local.down = True
+    client = workers.client(**LOCAL)
+
+    assert_answered_locally(client)
+    assert client.enabled and not client.available
 
 
 # rate limiting
@@ -480,3 +590,54 @@ def test_face_recognized_message_is_exact():
     assert format_face_recognized_message(
         "Asha", "front_gate", START + 5, ZoneInfo("Asia/Kolkata")
     ) == ("Person (Asha) recognized at front_gate at 14:00:05 on 09 Dec 2026")
+
+
+# embeddings from different models cannot be compared
+
+
+def reid_worker(model: str | None, embedding: list[float]) -> FakeWorker:
+    worker = FakeWorker()
+    worker.reid_model, worker.reid_embedding = model, embedding
+    return worker
+
+
+@pytest.mark.parametrize("pod_model", [None, "osnet_x0_25"])
+def test_a_pod_with_another_reid_model_is_passed_over(pod_model, caplog):
+    workers, clock = Workers(), Clock()
+    # an image from before models were named sends none, and ran osnet_x0_25
+    workers.pod = reid_worker(pod_model, [1.0, 0.0])
+    workers.local = reid_worker("osnet_ain_x1_0", [0.0, 1.0])
+    client = workers.client(reid_model="osnet_ain_x1_0", clock=clock)
+
+    with caplog.at_level(logging.WARNING, logger="analytics-engine.remote"):
+        for _ in range(3):
+            assert client.infer_reid(b"jpeg") == pytest.approx([0.0, 1.0])
+
+    assert len(workers.pod.requests) == 1  # not asked again for a while
+    assert "runs the Re-ID model osnet_x0_25, not osnet_ain_x1_0" in caplog.text
+    # only Re-ID: it still reads the plates
+    assert client.infer_anpr(image()).remote
+    assert workers.pod.paths()[-1] == "/infer/anpr"
+
+
+def test_no_embedding_comes_from_a_wrong_model_when_no_other_can():
+    workers = Workers()
+    workers.pod = reid_worker("osnet_x0_25", [1.0, 0.0])
+    workers.local = reid_worker("osnet_x0_25", [1.0, 0.0])
+
+    assert workers.client(reid_model="osnet_ain_x1_0").infer_reid(b"jpeg") is None
+
+
+@pytest.mark.parametrize(
+    ("model_path", "expected"),
+    [(None, "osnet_x0_25"), ("/models/osnet_ain_x1_0.onnx", "osnet_ain_x1_0")],
+)
+def test_the_expected_reid_model_follows_the_model_path(
+    monkeypatch, model_path, expected
+):
+    if model_path is None:
+        monkeypatch.delenv("REID_MODEL_PATH", raising=False)
+    else:
+        monkeypatch.setenv("REID_MODEL_PATH", model_path)
+
+    assert RemoteInferenceClient.from_env().reid_model == expected

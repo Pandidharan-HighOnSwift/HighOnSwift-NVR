@@ -28,6 +28,7 @@ DEFAULT_MODELS_DIR = "/workspace/models"
 CUDA = "CUDAExecutionProvider"
 CPU = "CPUExecutionProvider"
 
+# REID_MODEL_FILE names another model, with the same input and output
 REID_FILE = "osnet_x0_25.onnx"
 FACE_DETECTOR_FILE = "face_detection_yunet_2023mar.onnx"
 FACE_RECOGNIZER_FILE = "face_recognition_sface_2021dec.onnx"
@@ -117,8 +118,10 @@ def l2_normalize(vector: Any) -> list[float]:
 class ReIdModel:
     """OSNet person embeddings."""
 
-    def __init__(self, session: Any) -> None:
+    def __init__(self, session: Any, name: str = Path(REID_FILE).stem) -> None:
         self._session = session
+        # sent with every embedding: those of different models cannot be compared
+        self.name = name
 
     @property
     def loaded(self) -> bool:
@@ -471,6 +474,7 @@ def load_models(models_dir: str | Path | None = None) -> ModelRegistry:
     """Load every model found in models_dir, else MODELS_DIR."""
     directory = Path(models_dir or os.environ.get("MODELS_DIR", DEFAULT_MODELS_DIR))
     preload_gpu_libraries()
+    reid_file = os.environ.get("REID_MODEL_FILE") or REID_FILE
     plate_detector = load_session(directory / PLATE_DETECTOR_FILE)
     # the OCR model is not loaded, nor downloaded, when there is no detector
     read_plate, ocr_provider = (
@@ -481,7 +485,7 @@ def load_models(models_dir: str | Path | None = None) -> ModelRegistry:
         else (None, None)
     )
     return ModelRegistry(
-        reid=ReIdModel(load_session(directory / REID_FILE)),
+        reid=ReIdModel(load_session(directory / reid_file), Path(reid_file).stem),
         face=FaceModel(
             load_session(directory / FACE_DETECTOR_FILE),
             load_session(directory / FACE_RECOGNIZER_FILE),

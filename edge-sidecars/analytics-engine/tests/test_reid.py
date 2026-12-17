@@ -3,6 +3,7 @@
 import io
 import json
 import logging
+import sqlite3
 import sys
 import time
 from datetime import UTC, datetime
@@ -16,6 +17,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import reid  # noqa: E402
 from app import create_app  # noqa: E402
 from reid import (  # noqa: E402
     DEFAULT_THRESHOLD,
@@ -23,8 +25,11 @@ from reid import (  # noqa: E402
     CrossCameraMatcher,
     OSNetEmbedder,
     cosine_similarity,
+    crop_person,
     describe_journey,
     l2_normalize,
+    make_snapshot_embedder,
+    overlap_seconds,
 )
 from store import LogStore  # noqa: E402
 
@@ -648,3 +653,186 @@ def test_without_weights_or_an_embedder_reid_stays_off(store, monkeypatch, tmp_p
         assert service.matcher is None
         assert len(client.get("/api/analytics/logs").json()["logs"]) == 2
         assert client.get("/api/analytics/journeys").json() == {"journeys": []}
+
+
+# one lucky pair must not chain two people together
+
+
+def angled(degrees: float) -> np.ndarray:
+    radians = np.radians(degrees)
+    return np.array([np.cos(radians), np.sin(radians)], dtype=np.float32)
+
+
+def test_a_match_is_with_the_persons_average_not_their_closest_sighting(matcher):
+    at = [utc(2026, 12, 9, 4, minute, 0) for minute in range(3)]
+    matcher.observe(angled(0), camera="cam1", event_id="e1", seen_at_utc=at[0])
+    matcher.observe(angled(45), camera="cam1", event_id="e2", seen_at_utc=at[1])
+
+    # 0.71 like the nearest sighting, but only 0.46 like the two on average
+    third = matcher.observe(angled(90), camera="cam1", event_id="e3", seen_at_utc=at[2])
+
+    assert third.person_id == "P-002"
+
+
+def test_two_people_in_view_together_on_a_camera_never_share_an_id(matcher):
+    base = unit_vector(1)
+    first = matcher.observe(
+        base,
+        camera="cam1",
+        event_id="e1",
+        seen_at_utc=utc(2026, 12, 9, 4, 0, 0),
+        last_seen_at_utc=utc(2026, 12, 9, 4, 0, 30),
+    )
+    beside = matcher.observe(
+        base,
+        camera="cam1",
+        event_id="e2",
+        seen_at_utc=utc(2026, 12, 9, 4, 0, 10),
+        last_seen_at_utc=utc(2026, 12, 9, 4, 0, 40),
+    )
+
+    assert (first.person_id, beside.person_id) == ("P-001", "P-002")
+
+
+def test_overlapping_views_on_other_cameras_or_one_after_another_still_match(matcher):
+    base = unit_vector(1)
+    for event_id, camera, start, end in [
+        ("e1", "cam1", 0, 30),
+        ("e2", "cam2", 10, 40),  # two cameras can see one person at once
+        ("e3", "cam1", 31, 50),  # back after leaving
+    ]:
+        result = matcher.observe(
+            base,
+            camera=camera,
+            event_id=event_id,
+            seen_at_utc=utc(2026, 12, 9, 4, 0, start),
+            last_seen_at_utc=utc(2026, 12, 9, 4, 0, end),
+        )
+        assert result.person_id == "P-001", event_id
+
+
+def test_someone_still_in_view_is_present_until_their_sighting_ends(store, matcher):
+    base = unit_vector(1)
+    kwargs = {"camera": "cam1"}
+    matcher.observe(
+        base,
+        event_id="e1",
+        seen_at_utc=utc(2026, 12, 9, 4, 0, 0),
+        in_view=True,
+        **kwargs,
+    )
+    beside = matcher.observe(
+        base,
+        event_id="e2",
+        seen_at_utc=utc(2026, 12, 9, 4, 1, 0),
+        last_seen_at_utc=utc(2026, 12, 9, 4, 1, 30),
+        **kwargs,
+    )
+    store.end_sighting("e1", utc(2026, 12, 9, 4, 2, 0))
+    store.end_sighting("e2", utc(2026, 12, 9, 4, 2, 0))
+    later = matcher.observe(
+        base, event_id="e3", seen_at_utc=utc(2026, 12, 9, 4, 3, 0), **kwargs
+    )
+
+    assert beside.person_id == "P-002"
+    assert not later.is_new
+
+
+def test_overlap_of_an_open_and_a_closed_sighting():
+    start, middle, end = (utc(2026, 12, 9, 4, 0, s) for s in (0, 10, 20))
+    assert overlap_seconds(start, None, middle, end) == pytest.approx(10)
+    assert overlap_seconds(start, middle, middle, end) == 0
+
+
+def test_an_earlier_database_gains_the_end_column(tmp_path):
+    path = tmp_path / "analytics.db"
+    old = sqlite3.connect(path)
+    old.executescript(
+        "CREATE TABLE person_sightings (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "person_id TEXT NOT NULL, camera TEXT NOT NULL, event_id TEXT NOT NULL "
+        "UNIQUE, seen_at_utc TEXT NOT NULL, embedding_blob BLOB NOT NULL, "
+        "snapshot_url TEXT);"
+        "INSERT INTO person_sightings VALUES (1, 'P-001', 'cam1', 'e1', "
+        "'2026-12-09T04:00:00.000Z', x'00', NULL);"
+    )
+    old.commit()
+    old.close()
+
+    migrated = LogStore(path)
+    sighting = migrated.person_sightings("P-001")[0]
+    migrated.close()
+
+    # not left open, which would mean still in view
+    assert sighting["ended_at_utc"] == "2026-12-09T04:00:00.000Z"
+
+
+# the person crop
+
+
+def test_crop_person_cuts_the_box_and_clips_it_to_the_frame():
+    cropped = crop_person(png((9, 9, 9), (640, 360)), [600, 100, 700, 300])
+    with Image.open(io.BytesIO(cropped)) as image:
+        assert image.size == (40, 200)
+    assert crop_person(png((9, 9, 9)), [500, 0, 600, 10]) is None
+    assert crop_person(b"not an image", [0, 0, 10, 10]) is None
+
+
+class SizeEmbedder:
+    def embed(self, image: bytes) -> np.ndarray:
+        with Image.open(io.BytesIO(image)) as opened:
+            return np.array(opened.size, dtype=np.float32)
+
+
+@pytest.mark.parametrize(("frame_time", "found"), [(100.5, True), (101.0, False)])
+def test_the_embedder_crops_only_the_frame_the_box_is_for(
+    monkeypatch, frame_time, found
+):
+    urls = []
+
+    def fetch(url):
+        urls.append(url)
+        return png((9, 9, 9), (640, 360)), frame_time
+
+    monkeypatch.setattr(reid, "fetch_frame", fetch)
+    embed_person = make_snapshot_embedder(SizeEmbedder(), "http://frigate:5000/")
+
+    embedding = embed_person(
+        {
+            "snapshot_url": "/api/events/e1/snapshot.jpg",
+            "snapshot": {"box": [10, 20, 60, 220], "frame_time": 100.5},
+        }
+    )
+
+    assert urls == [
+        f"http://frigate:5000/api/events/e1/snapshot.jpg?{reid.FRAME_QUERY}"
+    ]
+    assert "crop=0" in reid.FRAME_QUERY
+    if found:
+        assert embedding.tolist() == [50, 200]
+    else:
+        assert embedding is None
+
+
+def test_without_a_box_there_is_nothing_to_embed():
+    embed_person = make_snapshot_embedder(SizeEmbedder(), "http://frigate:5000")
+    assert embed_person({"snapshot_url": "/api/events/e1/snapshot.jpg"}) is None
+
+
+def test_the_app_passes_the_box_on_and_records_when_a_person_was_last_seen(store):
+    seen = []
+
+    def embed(entry):
+        seen.append(entry["snapshot"])
+        return unit_vector(1)
+
+    app = create_app(store, start_mqtt=False, embed_person=embed)
+    start = datetime(2026, 12, 9, 4, 44, 2, tzinfo=UTC).timestamp()
+    message = json.loads(end_message("p1", "cam1", start))
+    message["after"]["frame_time"] = start + 15  # end_time is 5 s later
+    message["after"]["snapshot"] = {"box": [1, 2, 3, 4], "frame_time": start + 3}
+    with TestClient(app) as client:
+        client.app.state.service.ingest(json.dumps(message))
+
+    assert seen == [{"box": [1, 2, 3, 4], "frame_time": start + 3}]
+    sighting = store.person_sightings("P-001")[0]
+    assert sighting["ended_at_utc"] == utc(2026, 12, 9, 4, 44, 17)

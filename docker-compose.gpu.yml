@@ -16,3 +16,12 @@ services:
     environment:
       # "video" is needed for NVDEC video decoding
       NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+
+  gpu-worker:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,7 +1,9 @@
 # Starts the dev containers with NVIDIA GPU support when it is usable,
 # otherwise on CPU. Use -Cpu to force CPU mode.
 # This does not start the Frigate backend or the UI server.
-param([switch]$Cpu)
+# -DummyDvr also starts the 4-channel DVR simulator and gives the dev container
+# the config for its cameras.
+param([switch]$Cpu, [switch]$DummyDvr)
 
 Set-Location $PSScriptRoot
 
@@ -65,10 +67,29 @@ if ($useGpu) {
     Write-Host "Starting in CPU mode"
 }
 
+if ($DummyDvr) {
+    $files += @("-f", "docker-compose.dvr.yml", "-f", "docker-compose.dvr.dev.yml")
+
+    # A copy, so that settings saved in the UI do not change the example
+    if (-not (Test-Path "config\dummy-dvr.yml")) {
+        Copy-Item "config\dummy-dvr.example.yml" "config\dummy-dvr.yml"
+        Write-Host "Created config\dummy-dvr.yml"
+    }
+
+    # A DVR run on the edge stack leaves its network behind on the same subnet.
+    # Removing it fails harmlessly if it does not exist or is still in use
+    docker network rm highonswift-edge_dvr_net 2>$null | Out-Null
+}
+
 docker compose @files up -d
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Normally created by the VS Code setup script, and required to run Frigate
 if (-not (Test-Path "frigate\version.py")) {
     docker compose @files exec -T -w /workspace/frigate devcontainer make version
+}
+
+if ($DummyDvr) {
+    Write-Host "Dummy DVR is up. Start Frigate with:"
+    Write-Host "  docker compose exec -w /workspace/frigate devcontainer python3 -m frigate"
 }
