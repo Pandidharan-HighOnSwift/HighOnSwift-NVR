@@ -32,7 +32,7 @@ from face_matcher import (
     UNKNOWN,
     EnrolledFaceMatcher,
 )
-from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from formatter import (
     CATEGORY_CROSS_CAMERA,
     CATEGORY_FACE_HIDDEN,
@@ -824,6 +824,19 @@ def create_app(
                 describe_journey(row["person_id"], row["sightings"], service.tz)
                 for row in rows
             ]
+        }
+
+    @app.get("/api/analytics/persons/{person_id}/sightings")
+    def person_sightings(person_id: str) -> dict[str, Any]:
+        """Every sighting of one person, newest first and the first one last."""
+        service: AnalyticsService = app.state.service
+        sightings = service.store.get_person_sightings(person_id, service.tz)
+        if not sightings:
+            raise HTTPException(status_code=404, detail="Unknown person")
+        return {
+            "person_id": person_id,
+            "total_sightings": len(sightings),
+            "sightings": sightings,
         }
 
     @app.websocket("/ws/alerts")

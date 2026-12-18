@@ -1,4 +1,4 @@
-"""Stateless GPU inference for Re-ID, faces and number plates.
+"""Stateless GPU inference for objects, Re-ID, faces and number plates.
 
 Each model takes one image. A missing or unreadable weight file leaves that
 model unloaded and reported by /health, instead of stopping the server.
@@ -61,6 +61,14 @@ SFACE_TEMPLATE = np.array(
 DEFAULT_MIN_PLATE_SCORE = 0.4
 DEFAULT_PLATE_DETECTOR_SIZE = 384
 PLATE_PADDING = 0.05
+
+# the object detection settings match the edge's post_process_yolox
+DETECT_FILE = "yolox_s.onnx"
+DETECT_SIZE = 640
+DETECT_STRIDES = (8, 16, 32)
+DEFAULT_DETECT_SCORE_THRESHOLD = 0.2
+DETECT_NMS_THRESHOLD = 0.4
+MAX_DETECTIONS = 20
 
 # a BGR plate crop in, its raw text out
 ReadPlate = Callable[[np.ndarray], str | None]
@@ -443,15 +451,92 @@ def load_plate_reader(
     return None, None
 
 
+def yolox_grid() -> tuple[np.ndarray, np.ndarray]:
+    """The cell offset and the stride of each YOLOX anchor, in output order."""
+    grids, strides = [], []
+    for stride in DETECT_STRIDES:
+        cells = DETECT_SIZE // stride
+        columns, rows = np.meshgrid(np.arange(cells), np.arange(cells))
+        grids.append(np.stack((columns, rows), axis=2).reshape(-1, 2))
+        strides.append(np.full((cells * cells, 1), stride))
+    return np.concatenate(grids), np.concatenate(strides)
+
+
+class DetectModel:
+    """YOLOX object detection."""
+
+    def __init__(self, session: Any) -> None:
+        self._session = session
+        self._grid, self._strides = yolox_grid()
+
+    @property
+    def loaded(self) -> bool:
+        return self._session is not None
+
+    @property
+    def provider(self) -> str | None:
+        return provider_of(self._session)
+
+    def detect(
+        self,
+        image: np.ndarray,
+        score_threshold: float = DEFAULT_DETECT_SCORE_THRESHOLD,
+    ) -> list[list[float]]:
+        """The objects in a BGR image, highest score first, at most 20.
+
+        Each is [class_id, score, y_min, x_min, y_max, x_max], the coordinates
+        as fractions of the image. The whole image is resized to the model's
+        square, so one that is not square is stretched.
+        """
+        # YOLOX takes BGR pixels of 0 to 255, not normalized
+        resized = cv2.resize(image, (DETECT_SIZE, DETECT_SIZE))
+        tensor = np.ascontiguousarray(
+            resized.transpose(2, 0, 1)[np.newaxis], dtype=np.float32
+        )
+        name = self._session.get_inputs()[0].name
+        predictions = self._session.run(None, {name: tensor})[0][0]
+
+        scores = predictions[:, 4:5] * predictions[:, 5:]
+        class_ids = scores.argmax(axis=1)
+        scores = scores[np.arange(len(class_ids)), class_ids]
+        # few anchors can pass, so only those are decoded and compared
+        candidates = np.flatnonzero(scores > score_threshold)
+        if candidates.size == 0:
+            return []
+        scores, class_ids = scores[candidates], class_ids[candidates]
+
+        strides = self._strides[candidates]
+        centres = (predictions[candidates, :2] + self._grid[candidates]) * strides
+        sizes = np.exp(predictions[candidates, 2:4]) * strides
+        corners = centres - sizes / 2
+        kept = cv2.dnn.NMSBoxes(
+            np.hstack((corners, sizes)).astype(np.float32),
+            scores.astype(np.float32),
+            score_threshold=score_threshold,
+            nms_threshold=DETECT_NMS_THRESHOLD,
+        )
+        kept = np.asarray(kept, dtype=int).reshape(-1)[:MAX_DETECTIONS]
+
+        # a box may reach past the image, the caller's coordinates may not
+        boxes = np.hstack((corners, corners + sizes)) / DETECT_SIZE
+        boxes = np.clip(boxes, 0.0, 1.0)
+        return [
+            [int(class_ids[i]), float(scores[i]), *boxes[i, [1, 0, 3, 2]].tolist()]
+            for i in kept
+        ]
+
+
 @dataclass
 class ModelRegistry:
     reid: ReIdModel
     face: FaceModel
     anpr: AnprModel
+    detect: DetectModel
 
     def status(self) -> dict[str, dict[str, Any]]:
         """What is loaded, and on which execution provider."""
         entries = {
+            "detect": (self.detect.loaded, self.detect.provider),
             "reid": (self.reid.loaded, self.reid.provider),
             "face_detection": (self.face.loaded, self.face.provider),
             "face_recognition": (
@@ -475,6 +560,7 @@ def load_models(models_dir: str | Path | None = None) -> ModelRegistry:
     directory = Path(models_dir or os.environ.get("MODELS_DIR", DEFAULT_MODELS_DIR))
     preload_gpu_libraries()
     reid_file = os.environ.get("REID_MODEL_FILE") or REID_FILE
+    detect_path = Path(os.environ.get("DETECT_MODEL_PATH") or directory / DETECT_FILE)
     plate_detector = load_session(directory / PLATE_DETECTOR_FILE)
     # the OCR model is not loaded, nor downloaded, when there is no detector
     read_plate, ocr_provider = (
@@ -494,4 +580,5 @@ def load_models(models_dir: str | Path | None = None) -> ModelRegistry:
             ),
         ),
         anpr=AnprModel(plate_detector, read_plate, ocr_provider=ocr_provider),
+        detect=DetectModel(load_session(detect_path)),
     )

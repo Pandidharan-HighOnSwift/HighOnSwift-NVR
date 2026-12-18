@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import useSWR, { SWRConfiguration } from "swr";
 import DetailDialog from "@/components/intelligence/DetailDialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
@@ -46,6 +53,32 @@ const SEARCH_DEBOUNCE_MS = 300;
 const FALLBACK_REFRESH_MS = 30000;
 
 type OpenDetail = (detail: Detail) => void;
+type OpenPerson = (personId: string) => void;
+
+// one time a person was seen, from GET /persons/{id}/sightings
+type PersonSighting = {
+  id: number;
+  person_id: string;
+  camera: string;
+  event_id: string;
+  seen_at_utc: string;
+  display_time: string;
+  snapshot_url: string | null;
+};
+
+type PersonSightings = {
+  person_id: string;
+  total_sightings: number;
+  sightings: PersonSighting[];
+};
+
+function ViewSightingsCue() {
+  return (
+    <span className="whitespace-nowrap text-xs font-medium text-selected">
+      View all sightings →
+    </span>
+  );
+}
 
 // loads from the analytics-engine, and again whenever it sends an alert
 function useAnalytics<T>(url: string, options?: SWRConfiguration) {
@@ -219,7 +252,15 @@ function FilterPills({
   );
 }
 
-function EventLogs({ filter, onOpen }: { filter: Filter; onOpen: OpenDetail }) {
+function EventLogs({
+  filter,
+  onOpen,
+  onOpenPerson,
+}: {
+  filter: Filter;
+  onOpen: OpenDetail;
+  onOpenPerson: OpenPerson;
+}) {
   const { data, error } = useAnalytics<{ logs: LogEntry[] }>(logsUrl(filter));
 
   if (error) {
@@ -249,7 +290,9 @@ function EventLogs({ filter, onOpen }: { filter: Filter; onOpen: OpenDetail }) {
             return (
               <ClickableRow
                 key={log.id}
-                onOpen={() => onOpen(logDetail(log))}
+                onOpen={() =>
+                  again ? onOpenPerson(again.person_id) : onOpen(logDetail(log))
+                }
                 className={cn(again && "bg-selected/10")}
               >
                 <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
@@ -261,6 +304,11 @@ function EventLogs({ filter, onOpen }: { filter: Filter; onOpen: OpenDetail }) {
                 <td className="px-3 py-2 text-primary">
                   {again && <SeenAgainBadge />}
                   {log.message}
+                  {again && (
+                    <div className="mt-1">
+                      <ViewSightingsCue />
+                    </div>
+                  )}
                 </td>
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-1">
@@ -312,7 +360,7 @@ function Sighting({
 }
 
 // each time someone already seen turned up on another camera, newest first
-function SeenAgainList({ onOpen }: { onOpen: OpenDetail }) {
+function SeenAgainList({ onOpenPerson }: { onOpenPerson: OpenPerson }) {
   const { data, error } = useAnalytics<{ logs: LogEntry[] }>(
     logsUrl("cross_camera"),
   );
@@ -343,7 +391,7 @@ function SeenAgainList({ onOpen }: { onOpen: OpenDetail }) {
           <button
             key={log.id}
             type="button"
-            onClick={() => onOpen(logDetail(log))}
+            onClick={() => onOpenPerson(again.person_id)}
             className="flex flex-wrap items-center gap-4 rounded-md border border-secondary-highlight p-3 text-left hover:border-selected hover:bg-secondary"
           >
             <Sighting
@@ -370,6 +418,9 @@ function SeenAgainList({ onOpen }: { onOpen: OpenDetail }) {
                 {formatGap(again.previous_seen_at_utc, log.started_at_utc)}{" "}
                 later · {formatPercent(again.similarity)} similar
               </div>
+              <div className="mt-1">
+                <ViewSightingsCue />
+              </div>
             </div>
           </button>
         );
@@ -381,25 +432,34 @@ function SeenAgainList({ onOpen }: { onOpen: OpenDetail }) {
 function JourneyCard({
   journey,
   onOpen,
+  onOpenPerson,
 }: {
   journey: Journey;
   onOpen: OpenDetail;
+  onOpenPerson: OpenPerson;
 }) {
   const path = journey.hops.map((hop) => hop.camera).join(" → ");
 
   return (
     <div className="rounded-md border border-secondary-highlight p-4">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+      <button
+        type="button"
+        onClick={() => onOpenPerson(journey.person_id)}
+        className="mb-3 flex w-full flex-wrap items-baseline justify-between gap-2 rounded-md text-left hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
+      >
         <div>
           <span className="font-semibold text-primary">
             Person #{journey.person_id}
           </span>
           <span className="ml-3 text-sm text-muted-foreground">{path}</span>
         </div>
-        <span className="text-xs text-muted-foreground">
-          Last seen {formatTimestamp(journey.last_seen_at_utc)}
+        <span className="flex items-baseline gap-3">
+          <span className="text-xs text-muted-foreground">
+            Last seen {formatTimestamp(journey.last_seen_at_utc)}
+          </span>
+          <ViewSightingsCue />
         </span>
-      </div>
+      </button>
       <div className="flex flex-wrap items-center gap-2">
         {journey.hops.map((hop, index) => (
           <div key={`${hop.event_id}-${index}`} className="flex items-center">
@@ -428,7 +488,13 @@ function JourneyCard({
   );
 }
 
-function Journeys({ onOpen }: { onOpen: OpenDetail }) {
+function Journeys({
+  onOpen,
+  onOpenPerson,
+}: {
+  onOpen: OpenDetail;
+  onOpenPerson: OpenPerson;
+}) {
   const { data, error } = useAnalytics<{ journeys: Journey[] }>(
     analyticsApiUrl(`journeys?limit=${JOURNEY_LIMIT}`),
   );
@@ -455,6 +521,7 @@ function Journeys({ onOpen }: { onOpen: OpenDetail }) {
           key={journey.person_id}
           journey={journey}
           onOpen={onOpen}
+          onOpenPerson={onOpenPerson}
         />
       ))}
     </div>
@@ -546,9 +613,128 @@ function VehicleSightings({ onOpen }: { onOpen: OpenDetail }) {
   );
 }
 
+function SightingBadge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-block whitespace-nowrap rounded-md bg-selected px-2 py-0.5 text-xs font-semibold text-white">
+      {children}
+    </span>
+  );
+}
+
+// every sighting of the person in the close-up viewer, opened at one of them
+function sightingDetail(history: PersonSightings, index: number): Detail {
+  const { sightings } = history;
+  return {
+    title: `Person #${history.person_id}`,
+    description: `Sighting ${index + 1} of ${sightings.length}, newest first`,
+    images: sightings.map((sighting) => ({
+      caption: `${sighting.camera}, ${sighting.display_time}`,
+      path: sighting.snapshot_url,
+    })),
+    selected: index,
+    facts: [
+      ["Sightings", String(history.total_sightings)],
+      ["Cameras", String(new Set(sightings.map((s) => s.camera)).size)],
+    ],
+  };
+}
+
+function SightingHistoryList({
+  personId,
+  onOpen,
+}: {
+  personId: string;
+  onOpen: OpenDetail;
+}) {
+  const { data, error } = useAnalytics<PersonSightings>(
+    analyticsApiUrl(`persons/${encodeURIComponent(personId)}/sightings`),
+  );
+
+  if (error) {
+    return <Message>No sightings found for Person #{personId}.</Message>;
+  }
+  if (!data) {
+    return <Message>Loading…</Message>;
+  }
+
+  const last = data.sightings.length - 1;
+
+  return (
+    <>
+      <p className="mb-3 text-sm text-muted-foreground">
+        Seen {data.total_sightings}{" "}
+        {data.total_sightings === 1 ? "time" : "times"}, newest first.
+      </p>
+      <ol className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto pr-1">
+        {data.sightings.map((sighting, index) => (
+          <li key={sighting.id}>
+            <button
+              type="button"
+              title="Click to view the picture larger"
+              onClick={() => onOpen(sightingDetail(data, index))}
+              className="flex w-full cursor-zoom-in items-center gap-3 rounded-md border border-secondary-highlight p-2 text-left hover:border-selected hover:bg-secondary focus-visible:border-selected focus-visible:outline-none"
+            >
+              <Thumbnail
+                path={sighting.snapshot_url}
+                alt={`Person #${personId} at ${sighting.camera}`}
+                className="h-16"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <CameraBadge camera={sighting.camera} />
+                  {index === 0 && <SightingBadge>Latest</SightingBadge>}
+                  {index === last && (
+                    <SightingBadge>First sighting</SightingBadge>
+                  )}
+                </div>
+                <div className="text-sm text-primary">
+                  {sighting.display_time}
+                </div>
+              </div>
+              <span className="shrink-0 whitespace-nowrap text-xs font-medium text-selected">
+                View larger →
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function PersonSightingHistory({
+  personId,
+  onOpen,
+  onClose,
+}: {
+  personId: string | undefined;
+  onOpen: OpenDetail;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog
+      open={personId !== undefined}
+      onOpenChange={(open) => !open && onClose()}
+    >
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Person #{personId} · Sighting History</DialogTitle>
+          <DialogDescription>
+            Every time this person was seen, on any camera.
+          </DialogDescription>
+        </DialogHeader>
+        {personId !== undefined && (
+          <SightingHistoryList personId={personId} onOpen={onOpen} />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function Intelligence() {
   const [filter, setFilter] = useState<Filter>("all");
   const [detail, setDetail] = useState<Detail>();
+  const [historyPerson, setHistoryPerson] = useState<string>();
 
   return (
     <div className="scrollbar-container size-full overflow-y-auto p-4 md:p-6">
@@ -559,13 +745,17 @@ export default function Intelligence() {
       {filter === "cross_camera" ? (
         <Section
           title="Seen Again"
-          description="People who turned up on another camera. Click one to compare the two pictures."
+          description="People who turned up on another camera. Click one to see every time that person was seen."
         >
-          <SeenAgainList onOpen={setDetail} />
+          <SeenAgainList onOpenPerson={setHistoryPerson} />
         </Section>
       ) : (
         <Section title="Live Event Logs" description="Click a row to open it.">
-          <EventLogs filter={filter} onOpen={setDetail} />
+          <EventLogs
+            filter={filter}
+            onOpen={setDetail}
+            onOpenPerson={setHistoryPerson}
+          />
         </Section>
       )}
 
@@ -573,7 +763,7 @@ export default function Intelligence() {
         title="Cross-Camera Journeys"
         description="The path each person took from camera to camera."
       >
-        <Journeys onOpen={setDetail} />
+        <Journeys onOpen={setDetail} onOpenPerson={setHistoryPerson} />
       </Section>
 
       {filter !== "cross_camera" && (
@@ -586,6 +776,11 @@ export default function Intelligence() {
       )}
 
       <DetailDialog detail={detail} onClose={() => setDetail(undefined)} />
+      <PersonSightingHistory
+        personId={historyPerson}
+        onOpen={setDetail}
+        onClose={() => setHistoryPerson(undefined)}
+      />
     </div>
   );
 }
