@@ -1,8 +1,11 @@
-"""Cross-camera person re-identification with OSNet embeddings.
+"""Cross-camera person re-identification: the face first, the body as fallback.
 
-OSNet x0.25 (MIT) turns a person crop into an L2-normalized vector. A sighting
-joins the person whose average vector is closest, within a time window, and
-shares their global person id such as "P-001". Someone already on screen on the
+A clear face (quality of at least FACE_QUALITY_MIN) is compared with the face
+average of everyone seen in the last day. Without a usable face, or when it
+matches nobody, the OSNet body embedding is compared with the body average of
+everyone seen in the last half hour. OSNet (MIT) turns a person crop into an
+L2-normalized vector. A sighting shares the global person id such as "P-001" of
+the person it matches, else gets a new one. Someone already on screen on the
 same camera is never a candidate. Moves between cameras form a journey.
 """
 
@@ -26,6 +29,17 @@ logger = logging.getLogger("analytics-engine.reid")
 DEFAULT_MODEL_PATH = "/models/osnet_x0_25.onnx"
 DEFAULT_WINDOW_MINUTES = 30.0
 DEFAULT_THRESHOLD = 0.65
+# the body window as REID_WINDOW_SEC gives it, the same half hour
+REID_WINDOW_SEC = DEFAULT_WINDOW_MINUTES * 60
+# a face below this quality is stored but never matched on or averaged in
+FACE_QUALITY_MIN = 0.70
+FACE_MATCH_THRESHOLD = 0.45
+FACE_MATCH_WINDOW_SEC = 86400.0
+
+# how a sighting was linked to its person
+MATCHED_BY_FACE = "face"
+MATCHED_BY_REID = "reid"
+MATCHED_BY_NEW = "new"
 
 # the model takes RGB crops of 128 wide by 256 high
 INPUT_WIDTH = 128
@@ -184,50 +198,110 @@ class MatchResult:
     previous: LogRow | None
     # a known person, now on a different camera than where they were last seen
     cross_camera: bool
+    # "face", "reid" or "new"
+    matched_by: str = MATCHED_BY_REID
+    # all sightings of the person, this one included
+    total_sightings: int = 1
 
     @property
     def previous_camera(self) -> str | None:
         return self.previous["camera"] if self.previous else None
 
+    @property
+    def returning(self) -> bool:
+        """A known person seen before, on this camera or another."""
+        return self.previous is not None
+
+
+def usable_vector(embedding: Any) -> np.ndarray | None:
+    """The L2-normalized embedding, or None when it is absent or unusable."""
+    if embedding is None:
+        return None
+    vector = l2_normalize(embedding)
+    if not vector.any() or not np.isfinite(vector).all():
+        return None
+    return vector
+
+
+def best_centroid(
+    vector: np.ndarray, people: dict[str, list[np.ndarray]], skip: set[str]
+) -> tuple[str | None, float]:
+    """The person whose average embedding is closest to vector, and how close."""
+    best_person: str | None = None
+    best_similarity = -1.0
+    for person_id, embeddings in people.items():
+        if person_id in skip:
+            continue
+        similarity = cosine_similarity(vector, np.mean(embeddings, axis=0))
+        if similarity > best_similarity:
+            best_person, best_similarity = person_id, similarity
+    return best_person, best_similarity
+
 
 class CrossCameraMatcher:
-    """Links person sightings to global person ids."""
+    """Links person sightings to global person ids, by face then by body."""
 
     def __init__(
         self,
         store: LogStore,
         window_minutes: float = DEFAULT_WINDOW_MINUTES,
         threshold: float = DEFAULT_THRESHOLD,
+        *,
+        face_threshold: float = FACE_MATCH_THRESHOLD,
+        face_quality_min: float = FACE_QUALITY_MIN,
+        face_window_sec: float = FACE_MATCH_WINDOW_SEC,
     ) -> None:
         self._store = store
         self.window_minutes = window_minutes
         self.threshold = threshold
+        self.face_threshold = face_threshold
+        self.face_quality_min = face_quality_min
+        self.face_window_sec = face_window_sec
         self._lock = threading.Lock()
+
+    def is_clear_face(self, face_score: float | None) -> bool:
+        """Whether a face is good enough to match on and to be averaged in."""
+        return face_score is not None and face_score >= self.face_quality_min
 
     def observe(
         self,
-        embedding: Any,
+        embedding: Any = None,
         *,
         camera: str,
         event_id: str,
         seen_at_utc: str,
         snapshot_url: str | None = None,
         cross_camera_only: bool = False,
+        returning_only: bool = False,
         last_seen_at_utc: str | None = None,
         in_view: bool = False,
+        face_embedding: Any = None,
+        face_score: float | None = None,
     ) -> MatchResult | None:
         """Assign a new sighting to a person and store it.
 
-        The person is the one whose average embedding, over their sightings in the
-        window before seen_at_utc, is closest and reaches the threshold, else a
-        new person. Anyone in view on this camera at the same time is left out.
+        embedding is the tight-crop body embedding and face_embedding the face's,
+        with face_score its quality. Either may be missing.
+
+        With a clear face, the person is the one whose face average, over their
+        sightings in the face window before seen_at_utc, is closest and reaches
+        the face threshold. Otherwise, or when no face matches, it is the one
+        whose body average, over the shorter body window, is closest and reaches
+        the threshold, but never someone whose face was just compared and did not
+        match. No match gives a new person. Anyone in view on this camera at the
+        same time is always left out. Every usable embedding is stored, so a later
+        sighting can match by either, but a face below the quality minimum is
+        never averaged in.
+
         The sighting lasts from seen_at_utc to last_seen_at_utc, or is still open
-        with in_view. Returns None for an event that was already stored or an unusable
-        embedding. With cross_camera_only, also returns None, and stores nothing,
-        unless it is a known person arriving from another camera.
+        with in_view. Returns None for an event that was already stored or one
+        without a usable embedding. With cross_camera_only, also returns None,
+        and stores nothing, unless it is a known person arriving from another
+        camera. With returning_only, unless it is a known person seen before.
         """
-        vector = l2_normalize(embedding)
-        if not vector.any() or not np.isfinite(vector).all():
+        body = usable_vector(embedding)
+        face = usable_vector(face_embedding)
+        if body is None and face is None:
             logger.warning("Re-ID skipped event %s: unusable embedding", event_id)
             return None
 
@@ -235,19 +309,20 @@ class CrossCameraMatcher:
         with self._lock:
             if self._store.has_sighting(event_id):
                 return None
-            person_id, similarity = self._best_match(
-                vector, camera, seen_at_utc, ended_at_utc
+            person_id, similarity, matched_by = self._best_match(
+                body,
+                face if self.is_clear_face(face_score) else None,
+                camera,
+                seen_at_utc,
+                ended_at_utc,
             )
-            previous = None
-            if person_id is not None:
-                earlier = [
-                    sighting
-                    for sighting in self._store.person_sightings(person_id)
-                    if sighting["seen_at_utc"] <= seen_at_utc
-                ]
-                previous = earlier[-1] if earlier else None
+            history = self._store.person_sightings(person_id) if person_id else []
+            earlier = [s for s in history if s["seen_at_utc"] <= seen_at_utc]
+            previous = earlier[-1] if earlier else None
             cross_camera = previous is not None and previous["camera"] != camera
             if cross_camera_only and not cross_camera:
+                return None
+            if returning_only and previous is None:
                 return None
             if person_id is None:
                 person_id = self._store.create_person(seen_at_utc, camera)
@@ -257,8 +332,14 @@ class CrossCameraMatcher:
                 event_id=event_id,
                 seen_at_utc=seen_at_utc,
                 ended_at_utc=ended_at_utc,
-                embedding_blob=embedding_to_blob(vector),
+                # the body column cannot be NULL: empty means no body was seen
+                embedding_blob=embedding_to_blob(body) if body is not None else b"",
                 snapshot_url=snapshot_url,
+                face_embedding_blob=(
+                    embedding_to_blob(face) if face is not None else None
+                ),
+                face_score=face_score if face is not None else None,
+                matched_by=matched_by,
             )
 
         return MatchResult(
@@ -267,21 +348,31 @@ class CrossCameraMatcher:
             similarity=similarity,
             previous=previous,
             cross_camera=cross_camera,
+            matched_by=matched_by,
+            total_sightings=len(history) + 1,
         )
 
     def _best_match(
         self,
-        vector: np.ndarray,
+        body: np.ndarray | None,
+        face: np.ndarray | None,
         camera: str,
         seen_at_utc: str,
         ended_at_utc: str | None,
-    ) -> tuple[str | None, float | None]:
-        cutoff = to_utc_timestamp(
-            parse_utc_timestamp(seen_at_utc) - self.window_minutes * 60
-        )
-        people: dict[str, list[np.ndarray]] = {}
+    ) -> tuple[str | None, float | None, str]:
+        """The person for a sighting, the similarity that matched, and how.
+
+        face is only given when it is clear enough to match on.
+        """
+        now = parse_utc_timestamp(seen_at_utc)
+        body_cutoff = now - self.window_minutes * 60
+        face_cutoff = now - self.face_window_sec
+        bodies: dict[str, list[np.ndarray]] = {}
+        faces: dict[str, list[np.ndarray]] = {}
         present: set[str] = set()
-        for sighting in self._store.recent_sightings(cutoff):
+        for sighting in self._store.recent_sightings(
+            to_utc_timestamp(min(body_cutoff, face_cutoff))
+        ):
             if (
                 sighting["camera"] == camera
                 and overlap_seconds(
@@ -293,21 +384,38 @@ class CrossCameraMatcher:
                 > MIN_OVERLAP_SEC
             ):
                 present.add(sighting["person_id"])
-            candidate = embedding_from_blob(sighting["embedding_blob"])
-            if candidate.shape == vector.shape:  # else from a different model
-                people.setdefault(sighting["person_id"], []).append(candidate)
+            seen = parse_utc_timestamp(sighting["seen_at_utc"])
+            person_id = sighting["person_id"]
+            if body is not None and seen >= body_cutoff:
+                candidate = embedding_from_blob(sighting["embedding_blob"])
+                if candidate.shape == body.shape:  # else from a different model
+                    bodies.setdefault(person_id, []).append(candidate)
+            blob = sighting["face_embedding_blob"]
+            if (
+                face is not None
+                and blob
+                and seen >= face_cutoff
+                and self.is_clear_face(sighting["face_score"])
+            ):
+                candidate = embedding_from_blob(blob)
+                if candidate.shape == face.shape:
+                    faces.setdefault(person_id, []).append(candidate)
 
-        best_person: str | None = None
-        best_similarity = -1.0
-        for person_id, embeddings in people.items():
-            if person_id in present:
-                continue
-            similarity = cosine_similarity(vector, np.mean(embeddings, axis=0))
-            if similarity > best_similarity:
-                best_person, best_similarity = person_id, similarity
-        if best_person is not None and best_similarity >= self.threshold:
-            return best_person, best_similarity
-        return None, None
+        # people whose face was compared and did not match: the body must not
+        # overrule a face that says they are someone else
+        rejected: set[str] = set()
+        if face is not None:
+            best_person, best_similarity = best_centroid(face, faces, present)
+            if best_person is not None and best_similarity >= self.face_threshold:
+                return best_person, best_similarity, MATCHED_BY_FACE
+            rejected = set(faces)
+        if body is not None:
+            best_person, best_similarity = best_centroid(
+                body, bodies, present | rejected
+            )
+            if best_person is not None and best_similarity >= self.threshold:
+                return best_person, best_similarity, MATCHED_BY_REID
+        return None, None, MATCHED_BY_NEW
 
 
 def build_hops(sightings: Sequence[LogRow]) -> list[LogRow]:

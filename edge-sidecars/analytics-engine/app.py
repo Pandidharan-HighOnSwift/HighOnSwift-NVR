@@ -55,6 +55,9 @@ from reid import (
     DEFAULT_MODEL_PATH,
     DEFAULT_THRESHOLD,
     DEFAULT_WINDOW_MINUTES,
+    FACE_MATCH_THRESHOLD,
+    FACE_MATCH_WINDOW_SEC,
+    FACE_QUALITY_MIN,
     CrossCameraMatcher,
     MatchResult,
     OSNetEmbedder,
@@ -119,6 +122,15 @@ def make_local_face(detector: FaceHiddenDetector) -> LocalFace:
 logger = logging.getLogger("analytics-engine")
 
 
+def face_quality(face: Any) -> float | None:
+    """The quality score the GPU worker gave a face. None if it gave none."""
+    for name in ("face_score", "score"):
+        value = getattr(face, name, None)
+        if value is not None:
+            return float(value)
+    return None
+
+
 class AlertHub:
     """The WebSocket clients that receive new log entries."""
 
@@ -177,6 +189,12 @@ class AnalyticsService:
         # already announced as seen again
         self._early_tries: dict[str, set[Any]] = {}
         self._alerted_early: set[str] = set()
+        # while an event runs: the person it was linked to, and its face_recognized
+        # entry if that was logged before the person was known
+        self._event_person: dict[str, str] = {}
+        self._unlinked: dict[str, LogRow] = {}
+        # the last face reading of each running event, with its snapshot time
+        self._faces: dict[str, tuple[Any, Any]] = {}
         # set while the app runs, so MQTT's thread can reach the event loop
         self.loop: asyncio.AbstractEventLoop | None = None
 
@@ -189,39 +207,112 @@ class AnalyticsService:
         entry: LogRow,
         event: dict[str, Any],
         *,
-        cross_camera_only: bool = False,
+        returning_only: bool = False,
         last_seen_at_utc: str | None = None,
         in_view: bool = False,
+        final: bool = False,
     ) -> MatchResult | None:
-        """Link a person's log entry to a global person id. None if it cannot."""
-        if self.matcher is None or self.embed_person is None:
+        """Link a person's log entry to a global person id. None if it cannot.
+
+        Matches by the face the GPU worker finds, when there is one, and by the
+        tight-crop body embedding. With returning_only, only a person seen before.
+        final is for an event that has ended, which gets one last look at the face.
+        """
+        if self.matcher is None:
             return None
         try:
-            embedding = self.embed_person({**entry, "snapshot": event.get("snapshot")})
-            if embedding is None:
+            embedding = (
+                self.embed_person({**entry, "snapshot": event.get("snapshot")})
+                if self.embed_person is not None
+                else None
+            )
+            face = self._face_for(event, final=final, reuse_latest=True)
+            face_embedding = face.embedding if face is not None else None
+            face_score = face_quality(face)
+            # a face that is not clear is stored with a body, but is nothing to match
+            if embedding is None and not self.matcher.is_clear_face(face_score):
                 return None
-            return self.matcher.observe(
+            if embedding is None and face_embedding is None:
+                return None
+            match = self.matcher.observe(
                 embedding,
                 camera=entry["camera"],
                 event_id=entry["event_id"],
                 seen_at_utc=entry["started_at_utc"],
                 snapshot_url=entry["snapshot_url"],
-                cross_camera_only=cross_camera_only,
+                returning_only=returning_only,
                 last_seen_at_utc=last_seen_at_utc,
                 in_view=in_view,
+                face_embedding=face_embedding,
+                face_score=face_score,
             )
+            if match is not None:
+                self._event_person[entry["event_id"]] = match.person_id
+                self._name_person(match.person_id, face_embedding, face_score)
+            return match
         except Exception:
             # the person is still logged as an ordinary detection
             logger.exception("Re-ID failed for event %s", entry["event_id"])
             return None
 
+    def _face_for(
+        self, event: dict[str, Any], *, final: bool = False, reuse_latest: bool = False
+    ) -> Any:
+        """The GPU worker's reading of the face in an event's person crop.
+
+        Face recognition and Re-ID share it. Both ask for the same snapshot at
+        most once, and the "face" gate limits how often the worker is called at
+        all. While the gate says wait, reuse_latest gives the last reading of the
+        track, else None. A reading may have no embedding. None without the worker.
+        """
+        remote = self.remote
+        if remote is None or self.get_image is None or not remote.available:
+            return None
+        if not event.get("has_snapshot"):
+            return None
+        track_id = event["id"]
+        snapshot_time = (event.get("snapshot") or {}).get("frame_time")
+        cached = self._faces.get(track_id)
+        if cached is not None and snapshot_time is not None:
+            if cached[0] == snapshot_time:
+                return cached[1]
+        if not self.gate.ready("face", track_id, snapshot_time, final=final):
+            return cached[1] if cached is not None and reuse_latest else None
+        crop = self.get_image(track_id)
+        face = remote.infer_face(crop) if crop is not None else None
+        if face is None:
+            return cached[1] if cached is not None and reuse_latest else None
+        if face.remote:
+            self.gate.seen("face", track_id, snapshot_time)
+        # a reading without a face does not replace one that has it
+        if face.embedding is not None or cached is None or cached[1].embedding is None:
+            self._faces[track_id] = (snapshot_time, face)
+        return face
+
+    def _name_person(
+        self, person_id: str, face_embedding: Any, face_score: float | None
+    ) -> None:
+        """Give a person the name of the enrolled face that this one matches."""
+        matcher = self.face_matcher
+        if matcher is None or face_embedding is None or self.matcher is None:
+            return
+        if not self.matcher.is_clear_face(face_score):
+            return
+        match = matcher.match(face_embedding)
+        if match.name != UNKNOWN:
+            self.store.set_display_name(person_id, match.name)
+
     def _as_seen_again(self, entry: LogRow, match: MatchResult) -> dict[str, str]:
         """The fields that turn a person entry into a cross_camera one."""
         previous = match.previous
-        assert previous is not None  # a cross-camera match always has one
+        assert previous is not None  # a returning person always has one
+        person = self.store.get_person(match.person_id)
         metadata = json.loads(entry["metadata_json"])
         metadata.update(
             person_id=match.person_id,
+            display_name=person["display_name"] if person else None,
+            matched_by=match.matched_by,
+            total_sightings=match.total_sightings,
             previous_camera=previous["camera"],
             previous_seen_at_utc=previous["seen_at_utc"],
             previous_snapshot_url=previous["snapshot_url"],
@@ -250,6 +341,9 @@ class AnalyticsService:
             {
                 "type": "cross_camera",
                 "person_id": match.person_id,
+                "display_name": metadata["display_name"],
+                "matched_by": match.matched_by,
+                "total_sightings": match.total_sightings,
                 "camera": entry["camera"],
                 "previous_camera": match.previous_camera,
                 "previous_seen_at_utc": metadata["previous_seen_at_utc"],
@@ -265,7 +359,10 @@ class AnalyticsService:
     def _check_seen_again(
         self, event: dict[str, Any], camera: str, start: float
     ) -> LogRow | None:
-        """Alert while a known person is still in view, not only once they leave."""
+        """Alert while a returning person is still in view, not only once they leave.
+
+        They may be back on the same camera, in a new track, or on another one.
+        """
         if self.matcher is None or not event.get("has_snapshot"):
             return None
         event_id = event["id"]
@@ -297,7 +394,7 @@ class AnalyticsService:
                 }
             ),
         }
-        match = self._reidentify(candidate, event, cross_camera_only=True, in_view=True)
+        match = self._reidentify(candidate, event, returning_only=True, in_view=True)
         if match is None:
             return None
         entry = self.store.add(**{**candidate, **self._as_seen_again(candidate, match)})
@@ -375,26 +472,27 @@ class AnalyticsService:
         if not self.remote.available or not event.get("has_snapshot"):
             return None
         track_id = event["id"]
-        snapshot_time = (event.get("snapshot") or {}).get("frame_time")
         try:
             # with nobody enrolled there is nothing to send anyone's face for
             if not matcher.profiles():
                 return None
-            if not self.gate.ready("face", track_id, snapshot_time, final=final):
-                return None
-            crop = self.get_image(track_id)
-            face = self.remote.infer_face(crop) if crop is not None else None
-            if face is None:
-                return None
-            if face.remote:
-                self.gate.seen("face", track_id, snapshot_time)
-            if face.embedding is None:
+            face = self._face_for(event, final=final)
+            if face is None or face.embedding is None:
                 return None
             match = matcher.match(face.embedding)
             if match.name == UNKNOWN:
                 return None
             self.gate.done("face", track_id)
             moment = float(event.get("frame_time") or start)
+            metadata: dict[str, Any] = {
+                "track_id": track_id,
+                "name": match.name,
+                "similarity": round(match.similarity, 4),
+            }
+            # the person's sighting history opens from this entry
+            person_id = self._event_person.get(track_id)
+            if person_id is not None:
+                metadata["person_id"] = person_id
             entry = self.store.add(
                 event_id=f"{track_id}:face_recognized",
                 category=CATEGORY_FACE_RECOGNIZED,
@@ -406,14 +504,10 @@ class AnalyticsService:
                 started_at_utc=to_utc_timestamp(moment),
                 ended_at_utc=to_utc_timestamp(moment),
                 snapshot_url=self._snapshot_path(event),
-                metadata_json=json.dumps(
-                    {
-                        "track_id": track_id,
-                        "name": match.name,
-                        "similarity": round(match.similarity, 4),
-                    }
-                ),
+                metadata_json=json.dumps(metadata),
             )
+            if entry is not None and person_id is None:
+                self._unlinked[track_id] = entry
         except Exception:
             logger.exception("face recognition failed for event %s", track_id)
             return None
@@ -422,6 +516,24 @@ class AnalyticsService:
                 {"type": "face_recognized", "name": match.name, "entry": entry}
             )
         return entry
+
+    def _link_recognized(self, event_id: str) -> None:
+        """Add the person to a face_recognized entry logged before they were known.
+
+        Called when the event ends, by when it has been linked to a person.
+        """
+        entry = self._unlinked.pop(event_id, None)
+        person_id = self._event_person.pop(event_id, None)
+        if entry is None or person_id is None:
+            return
+        try:
+            metadata = json.loads(entry["metadata_json"])
+            metadata["person_id"] = person_id
+            self.store.update(entry["event_id"], metadata_json=json.dumps(metadata))
+        except Exception:
+            logger.exception(
+                "could not link the face of event %s to a person", event_id
+            )
 
     def _read_plate(
         self,
@@ -510,8 +622,8 @@ class AnalyticsService:
         """Handle one frigate/events message.
 
         Finished person and animal events are logged, each event once. A person
-        already seen on another camera is logged as cross_camera, as soon as they
-        are recognised. A person's snapshots are also checked for a hidden face
+        seen before, on another camera or this one, is logged as cross_camera, as
+        soon as they are recognised. A person's snapshots are also checked for a hidden face
         and, with the GPU worker, an enrolled one. A vehicle is read for its
         number plate. Returns the log entry the message created, or None when it
         created none.
@@ -573,8 +685,10 @@ class AnalyticsService:
         if entry is not None:
             match = None
             if category == CATEGORY_PERSON:
-                match = self._reidentify(entry, event, last_seen_at_utc=last_seen)
-            if match is not None and match.cross_camera:
+                match = self._reidentify(
+                    entry, event, last_seen_at_utc=last_seen, final=True
+                )
+            if match is not None and match.returning:
                 entry = self.store.update(event_id, **self._as_seen_again(entry, match))
                 assert entry is not None  # it was added just above
                 self._announce_seen_again(entry, match)
@@ -593,6 +707,9 @@ class AnalyticsService:
             self.face_hidden.forget(event_id)
         if category == CATEGORY_PERSON:
             self._check_face_recognized(event, camera, start, final=True)
+        self._link_recognized(event_id)
+        self._event_person.pop(event_id, None)
+        self._faces.pop(event_id, None)
         self.gate.forget(event_id)
         return entry
 
@@ -720,12 +837,26 @@ def create_app(
     )
     matcher = None
     if embed_person is not None:
+        window_sec = os.environ.get("REID_WINDOW_SEC")
         matcher = CrossCameraMatcher(
             store,
-            window_minutes=float(
-                os.environ.get("REID_WINDOW_MINUTES", DEFAULT_WINDOW_MINUTES)
+            window_minutes=(
+                float(window_sec) / 60
+                if window_sec
+                else float(
+                    os.environ.get("REID_WINDOW_MINUTES") or DEFAULT_WINDOW_MINUTES
+                )
             ),
             threshold=float(os.environ.get("REID_THRESHOLD", DEFAULT_THRESHOLD)),
+            face_threshold=float(
+                os.environ.get("FACE_MATCH_THRESHOLD") or FACE_MATCH_THRESHOLD
+            ),
+            face_quality_min=float(
+                os.environ.get("FACE_QUALITY_MIN") or FACE_QUALITY_MIN
+            ),
+            face_window_sec=float(
+                os.environ.get("FACE_MATCH_WINDOW_SEC") or FACE_MATCH_WINDOW_SEC
+            ),
         )
 
     @asynccontextmanager

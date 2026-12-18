@@ -28,7 +28,9 @@ CREATE TABLE IF NOT EXISTS person_identities (
     person_id TEXT UNIQUE,
     created_at_utc TEXT NOT NULL,
     last_seen_at_utc TEXT NOT NULL,
-    last_camera TEXT NOT NULL
+    last_camera TEXT NOT NULL,
+    -- the enrolled name, when their face matched an enrolled person
+    display_name TEXT
 );
 CREATE TABLE IF NOT EXISTS person_sightings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,10 +38,16 @@ CREATE TABLE IF NOT EXISTS person_sightings (
     camera TEXT NOT NULL,
     event_id TEXT NOT NULL UNIQUE,
     seen_at_utc TEXT NOT NULL,
+    -- the body embedding, empty when only a face was seen
     embedding_blob BLOB NOT NULL,
     snapshot_url TEXT,
     -- when they were last in view, NULL while they still are
-    ended_at_utc TEXT
+    ended_at_utc TEXT,
+    -- the face embedding (128 float32) and its quality, when a face was seen
+    face_embedding_blob BLOB,
+    face_score REAL,
+    -- what linked it to the person: "face", "reid" or "new"
+    matched_by TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_person_sightings_person ON person_sightings (person_id);
 CREATE INDEX IF NOT EXISTS idx_person_sightings_seen ON person_sightings (seen_at_utc);
@@ -96,6 +104,15 @@ COLUMNS = (
 
 UPDATABLE_COLUMNS = frozenset({"category", "message", "ended_at_utc", "metadata_json"})
 
+# columns added after the first release: (table, column, definition). A database
+# from an earlier version gets each one it lacks, keeping all of its rows
+ADDED_COLUMNS = (
+    ("person_sightings", "face_embedding_blob", "BLOB"),
+    ("person_sightings", "face_score", "REAL"),
+    ("person_sightings", "matched_by", "TEXT"),
+    ("person_identities", "display_name", "TEXT"),
+)
+
 LogRow = dict[str, Any]
 
 
@@ -130,6 +147,13 @@ class LogStore:
                 self._db.execute(
                     "UPDATE person_sightings SET ended_at_utc = seen_at_utc"
                 )
+        for table, column, definition in ADDED_COLUMNS:
+            existing = self._db.execute(f"PRAGMA table_info({table})").fetchall()
+            if all(row["name"] != column for row in existing):
+                with self._db:
+                    self._db.execute(
+                        f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
+                    )
 
     def close(self) -> None:
         with self._lock:
@@ -315,11 +339,19 @@ class LogStore:
     def get_person(self, person_id: str) -> LogRow | None:
         with self._lock:
             row = self._db.execute(
-                "SELECT person_id, created_at_utc, last_seen_at_utc, last_camera "
-                "FROM person_identities WHERE person_id = ?",
+                "SELECT person_id, created_at_utc, last_seen_at_utc, last_camera, "
+                "display_name FROM person_identities WHERE person_id = ?",
                 (person_id,),
             ).fetchone()
         return dict(row) if row else None
+
+    def set_display_name(self, person_id: str, display_name: str) -> None:
+        """Name a person, such as the enrolled person their face matched."""
+        with self._lock, self._db:
+            self._db.execute(
+                "UPDATE person_identities SET display_name = ? WHERE person_id = ?",
+                (display_name, person_id),
+            )
 
     def has_sighting(self, event_id: str) -> bool:
         with self._lock:
@@ -338,13 +370,20 @@ class LogStore:
         embedding_blob: bytes,
         snapshot_url: str | None = None,
         ended_at_utc: str | None = None,
+        face_embedding_blob: bytes | None = None,
+        face_score: float | None = None,
+        matched_by: str | None = None,
     ) -> bool:
-        """Store a sighting of a person. False if the event was already stored."""
+        """Store a sighting of a person. False if the event was already stored.
+
+        embedding_blob is the body embedding, empty when only a face was seen.
+        """
         with self._lock, self._db:
             cursor = self._db.execute(
                 "INSERT OR IGNORE INTO person_sightings (person_id, camera, "
-                "event_id, seen_at_utc, embedding_blob, snapshot_url, ended_at_utc) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "event_id, seen_at_utc, embedding_blob, snapshot_url, ended_at_utc, "
+                "face_embedding_blob, face_score, matched_by) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     person_id,
                     camera,
@@ -353,6 +392,9 @@ class LogStore:
                     embedding_blob,
                     snapshot_url,
                     ended_at_utc,
+                    face_embedding_blob,
+                    face_score,
+                    matched_by,
                 ),
             )
             if cursor.rowcount == 0:
@@ -374,10 +416,11 @@ class LogStore:
             )
 
     def recent_sightings(self, since_utc: str) -> list[LogRow]:
-        """Sightings at or after a time, with their embedding_blob."""
+        """Sightings at or after a time, with their embeddings and face_score."""
         with self._lock:
             rows = self._db.execute(
-                f"SELECT {', '.join(SIGHTING_COLUMNS)}, embedding_blob "
+                f"SELECT {', '.join(SIGHTING_COLUMNS)}, embedding_blob, "
+                "face_embedding_blob, face_score "
                 "FROM person_sightings WHERE seen_at_utc >= ? "
                 "ORDER BY seen_at_utc, id",
                 (since_utc,),
@@ -400,12 +443,17 @@ class LogStore:
         """All sightings of a person, newest first, without embeddings.
 
         Each has display_time, the moment in tz (the local zone when None),
-        such as "14:32:10 on 17 Dec 2026".
+        such as "14:32:10 on 17 Dec 2026", and matched_by ("face", "reid" or
+        "new", None for a sighting stored before it was recorded). display_name
+        is the person's enrolled name, None if they have none.
         """
+        columns = ", ".join(f"s.{column}" for column in SIGHTING_COLUMNS)
         with self._lock:
             rows = self._db.execute(
-                f"SELECT {', '.join(SIGHTING_COLUMNS)} FROM person_sightings "
-                "WHERE person_id = ? ORDER BY seen_at_utc DESC, id DESC",
+                f"SELECT {columns}, s.matched_by, i.display_name "
+                "FROM person_sightings s "
+                "LEFT JOIN person_identities i ON i.person_id = s.person_id "
+                "WHERE s.person_id = ? ORDER BY s.seen_at_utc DESC, s.id DESC",
                 (person_id,),
             ).fetchall()
         return [
@@ -417,6 +465,8 @@ class LogStore:
                 "seen_at_utc": row["seen_at_utc"],
                 "display_time": display_time(row["seen_at_utc"], tz),
                 "snapshot_url": row["snapshot_url"],
+                "matched_by": row["matched_by"],
+                "display_name": row["display_name"],
             }
             for row in rows
         ]

@@ -55,6 +55,10 @@ const FALLBACK_REFRESH_MS = 30000;
 type OpenDetail = (detail: Detail) => void;
 type OpenPerson = (personId: string) => void;
 
+// how a sighting was linked to its person: by their face, by their body
+// (Re-ID), or it was the first one. null for sightings from before it was kept
+type MatchedBy = "face" | "reid" | "new";
+
 // one time a person was seen, from GET /persons/{id}/sightings
 type PersonSighting = {
   id: number;
@@ -64,6 +68,8 @@ type PersonSighting = {
   seen_at_utc: string;
   display_time: string;
   snapshot_url: string | null;
+  matched_by: MatchedBy | null;
+  display_name: string | null;
 };
 
 type PersonSightings = {
@@ -71,6 +77,27 @@ type PersonSightings = {
   total_sightings: number;
   sightings: PersonSighting[];
 };
+
+// "John (P-001)" for an enrolled person, else "Person #P-001"
+function personLabel(personId: string, displayName: string | null): string {
+  return displayName ? `${displayName} (${personId})` : `Person #${personId}`;
+}
+
+// the person a face_recognized log was linked to, once the engine knows them
+function recognizedPerson(log: LogEntry): string | undefined {
+  // widened, as LogCategory in lib/analytics does not list face_recognized
+  const category: string = log.category;
+  if (category !== "face_recognized") {
+    return undefined;
+  }
+  try {
+    const metadata: unknown = JSON.parse(log.metadata_json);
+    const personId = (metadata as { person_id?: unknown } | null)?.person_id;
+    return typeof personId === "string" ? personId : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function ViewSightingsCue() {
   return (
@@ -81,7 +108,8 @@ function ViewSightingsCue() {
 }
 
 // loads from the analytics-engine, and again whenever it sends an alert
-function useAnalytics<T>(url: string, options?: SWRConfiguration) {
+// a null url loads nothing
+function useAnalytics<T>(url: string | null, options?: SWRConfiguration) {
   const result = useSWR<T>(url, analyticsFetcher, {
     refreshInterval: FALLBACK_REFRESH_MS,
     ...options,
@@ -287,13 +315,15 @@ function EventLogs({
         <tbody>
           {data.logs.map((log) => {
             const again = seenAgain(log);
+            // a seen again or a face recognized log opens that person's history
+            const personId = again?.person_id ?? recognizedPerson(log);
             return (
               <ClickableRow
                 key={log.id}
                 onOpen={() =>
-                  again ? onOpenPerson(again.person_id) : onOpen(logDetail(log))
+                  personId ? onOpenPerson(personId) : onOpen(logDetail(log))
                 }
-                className={cn(again && "bg-selected/10")}
+                className={cn(personId && "bg-selected/10")}
               >
                 <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
                   {formatTimestamp(log.started_at_utc)}
@@ -304,7 +334,7 @@ function EventLogs({
                 <td className="px-3 py-2 text-primary">
                   {again && <SeenAgainBadge />}
                   {log.message}
-                  {again && (
+                  {personId && (
                     <div className="mt-1">
                       <ViewSightingsCue />
                     </div>
@@ -621,11 +651,60 @@ function SightingBadge({ children }: { children: React.ReactNode }) {
   );
 }
 
+function MatchedByBadge({ matchedBy }: { matchedBy: MatchedBy | null }) {
+  // older sightings were stored before the way they were linked was kept
+  if (matchedBy === null) {
+    return null;
+  }
+  const badge = {
+    face: {
+      label: "Face",
+      hint: "Linked by face recognition",
+      className: "bg-emerald-600 text-white",
+    },
+    reid: {
+      label: "Re-ID",
+      hint: "Linked by body Re-ID, as no clear face was available",
+      className: "border border-selected text-selected",
+    },
+    new: {
+      label: "First",
+      hint: "The sighting that created this person",
+      className: "bg-secondary text-muted-foreground",
+    },
+  }[matchedBy];
+
+  return (
+    <span
+      title={badge.hint}
+      className={cn(
+        "inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold",
+        badge.className,
+      )}
+    >
+      {badge.label}
+    </span>
+  );
+}
+
+// where a sighting is relative to the one before it
+function cameraHint(
+  sighting: PersonSighting,
+  earlier: PersonSighting | undefined,
+): string | undefined {
+  if (!earlier) {
+    return undefined;
+  }
+  return earlier.camera === sighting.camera
+    ? `Same camera as before (${earlier.camera})`
+    : `Moved from ${earlier.camera}`;
+}
+
 // every sighting of the person in the close-up viewer, opened at one of them
 function sightingDetail(history: PersonSightings, index: number): Detail {
   const { sightings } = history;
   return {
-    title: `Person #${history.person_id}`,
+    title: personLabel(history.person_id, sightings[0]?.display_name ?? null),
     description: `Sighting ${index + 1} of ${sightings.length}, newest first`,
     images: sightings.map((sighting) => ({
       caption: `${sighting.camera}, ${sighting.display_time}`,
@@ -639,49 +718,42 @@ function sightingDetail(history: PersonSightings, index: number): Detail {
   };
 }
 
+// the sightings come newest first, so the one after a sighting is the one before
 function SightingHistoryList({
-  personId,
+  history,
   onOpen,
 }: {
-  personId: string;
+  history: PersonSightings;
   onOpen: OpenDetail;
 }) {
-  const { data, error } = useAnalytics<PersonSightings>(
-    analyticsApiUrl(`persons/${encodeURIComponent(personId)}/sightings`),
+  const { sightings } = history;
+  const last = sightings.length - 1;
+  const label = personLabel(
+    history.person_id,
+    sightings[0]?.display_name ?? null,
   );
 
-  if (error) {
-    return <Message>No sightings found for Person #{personId}.</Message>;
-  }
-  if (!data) {
-    return <Message>Loading…</Message>;
-  }
-
-  const last = data.sightings.length - 1;
-
   return (
-    <>
-      <p className="mb-3 text-sm text-muted-foreground">
-        Seen {data.total_sightings}{" "}
-        {data.total_sightings === 1 ? "time" : "times"}, newest first.
-      </p>
-      <ol className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto pr-1">
-        {data.sightings.map((sighting, index) => (
+    <ol className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto pr-1">
+      {sightings.map((sighting, index) => {
+        const hint = cameraHint(sighting, sightings[index + 1]);
+        return (
           <li key={sighting.id}>
             <button
               type="button"
               title="Click to view the picture larger"
-              onClick={() => onOpen(sightingDetail(data, index))}
+              onClick={() => onOpen(sightingDetail(history, index))}
               className="flex w-full cursor-zoom-in items-center gap-3 rounded-md border border-secondary-highlight p-2 text-left hover:border-selected hover:bg-secondary focus-visible:border-selected focus-visible:outline-none"
             >
               <Thumbnail
                 path={sighting.snapshot_url}
-                alt={`Person #${personId} at ${sighting.camera}`}
+                alt={`${label} at ${sighting.camera}`}
                 className="h-16"
               />
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <CameraBadge camera={sighting.camera} />
+                  <MatchedByBadge matchedBy={sighting.matched_by} />
                   {index === 0 && <SightingBadge>Latest</SightingBadge>}
                   {index === last && (
                     <SightingBadge>First sighting</SightingBadge>
@@ -690,15 +762,18 @@ function SightingHistoryList({
                 <div className="text-sm text-primary">
                   {sighting.display_time}
                 </div>
+                {hint && (
+                  <div className="text-xs text-muted-foreground">{hint}</div>
+                )}
               </div>
               <span className="shrink-0 whitespace-nowrap text-xs font-medium text-selected">
                 View larger →
               </span>
             </button>
           </li>
-        ))}
-      </ol>
-    </>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -711,6 +786,14 @@ function PersonSightingHistory({
   onOpen: OpenDetail;
   onClose: () => void;
 }) {
+  // loaded here, not in the list, so the header can show the name and count
+  const { data, error } = useAnalytics<PersonSightings>(
+    personId !== undefined
+      ? analyticsApiUrl(`persons/${encodeURIComponent(personId)}/sightings`)
+      : null,
+  );
+  const cameras = data ? new Set(data.sightings.map((s) => s.camera)).size : 0;
+
   return (
     <Dialog
       open={personId !== undefined}
@@ -718,13 +801,27 @@ function PersonSightingHistory({
     >
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Person #{personId} · Sighting History</DialogTitle>
+          <DialogTitle>
+            {personId !== undefined &&
+              personLabel(personId, data?.sightings[0]?.display_name ?? null)}
+            {" · Sighting History"}
+          </DialogTitle>
           <DialogDescription>
-            Every time this person was seen, on any camera.
+            {data
+              ? `Seen ${data.total_sightings} ${
+                  data.total_sightings === 1 ? "time" : "times"
+                } across ${cameras} ${
+                  cameras === 1 ? "camera" : "cameras"
+                }, newest first.`
+              : "Every time this person was seen, on any camera."}
           </DialogDescription>
         </DialogHeader>
-        {personId !== undefined && (
-          <SightingHistoryList personId={personId} onOpen={onOpen} />
+        {error ? (
+          <Message>No sightings found for Person #{personId}.</Message>
+        ) : !data ? (
+          <Message>Loading…</Message>
+        ) : (
+          <SightingHistoryList history={data} onOpen={onOpen} />
         )}
       </DialogContent>
     </Dialog>
