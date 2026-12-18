@@ -561,7 +561,7 @@ def test_a_stranger_in_view_waits_for_the_event_to_end(client):
     assert entry["message"].startswith("Person detected at cam2 from ")
 
 
-def test_no_alert_for_a_new_person_or_the_same_camera(client):
+def test_no_alert_for_a_new_person_but_one_for_a_return_to_the_same_camera(client):
     service = client.app.state.service
     start = datetime(2026, 12, 9, 4, 44, 2, tzinfo=UTC).timestamp()
 
@@ -575,8 +575,13 @@ def test_no_alert_for_a_new_person_or_the_same_camera(client):
         service.ingest(end_message("d1", "cam3", start + 40, label="dog"))
         messages = [websocket.receive_json() for _ in range(4)]
 
-    assert [m["type"] for m in messages] == ["log"] * 4
+    assert [m["type"] for m in messages] == ["log", "log", "cross_camera", "log"]
     assert [m["entry"]["event_id"] for m in messages] == ["p1", "p3", "p4", "d1"]
+    again = messages[2]
+    assert again["person_id"] == "P-001"
+    assert again["previous_camera"] == again["camera"] == "cam1"
+    assert again["total_sightings"] == 2
+    # one camera only, so it is no journey
     assert client.get("/api/analytics/journeys").json() == {"journeys": []}
 
 
@@ -885,6 +890,8 @@ def test_each_sighting_has_a_local_display_time_and_a_snapshot(client):
         "seen_at_utc",
         "display_time",
         "snapshot_url",
+        "matched_by",
+        "display_name",
     }
     # 04:44:02Z is 10:14:02 in Kolkata
     assert sightings[-1]["display_time"] == "10:14:02 on 09 Dec 2026"
