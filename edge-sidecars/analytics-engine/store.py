@@ -2,6 +2,7 @@
 
 import sqlite3
 import threading
+from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Any
 
@@ -96,6 +97,12 @@ COLUMNS = (
 UPDATABLE_COLUMNS = frozenset({"category", "message", "ended_at_utc", "metadata_json"})
 
 LogRow = dict[str, Any]
+
+
+def display_time(utc_timestamp: str, tz: tzinfo | None = None) -> str:
+    """An ISO-8601 UTC timestamp as "14:32:10 on 17 Dec 2026" in tz."""
+    moment = datetime.fromisoformat(utc_timestamp.replace("Z", "+00:00"))
+    return moment.astimezone(tz).strftime("%H:%M:%S on %d %b %Y")
 
 
 class LogStore:
@@ -386,6 +393,33 @@ class LogStore:
                 (person_id,),
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def get_person_sightings(
+        self, person_id: str, tz: tzinfo | None = None
+    ) -> list[LogRow]:
+        """All sightings of a person, newest first, without embeddings.
+
+        Each has display_time, the moment in tz (the local zone when None),
+        such as "14:32:10 on 17 Dec 2026".
+        """
+        with self._lock:
+            rows = self._db.execute(
+                f"SELECT {', '.join(SIGHTING_COLUMNS)} FROM person_sightings "
+                "WHERE person_id = ? ORDER BY seen_at_utc DESC, id DESC",
+                (person_id,),
+            ).fetchall()
+        return [
+            {
+                "id": row["id"],
+                "person_id": row["person_id"],
+                "camera": row["camera"],
+                "event_id": row["event_id"],
+                "seen_at_utc": row["seen_at_utc"],
+                "display_time": display_time(row["seen_at_utc"], tz),
+                "snapshot_url": row["snapshot_url"],
+            }
+            for row in rows
+        ]
 
     def journeys(
         self, *, limit: int = 50, active_since_utc: str | None = None

@@ -836,3 +836,109 @@ def test_the_app_passes_the_box_on_and_records_when_a_person_was_last_seen(store
     assert seen == [{"box": [1, 2, 3, 4], "frame_time": start + 3}]
     sighting = store.person_sightings("P-001")[0]
     assert sighting["ended_at_utc"] == utc(2026, 12, 9, 4, 44, 17)
+
+
+# the sighting history of one person
+
+
+def ingest_three_sightings(client):
+    """One person on cam1, then cam2, then cam1 again."""
+    service = client.app.state.service
+    service.tz = IST
+    start = datetime(2026, 12, 9, 4, 44, 2, tzinfo=UTC).timestamp()
+    service.ingest(end_message("p1", "cam1", start))
+    service.ingest(end_message("p2", "cam2", start + 76))
+    service.ingest(end_message("p4", "cam1", start + 200))
+
+
+def test_person_sightings_come_newest_first_with_the_first_one_last(client):
+    ingest_three_sightings(client)
+
+    response = client.get("/api/analytics/persons/P-001/sightings")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["person_id"] == "P-001"
+    assert body["total_sightings"] == 3
+    sightings = body["sightings"]
+    assert len(sightings) == 3
+    # latest at index 0, the very first sighting at index -1
+    assert [s["event_id"] for s in sightings] == ["p4", "p2", "p1"]
+    times = [s["seen_at_utc"] for s in sightings]
+    assert times == sorted(times, reverse=True)
+    assert times[0] == utc(2026, 12, 9, 4, 47, 22)
+    assert times[-1] == utc(2026, 12, 9, 4, 44, 2)
+    assert [s["camera"] for s in sightings] == ["cam1", "cam2", "cam1"]
+    assert {s["person_id"] for s in sightings} == {"P-001"}
+
+
+def test_each_sighting_has_a_local_display_time_and_a_snapshot(client):
+    ingest_three_sightings(client)
+
+    sightings = client.get("/api/analytics/persons/P-001/sightings").json()["sightings"]
+
+    assert set(sightings[0]) == {
+        "id",
+        "person_id",
+        "camera",
+        "event_id",
+        "seen_at_utc",
+        "display_time",
+        "snapshot_url",
+    }
+    # 04:44:02Z is 10:14:02 in Kolkata
+    assert sightings[-1]["display_time"] == "10:14:02 on 09 Dec 2026"
+    assert sightings[0]["display_time"] == "10:17:22 on 09 Dec 2026"
+    assert sightings[1]["snapshot_url"] == "/api/events/p2/snapshot.jpg"
+
+
+def test_sightings_are_ordered_by_time_not_by_when_they_were_stored(store):
+    for event_id, minute in (("late", 9), ("early", 1), ("middle", 5)):
+        store.add_sighting(
+            person_id="P-001",
+            camera="cam1",
+            event_id=event_id,
+            seen_at_utc=utc(2026, 12, 9, 4, minute, 0),
+            embedding_blob=b"x",
+        )
+
+    sightings = store.get_person_sightings("P-001", IST)
+
+    assert [s["event_id"] for s in sightings] == ["late", "middle", "early"]
+
+
+def test_sightings_at_the_same_second_keep_their_order_by_id(store):
+    for event_id in ("e1", "e2", "e3"):
+        store.add_sighting(
+            person_id="P-001",
+            camera="cam1",
+            event_id=event_id,
+            seen_at_utc=utc(2026, 12, 9, 4, 0, 0),
+            embedding_blob=b"x",
+        )
+
+    sightings = store.get_person_sightings("P-001", IST)
+
+    assert [s["event_id"] for s in sightings] == ["e3", "e2", "e1"]
+
+
+def test_an_unknown_person_has_no_sightings_and_is_a_404(client):
+    ingest_three_sightings(client)
+
+    response = client.get("/api/analytics/persons/P-999/sightings")
+
+    assert response.status_code == 404
+    assert client.app.state.service.store.get_person_sightings("P-999") == []
+
+
+def test_a_seen_again_log_names_the_person_to_look_up(client):
+    ingest_three_sightings(client)
+
+    logs = client.get("/api/analytics/logs", params={"category": "cross_camera"})
+
+    entries = logs.json()["logs"]
+    assert entries
+    for entry in entries:
+        person_id = json.loads(entry["metadata_json"])["person_id"]
+        found = client.get(f"/api/analytics/persons/{person_id}/sightings")
+        assert found.status_code == 200
