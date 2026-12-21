@@ -1,0 +1,23 @@
+# GPU worker with the model files baked in: a Pod serves as soon as it starts,
+# with nothing to upload. A thin layer on the worker image, so it needs no pip.
+# Build with the models folder as a named context:
+#   docker build -f gpu-worker/Dockerfile.baked --build-context models=<repo>/models \
+#     -t <registry>/highonswift-gpu-worker:l4-baked .
+# Anyone who can pull this image can read these model files.
+ARG BASE=ghcr.io/pandidharan-highonswift/highonswift-gpu-worker:l4
+FROM ${BASE}
+
+# outside /workspace, so a volume mounted there cannot hide the models
+COPY --from=models \
+    yolox_s.onnx \
+    osnet_ain_x1_0.onnx \
+    face_detection_yunet_2023mar.onnx \
+    face_recognition_sface_2021dec.onnx \
+    plate_detector.onnx \
+    cct_xs_v2_global.onnx \
+    cct_xs_v2_global_plate_config.yaml \
+    /opt/models/
+
+# the worker defaults to osnet_x0_25, which is not baked in
+ENV MODELS_DIR=/opt/models \
+    REID_MODEL_FILE=osnet_ain_x1_0.onnx
