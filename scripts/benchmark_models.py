@@ -379,6 +379,10 @@ def pad_plate_crop(models_mod: Any, image: np.ndarray, box: tuple[float, ...]) -
     return image[top:bottom, left:right]
 
 
+# RunPod's proxy answers 403 to urllib's default "Python-urllib" agent
+USER_AGENT = "highonswift-benchmark/1.0"
+
+
 class RemoteBackend:
     remote = True
     plate_split = False
@@ -401,7 +405,7 @@ class RemoteBackend:
                 f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
             )
         parts.append(f"--{boundary}--\r\n".encode())
-        headers = {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+        headers = {"Content-Type": f"multipart/form-data; boundary={boundary}", "User-Agent": USER_AGENT}
         if self.api_key:
             headers["X-API-Key"] = self.api_key
         request = urllib.request.Request(
@@ -414,7 +418,9 @@ class RemoteBackend:
         return payload
 
     def health(self) -> dict[str, Any]:
-        headers = {"X-API-Key": self.api_key} if self.api_key else {}
+        headers = {"User-Agent": USER_AGENT}
+        if self.api_key:
+            headers["X-API-Key"] = self.api_key
         request = urllib.request.Request(f"{self.url}/health", headers=headers)
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.loads(response.read())
@@ -669,9 +675,33 @@ def benchmark_remote_models(backend: RemoteBackend, media: dict[str, Any], pools
             provider = f"{provider} + {rec}"
         if server:
             extra = f"; server-side compute {statistics.fmean(server):.1f} ms mean, the rest is JPEG encode, upload, the worker's JPEG decode and the network"
+            if stats:
+                stats["server_mean_ms"] = round(statistics.fmean(server), 2)
         rows.append(row(f"{label} (remote)", device_of(provider), provider, stats,
                         f"HTTP round trip from this machine, JPEG upload included{extra}"))
     return rows
+
+
+def measure_rtt(backend: RemoteBackend, count: int = 20) -> dict[str, Any]:
+    """Round trip of a tiny GET /health: the network and proxy cost with no inference and no upload."""
+    times = []
+    for _ in range(count):
+        started = time.perf_counter()
+        backend.health()
+        times.append((time.perf_counter() - started) * 1000)
+    times.sort()
+    return {"n": count, "min": round(times[0], 1), "median": round(statistics.median(times), 1),
+            "p95": round(times[max(0, int(0.95 * count) - 1)], 1), "note": f"{count} GET /health calls made by the script before the timed runs"}
+
+
+def server_ms_of(entry: dict[str, Any] | None) -> float | None:
+    """Server-side compute of a remote row: stored by newer runs, else read from its note."""
+    if not entry or not entry["stats"]:
+        return None
+    if "server_mean_ms" in entry["stats"]:
+        return entry["stats"]["server_mean_ms"]
+    found = re.search(r"server-side compute ([\d.]+) ms", entry["notes"])
+    return float(found.group(1)) if found else None
 
 
 # --------------------------------------------------------------------------
@@ -954,6 +984,30 @@ def summary_means(result: dict[str, Any]) -> dict[str, tuple[float | None, float
     return out
 
 
+LAPTOP_DOCKER = (
+    "docker run --rm --gpus all --entrypoint bash -v \"${PWD}:/workspace/frigate:ro\" -v \"${PWD}\\project-docs:/out\" "
+    "-w /workspace/frigate -e PYTHONPATH=/tmp/sp -e PYTHONDONTWRITEBYTECODE=1 highonswift-gpu-worker:latest "
+    "-c \"pip install -q --no-deps --target /tmp/sp 'scipy>=1.11,<1.14' && python3 scripts/benchmark_models.py "
+    "--report /out/Performance_Benchmark_Laptop.md --json-out /out/Performance_Benchmark_Laptop.json\""
+)
+REMOTE_DOCKER = (
+    "# needs $env:INFERENCE_API_KEY (the Pod's key); it is passed by name, so it is not in the command line\n"
+    "docker run --rm --entrypoint bash -e INFERENCE_API_KEY -e PYTHONPATH=/tmp/sp -e PYTHONDONTWRITEBYTECODE=1 "
+    "-e BENCH_REMOTE_GPU=\"NVIDIA L4 24 GB\" -v \"${PWD}:/workspace/frigate:ro\" -v \"${PWD}\\project-docs:/out\" "
+    "-w /workspace/frigate highonswift-gpu-worker:latest "
+    "-c \"pip install -q --no-deps --target /tmp/sp 'scipy>=1.11,<1.14' && python3 scripts/benchmark_models.py "
+    "--remote-url https://<pod-id>-8000.proxy.runpod.net --report /out/Performance_Benchmark_RunPod.md "
+    "--json-out /out/Performance_Benchmark_RunPod.json --compare-json /out/Performance_Benchmark_Laptop.json\""
+)
+
+
+def reproduce_text(result: dict[str, Any]) -> str:
+    """Commands that redo this run; both run in the worker image, whose NumPy and OpenCV the laptop run used."""
+    if result["remote_url"]:
+        return ("# against the RunPod worker, compared with the laptop run (the Pod must be running the l4-baked image)\n" + REMOTE_DOCKER)
+    return "# local, in the GPU-worker image (CUDA and CPU). Pins scipy so the image's NumPy stays\n" + LAPTOP_DOCKER
+
+
 def build_report(result: dict[str, Any], other: dict[str, Any] | None) -> str:
     env, args = result["env"], result["args"]
     gpu = env["gpu"]
@@ -966,7 +1020,10 @@ def build_report(result: dict[str, Any], other: dict[str, Any] | None) -> str:
         ("OS", env["os"]),
         ("CPU", f"{env['cpu']} ({env['cores']} logical cores visible)"),
         ("RAM", env["ram"]),
-        ("GPU", f"{gpu['name']}, {gpu['vram_mb']} MiB VRAM, driver {gpu['driver']}" if gpu["vram_mb"] else gpu["name"]),
+        *([("GPU (client)", "none used: this machine only sends requests"),
+           ("GPU (worker)", result.get("remote_gpu") or os.environ.get("BENCH_REMOTE_GPU") or "not reported by the worker")]
+          if result["remote_url"] else
+          [("GPU", f"{gpu['name']}, {gpu['vram_mb']} MiB VRAM, driver {gpu['driver']}" if gpu["vram_mb"] else gpu["name"])]),
         ("Python", env["python"]),
         ("onnxruntime", env["onnxruntime"]),
         ("ONNX providers available", ", ".join(env["providers"])),
@@ -1017,10 +1074,31 @@ def build_report(result: dict[str, Any], other: dict[str, Any] | None) -> str:
         found = values.get(label, (None, None))[index]
         return "TBD" if found is None else f"{found:.1f} ms"
 
-    L += ["Mean ms per call, batch 1. The RunPod L4 column stays `TBD` until the script has run against the worker "
-          "(`--remote-url`) and one run's `--json-out` is given to the other's `--compare-json`. "
-          "Remote numbers include JPEG upload and network time.", ""]
-    L += ["| Model / pipeline | Laptop GPU (CUDA) | Laptop CPU | RunPod L4 |", "|---|---|---|---|"]
+    if not remote:
+        L += ["Mean ms per call, batch 1. The RunPod L4 columns stay `TBD` until the script has run against the worker "
+              "(`--remote-url`) and one run's `--json-out` is given to the other's `--compare-json`.", ""]
+    else:
+        L += ["Mean ms per call, batch 1, the same frames and crops on both sides.", ""]
+    if remote:
+        remote_rows = remote["models"].get("remote", [])
+        server = {  # label -> server-side compute of that call, from the worker's own latency_ms
+            "YOLOX-s detect (640x640)": server_ms_of(find_row(remote_rows, "YOLOX-s")),
+            "Person Re-ID (active OSNet)": server_ms_of(find_row(remote_rows, "Person Re-ID")),
+            "Face detection (YuNet)": server_ms_of(find_row(remote_rows, "Face Detection")),
+            "Plate detection + OCR": server_ms_of(find_row(remote_rows, "Plate Detection")),
+        }
+        # an E2E pass makes these calls in turn, so its compute is the sum of theirs
+        parts = {"Person E2E": ("YOLOX-s detect (640x640)", "Face detection (YuNet)", "Person Re-ID (active OSNet)"),
+                 "Vehicle ANPR E2E": ("YOLOX-s detect (640x640)", "Plate detection + OCR")}
+        for label, names in parts.items():
+            values = [server.get(n) for n in names]
+            server[label] = sum(values) if all(v is not None for v in values) else None
+        L += ["Both RunPod columns come from the same calls. **Compute** is the time the L4 spent on the inference itself "
+              "(the worker's own `latency_ms`, comparable with the laptop GPU column). **Round trip** is what the client saw: "
+              "JPEG encode, upload over this machine's internet link, the RunPod proxy, the worker's JPEG decode, inference and the reply.", ""]
+        L += ["| Model / pipeline | Laptop GPU (CUDA) | Laptop CPU | RunPod L4 compute (`server_ms`) | RunPod L4 round trip |", "|---|---|---|---|---|"]
+    else:
+        L += ["| Model / pipeline | Laptop GPU (CUDA) | Laptop CPU | RunPod L4 |", "|---|---|---|---|"]
     for label in [*(name for name, _ in COMPARED), "ByteTrack update", "Person E2E", "Vehicle ANPR E2E"]:
         name = f"**{label}**" if label.endswith("E2E") else label
         remote_cell = cell(remote_m, label, 0)
@@ -1028,11 +1106,39 @@ def build_report(result: dict[str, Any], other: dict[str, Any] | None) -> str:
             remote_cell = "in the YuNet row"
         elif label.startswith("Face detection") and remote_cell != "TBD":
             remote_cell += " (YuNet + SFace)"
-        L += [f"| {name} | {cell(laptop_m, label, 0)} | {cell(laptop_m, label, 1)} | {remote_cell} |"]
+        if remote:
+            compute = server.get(label)
+            if label == "ByteTrack update":
+                compute_cell, remote_cell = "n/a (runs on the client)", remote_cell
+            elif label.startswith("Face recognition"):
+                compute_cell = "in the YuNet row"
+            elif compute is None:
+                compute_cell = "TBD"
+            else:
+                compute_cell = f"{compute:.1f} ms" + (" (sum of its calls)" if label.endswith("E2E") else "") + (" (YuNet + SFace)" if label.startswith("Face detection") else "")
+            L += [f"| {name} | {cell(laptop_m, label, 0)} | {cell(laptop_m, label, 1)} | {compute_cell} | {remote_cell} |"]
+        else:
+            L += [f"| {name} | {cell(laptop_m, label, 0)} | {cell(laptop_m, label, 1)} | {remote_cell} |"]
     L += [""]
+    if remote and laptop:
+        pairs = []
+        for label in ("YOLOX-s detect (640x640)", "Person Re-ID (active OSNet)", "Face detection (YuNet)", "Plate detection + OCR"):
+            on_laptop = laptop_m.get(label, (None, None))[0]
+            if label.startswith("Face detection"):  # the worker's call does detection and recognition
+                sface = laptop_m.get("Face recognition (SFace)", (None, None))[0]
+                on_laptop = on_laptop + sface if on_laptop is not None and sface is not None else None
+            if on_laptop and server.get(label):
+                pairs.append(f"{label.replace(' (YuNet)', ' + recognition')} {on_laptop / server[label]:.1f}x ({server[label]:.1f} vs {on_laptop:.1f} ms)")
+        if pairs:
+            L += ["L4 compute against the laptop GPU (same code, batch 1; above 1x means the L4 was faster): " + "; ".join(pairs) + ". "
+                  "The E2E rows are not ratioed: the laptop E2E includes in-process JPEG, tracking and matcher work that the compute sum leaves out.", ""]
+    rtt = remote.get("network_rtt_ms") if remote else None
+    if rtt:
+        L += [f"Bare network cost with no inference and no upload (tiny `GET /health`): min {rtt['min']:.0f} ms, median {rtt['median']:.0f} ms, "
+              f"p95 {rtt['p95']:.0f} ms over {rtt['n']} calls ({rtt['note']}). This machine to the RunPod proxy, so it depends on where the client is.", ""]
 
     L += ["## 5. Key Observations", ""] + observations(result) + [""]
-    L += ["## 6. Reproduce", "", "```powershell", result["reproduce"], "```", ""]
+    L += ["## 6. Reproduce", "", "```powershell", reproduce_text(result), "```", ""]
     return "\n".join(L)
 
 
@@ -1050,6 +1156,18 @@ def observations(result: dict[str, Any]) -> list[str]:
                 out.append(f"- **Fell back to CPU although CUDA was requested:** " + "; ".join(sorted({r['model'].strip().split(' (')[0] + ' = ' + r['provider'] for r in cpu_rows})) + ".")
             elif gpu_rows:
                 out.append("- **No fallback:** every model session in the CUDA run reported a CUDA provider, none dropped to CPU.")
+    if "remote" in models:
+        split = [(r["model"].replace(" (remote)", ""), server_ms_of(r), r["stats"]["mean_ms"]) for r in models["remote"] if r["stats"]]
+        split = [s for s in split if s[1] is not None]
+        if split:
+            out.append("- **The round trip is mostly network, not GPU:** " + "; ".join(
+                f"{name} {compute:.1f} ms of compute inside a {total:.0f} ms round trip ({100 * compute / total:.0f}%)" for name, compute, total in split) + ".")
+        rtt = result.get("network_rtt_ms")
+        if rtt:
+            out.append(f"- **Network floor:** an empty `GET /health` already takes {rtt['median']:.0f} ms (median, p95 {rtt['p95']:.0f} ms) from this machine to the RunPod proxy, "
+                       "before any image is sent. The rest of each round trip is most likely the JPEG upload over this machine's uplink (not measured separately). "
+                       "Judge the L4 by the compute column; the round trip says how this client's internet link and the proxy behave, "
+                       "and an edge box in a better-connected site would see a different number.")
     if "auto" in models and "cpu" in models:
         speedups = []
         for a in models["auto"]:
@@ -1149,6 +1267,8 @@ def main() -> int:
         if args.remote_url:
             backend = RemoteBackend(args.remote_url, args.api_key)
             pools = build_pools(backend, media, None)
+            result["network_rtt_ms"] = measure_rtt(backend)
+            result["remote_gpu"] = os.environ.get("BENCH_REMOTE_GPU", "")
             result["models"]["remote"] = benchmark_remote_models(backend, media, pools, args)
             models_mod = __import__("models")  # for constants only; no weights are loaded
             result["bytetrack"] = benchmark_bytetrack(bytetrack, media, pools, args)

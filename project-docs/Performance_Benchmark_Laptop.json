@@ -1,0 +1,515 @@
+{
+  "env": {
+    "os": "Windows 11 Home Single Language 10.0.26300 (benchmarked in a Linux container)",
+    "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+    "cores": 12,
+    "ram": "15.2 GB",
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "vram_mb": "4096",
+      "driver": "596.08",
+      "used_mb": "171"
+    },
+    "python": "3.11.18",
+    "onnxruntime": "1.26.0",
+    "providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "opencv": "4.11.0",
+    "opencv_cuda_devices": 0,
+    "numpy": "1.26.4",
+    "branch": "chore/local-performance-benchmark",
+    "commit": "f4dc3cabf",
+    "started_utc": "2026-12-21T07:18:52Z"
+  },
+  "args": {
+    "warmup": 10,
+    "iterations": 50
+  },
+  "remote_url": null,
+  "reid_file": "osnet_ain_x1_0.onnx",
+  "media": {
+    "synthetic": false,
+    "person_source": "cam1_person.mp4 (720x576)",
+    "vehicle_source": "cam3_vehicle_anpr.mp4 (1280x720)"
+  },
+  "models": {
+    "auto": [
+      {
+        "model": "YOLOX-s Object Detection (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 15.041739700006929,
+          "p50_ms": 14.3009010000128,
+          "p95_ms": 19.045284800012034,
+          "fps": 66.48167166458407,
+          "n": 50
+        },
+        "notes": "input 640x640, source frames 720x576; resize + decode + NMS included (yolox_s.onnx, 34.20 MB)"
+      },
+      {
+        "model": "Person Re-ID osnet_ain_x1_0 (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 10.506037479997303,
+          "p50_ms": 10.587760500015975,
+          "p95_ms": 13.701346050027041,
+          "fps": 95.18336498455521,
+          "n": 50
+        },
+        "notes": "128x256 RGB crop, preprocessing included; the ACTIVE Re-ID model (osnet_ain_x1_0.onnx, 8.34 MB)"
+      },
+      {
+        "model": "Face Detection YuNet (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 5.68173867999576,
+          "p50_ms": 5.622641000002204,
+          "p95_ms": 6.144433100041623,
+          "fps": 176.00246268290996,
+          "n": 50
+        },
+        "notes": "head area (top 35%) of 51 real person crops (face_detection_yunet_2023mar.onnx, 0.22 MB)"
+      },
+      {
+        "model": "Face Recognition SFace (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 1.984550219999619,
+          "p50_ms": 1.919234499951017,
+          "p95_ms": 2.3082900999838785,
+          "fps": 503.89251424445786,
+          "n": 50
+        },
+        "notes": "align (Umeyama) + 112x112 embedding on 1 real detected face (few faces in the test video) (face_recognition_sface_2021dec.onnx, 36.90 MB)"
+      },
+      {
+        "model": "Plate Detection + OCR (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider + CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 24.54161412000758,
+          "p50_ms": 20.69302800003925,
+          "p95_ms": 45.93338855002001,
+          "fps": 40.74711610695357,
+          "n": 50
+        },
+        "notes": "recognize() incl. normalize_plate; valid plate in 18/284 vehicle crops (plate_detector.onnx + cct_xs_v2_global.onnx, 10.60 MB)"
+      },
+      {
+        "model": "  Plate Detector (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 17.262356939995698,
+          "p50_ms": 15.989056499961407,
+          "p95_ms": 26.739420200044602,
+          "fps": 57.929517010685174,
+          "n": 50
+        },
+        "notes": "384x384 resize + inference + box decode (plate_detector.onnx, 7.41 MB)"
+      },
+      {
+        "model": "  fast-plate-ocr (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 4.942251280001528,
+          "p50_ms": 4.705297000043629,
+          "p95_ms": 6.755510850024393,
+          "fps": 202.33693985703025,
+          "n": 50
+        },
+        "notes": "cct-xs-v2-global-model on the best detector box of 284 real vehicle crops, any score (cct_xs_v2_global.onnx, 3.19 MB)"
+      },
+      {
+        "model": "  Re-ID alternative osnet_x0_25 (CUDA)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 13.172399700013102,
+          "p50_ms": 12.857677999988937,
+          "p95_ms": 16.441878099971063,
+          "fps": 75.91631158892068,
+          "n": 50
+        },
+        "notes": "not the active model (osnet_x0_25.onnx, 0.87 MB)"
+      }
+    ],
+    "cpu": [
+      {
+        "model": "YOLOX-s Object Detection (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 71.4013541200029,
+          "p50_ms": 64.94680200000857,
+          "p95_ms": 100.16620300004314,
+          "fps": 14.005336625959767,
+          "n": 50
+        },
+        "notes": "input 640x640, source frames 720x576; resize + decode + NMS included (yolox_s.onnx, 34.20 MB)"
+      },
+      {
+        "model": "Person Re-ID osnet_ain_x1_0 (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 11.963299519991324,
+          "p50_ms": 10.88117449995707,
+          "p95_ms": 16.7381751499704,
+          "fps": 83.58897963968433,
+          "n": 50
+        },
+        "notes": "128x256 RGB crop, preprocessing included; the ACTIVE Re-ID model (osnet_ain_x1_0.onnx, 8.34 MB)"
+      },
+      {
+        "model": "Face Detection YuNet (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 5.422902219997923,
+          "p50_ms": 5.28249999996433,
+          "p95_ms": 7.085944050027137,
+          "fps": 184.40310362084733,
+          "n": 50
+        },
+        "notes": "head area (top 35%) of 51 real person crops (face_detection_yunet_2023mar.onnx, 0.22 MB)"
+      },
+      {
+        "model": "Face Recognition SFace (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 7.830367940011911,
+          "p50_ms": 7.309562500040556,
+          "p95_ms": 10.590063050034358,
+          "fps": 127.70791968665509,
+          "n": 50
+        },
+        "notes": "align (Umeyama) + 112x112 embedding on 1 real detected face (few faces in the test video) (face_recognition_sface_2021dec.onnx, 36.90 MB)"
+      },
+      {
+        "model": "Plate Detection + OCR (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider + CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 34.99871712001095,
+          "p50_ms": 32.60714250006913,
+          "p95_ms": 47.02088405006748,
+          "fps": 28.572475858786195,
+          "n": 50
+        },
+        "notes": "recognize() incl. normalize_plate; valid plate in 18/284 vehicle crops (plate_detector.onnx + cct_xs_v2_global.onnx, 10.60 MB)"
+      },
+      {
+        "model": "  Plate Detector (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 17.408782079996854,
+          "p50_ms": 17.30297850002671,
+          "p95_ms": 19.84510729997737,
+          "fps": 57.442272262631526,
+          "n": 50
+        },
+        "notes": "384x384 resize + inference + box decode (plate_detector.onnx, 7.41 MB)"
+      },
+      {
+        "model": "  fast-plate-ocr (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 2.214104739996401,
+          "p50_ms": 1.8075085000077706,
+          "p95_ms": 5.014575499995994,
+          "fps": 451.6498167117539,
+          "n": 50
+        },
+        "notes": "cct-xs-v2-global-model on the best detector box of 284 real vehicle crops, any score (cct_xs_v2_global.onnx, 3.19 MB)"
+      },
+      {
+        "model": "  Re-ID alternative osnet_x0_25 (CPU)",
+        "device": "CPU",
+        "provider": "CPUExecutionProvider",
+        "stats": {
+          "mean_ms": 15.57338058000596,
+          "p50_ms": 14.217809499939449,
+          "p95_ms": 21.046889600046367,
+          "fps": 64.21213395913922,
+          "n": 50
+        },
+        "notes": "not the active model (osnet_x0_25.onnx, 0.87 MB)"
+      }
+    ]
+  },
+  "pipelines": {
+    "auto": {
+      "seeded_sightings": 300,
+      "person": {
+        "steps": [
+          {
+            "step": "JPEG encode + decode",
+            "mean_ms": 3.25991558000851,
+            "ran": 50
+          },
+          {
+            "step": "YOLOX-s detect",
+            "mean_ms": 16.277097159997993,
+            "ran": 50
+          },
+          {
+            "step": "ByteTrack update",
+            "mean_ms": 0.7985438000036993,
+            "ran": 50
+          },
+          {
+            "step": "Tight crop + JPEG",
+            "mean_ms": 2.5101258599920584,
+            "ran": 50
+          },
+          {
+            "step": "YuNet + SFace face",
+            "mean_ms": 6.796688540009654,
+            "ran": 50
+          },
+          {
+            "step": "OSNet Re-ID embed",
+            "mean_ms": 12.708140520007873,
+            "ran": 50
+          },
+          {
+            "step": "Hybrid matcher + SQLite",
+            "mean_ms": 4.879225559991482,
+            "ran": 50
+          }
+        ],
+        "total": {
+          "mean_ms": 47.22973702001127,
+          "p50_ms": 44.235838499957936,
+          "p95_ms": 65.17610299993065,
+          "fps": 21.17310116667174,
+          "n": 50
+        },
+        "iterations": 50,
+        "skipped": 0
+      },
+      "vehicle": {
+        "steps": [
+          {
+            "step": "JPEG encode + decode",
+            "mean_ms": 9.246030980007163,
+            "ran": 50
+          },
+          {
+            "step": "YOLOX-s detect",
+            "mean_ms": 16.393669379988296,
+            "ran": 50
+          },
+          {
+            "step": "ByteTrack update",
+            "mean_ms": 1.7065108799943118,
+            "ran": 50
+          },
+          {
+            "step": "Vehicle crop + JPEG",
+            "mean_ms": 1.764871700004278,
+            "ran": 50
+          },
+          {
+            "step": "Plate detector",
+            "mean_ms": 19.6115227799919,
+            "ran": 50
+          },
+          {
+            "step": "fast-plate-ocr",
+            "mean_ms": 6.6170154130467695,
+            "ran": 46
+          },
+          {
+            "step": "normalize_plate()",
+            "mean_ms": 0.021110025628354963,
+            "ran": 39
+          }
+        ],
+        "total": {
+          "mean_ms": 54.826725719979095,
+          "p50_ms": 52.32749600003217,
+          "p95_ms": 70.99169894996749,
+          "fps": 18.23927996552958,
+          "n": 50
+        },
+        "iterations": 50,
+        "skipped": 0,
+        "no_plate_box": 4
+      }
+    },
+    "cpu": {
+      "seeded_sightings": 300,
+      "person": {
+        "steps": [
+          {
+            "step": "JPEG encode + decode",
+            "mean_ms": 3.558283280001433,
+            "ran": 50
+          },
+          {
+            "step": "YOLOX-s detect",
+            "mean_ms": 167.4102263399891,
+            "ran": 50
+          },
+          {
+            "step": "ByteTrack update",
+            "mean_ms": 3.202691219994449,
+            "ran": 50
+          },
+          {
+            "step": "Tight crop + JPEG",
+            "mean_ms": 3.1352213800073514,
+            "ran": 50
+          },
+          {
+            "step": "YuNet + SFace face",
+            "mean_ms": 12.340061960005642,
+            "ran": 50
+          },
+          {
+            "step": "OSNet Re-ID embed",
+            "mean_ms": 38.24002330000894,
+            "ran": 50
+          },
+          {
+            "step": "Hybrid matcher + SQLite",
+            "mean_ms": 6.74420057999896,
+            "ran": 50
+          }
+        ],
+        "total": {
+          "mean_ms": 234.63070806000584,
+          "p50_ms": 228.18655600013926,
+          "p95_ms": 275.58191170002715,
+          "fps": 4.26201671668763,
+          "n": 50
+        },
+        "iterations": 50,
+        "skipped": 0
+      },
+      "vehicle": {
+        "steps": [
+          {
+            "step": "JPEG encode + decode",
+            "mean_ms": 11.230159779997848,
+            "ran": 50
+          },
+          {
+            "step": "YOLOX-s detect",
+            "mean_ms": 173.6874563399965,
+            "ran": 50
+          },
+          {
+            "step": "ByteTrack update",
+            "mean_ms": 17.38884924001013,
+            "ran": 50
+          },
+          {
+            "step": "Vehicle crop + JPEG",
+            "mean_ms": 2.4157503600031305,
+            "ran": 50
+          },
+          {
+            "step": "Plate detector",
+            "mean_ms": 34.58554463999917,
+            "ran": 50
+          },
+          {
+            "step": "fast-plate-ocr",
+            "mean_ms": 5.517861326082944,
+            "ran": 46
+          },
+          {
+            "step": "normalize_plate()",
+            "mean_ms": 0.02438415384485546,
+            "ran": 39
+          }
+        ],
+        "total": {
+          "mean_ms": 244.4032124200021,
+          "p50_ms": 244.22838199996022,
+          "p95_ms": 301.46116045007716,
+          "fps": 4.091599247400724,
+          "n": 50
+        },
+        "iterations": 50,
+        "skipped": 0,
+        "no_plate_box": 4
+      }
+    }
+  },
+  "gpu_used_mb_after_load": "519",
+  "bytetrack": {
+    "model": "ByteTrack Update (CPU tracking per frame)",
+    "device": "CPU",
+    "provider": "NumPy/SciPy (CPU)",
+    "stats": {
+      "mean_ms": 0.5713829200067266,
+      "p50_ms": 0.5807745000083742,
+      "p95_ms": 1.0961846000157038,
+      "fps": 1750.1398186495098,
+      "n": 50
+    },
+    "notes": "3.6 detections/frame from real YOLOX output; real byte_tracker.py with frigate.config and the IoU helper stubbed"
+  },
+  "edge": [
+    {
+      "model": "Person Re-ID, edge OSNetEmbedder (JPEG bytes in)",
+      "device": "CPU",
+      "provider": "CPUExecutionProvider (1 intra-op thread)",
+      "stats": {
+        "mean_ms": 21.974192820007374,
+        "p50_ms": 21.911729999999352,
+        "p95_ms": 22.642985800013093,
+        "fps": 45.507928695770154,
+        "n": 50
+      },
+      "notes": "reid.py as the edge runs it: JPEG decode + preprocessing included (osnet_ain_x1_0.onnx)"
+    },
+    {
+      "model": "Face Detection YuNet, edge cv2.FaceDetectorYN",
+      "device": "CPU",
+      "provider": "OpenCV DNN (default backend, CPU target; OpenCV CUDA devices: 0)",
+      "stats": {
+        "mean_ms": 0.9717621199979476,
+        "p50_ms": 0.9909639999818864,
+        "p95_ms": 1.345606800015275,
+        "fps": 1029.0584284167323,
+        "n": 50
+      },
+      "notes": "face_hidden.py as the edge runs it (face_detection_yunet_2023mar.onnx)"
+    },
+    {
+      "model": "Plate Detection + OCR, edge PlateRecognizer",
+      "device": "CPU",
+      "provider": "CPUExecutionProvider (2 threads) + fast-plate-ocr (cpu)",
+      "stats": {
+        "mean_ms": 43.38287559998662,
+        "p50_ms": 44.26735699996698,
+        "p95_ms": 62.195684749951845,
+        "fps": 23.050569750620873,
+        "n": 50
+      },
+      "notes": "anpr.py as the edge runs it, incl. normalize_plate"
+    }
+  ],
+  "pool_sizes": {
+    "persons": 51,
+    "vehicles": 284
+  },
+  "synthetic_parts": [],
+  "reproduce": "# local, in the GPU-worker image (CUDA and CPU). Pins scipy so the image's NumPy stays\ndocker run --rm --gpus all --entrypoint bash -v \"${PWD}:/workspace/frigate:ro\" -v \"${PWD}\\project-docs:/out\" -w /workspace/frigate -e PYTHONPATH=/tmp/sp -e PYTHONDONTWRITEBYTECODE=1 highonswift-gpu-worker:latest -c \"pip install -q --no-deps --target /tmp/sp 'scipy>=1.11,<1.14' && python3 scripts/benchmark_models.py --report /out/Performance_Benchmark_Laptop.md --json-out /out/Performance_Benchmark_Laptop.json\"\n\n# the same frames against a running RunPod worker, compared with the laptop run\npython scripts/benchmark_models.py --remote-url https://<pod>-8000.proxy.runpod.net --api-key $env:INFERENCE_API_KEY --compare-json project-docs/Performance_Benchmark_Laptop.json --report project-docs/Performance_Benchmark_RunPod.md"
+}

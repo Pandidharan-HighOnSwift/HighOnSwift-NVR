@@ -131,18 +131,24 @@ _50 measured iterations._
 
 ## 4. Laptop vs. RunPod L4 Comparison
 
-Mean ms per call, batch 1. The RunPod L4 column stays `TBD` until the script has run against the worker (`--remote-url`) and one run's `--json-out` is given to the other's `--compare-json`. Remote numbers include JPEG upload and network time.
+Mean ms per call, batch 1, the same frames and crops on both sides.
 
-| Model / pipeline | Laptop GPU (CUDA) | Laptop CPU | RunPod L4 |
-|---|---|---|---|
-| YOLOX-s detect (640x640) | 15.0 ms | 71.4 ms | TBD |
-| Person Re-ID (active OSNet) | 10.5 ms | 12.0 ms | TBD |
-| Face detection (YuNet) | 5.7 ms | 5.4 ms | TBD |
-| Face recognition (SFace) | 2.0 ms | 7.8 ms | TBD |
-| Plate detection + OCR | 24.5 ms | 35.0 ms | TBD |
-| ByteTrack update | 0.6 ms | 0.6 ms | TBD |
-| **Person E2E** | 47.2 ms | 234.6 ms | TBD |
-| **Vehicle ANPR E2E** | 54.8 ms | 244.4 ms | TBD |
+Both RunPod columns come from the same calls. **Compute** is the time the L4 spent on the inference itself (the worker's own `latency_ms`, comparable with the laptop GPU column). **Round trip** is what the client saw: JPEG encode, upload over this machine's internet link, the RunPod proxy, the worker's JPEG decode, inference and the reply.
+
+| Model / pipeline | Laptop GPU (CUDA) | Laptop CPU | RunPod L4 compute (`server_ms`) | RunPod L4 round trip |
+|---|---|---|---|---|
+| YOLOX-s detect (640x640) | 15.0 ms | 71.4 ms | 7.6 ms | 591.1 ms |
+| Person Re-ID (active OSNet) | 10.5 ms | 12.0 ms | 7.1 ms | 463.3 ms |
+| Face detection (YuNet) | 5.7 ms | 5.4 ms | 4.2 ms (YuNet + SFace) | 433.1 ms (YuNet + SFace) |
+| Face recognition (SFace) | 2.0 ms | 7.8 ms | in the YuNet row | in the YuNet row |
+| Plate detection + OCR | 24.5 ms | 35.0 ms | 14.7 ms | 445.5 ms |
+| ByteTrack update | 0.6 ms | 0.6 ms | n/a (runs on the client) | 0.5 ms |
+| **Person E2E** | 47.2 ms | 234.6 ms | 18.9 ms (sum of its calls) | 1753.5 ms |
+| **Vehicle ANPR E2E** | 54.8 ms | 244.4 ms | 22.3 ms (sum of its calls) | 1761.5 ms |
+
+L4 compute against the laptop GPU (same code, batch 1; above 1x means the L4 was faster): YOLOX-s detect (640x640) 2.0x (7.6 vs 15.0 ms); Person Re-ID (active OSNet) 1.5x (7.1 vs 10.5 ms); Face detection + recognition 1.8x (4.2 vs 7.7 ms); Plate detection + OCR 1.7x (14.7 vs 24.5 ms). The E2E rows are not ratioed: the laptop E2E includes in-process JPEG, tracking and matcher work that the compute sum leaves out.
+
+Bare network cost with no inference and no upload (tiny `GET /health`): min 286 ms, median 304 ms, p95 450 ms over 30 calls (30 GET /health calls made separately right after the run, because this run's script did not yet include the probe). This machine to the RunPod proxy, so it depends on where the client is.
 
 ## 5. Key Observations
 
@@ -164,7 +170,4 @@ Mean ms per call, batch 1. The RunPod L4 column stays `TBD` until the script has
 ```powershell
 # local, in the GPU-worker image (CUDA and CPU). Pins scipy so the image's NumPy stays
 docker run --rm --gpus all --entrypoint bash -v "${PWD}:/workspace/frigate:ro" -v "${PWD}\project-docs:/out" -w /workspace/frigate -e PYTHONPATH=/tmp/sp -e PYTHONDONTWRITEBYTECODE=1 highonswift-gpu-worker:latest -c "pip install -q --no-deps --target /tmp/sp 'scipy>=1.11,<1.14' && python3 scripts/benchmark_models.py --report /out/Performance_Benchmark_Laptop.md --json-out /out/Performance_Benchmark_Laptop.json"
-
-# the same frames against a running RunPod worker, compared with the laptop run
-python scripts/benchmark_models.py --remote-url https://<pod>-8000.proxy.runpod.net --api-key $env:INFERENCE_API_KEY --compare-json project-docs/Performance_Benchmark_Laptop.json --report project-docs/Performance_Benchmark_RunPod.md
 ```

@@ -1,0 +1,213 @@
+{
+  "env": {
+    "os": "Windows 11 Home Single Language 10.0.26300 (client, benchmarked in a Linux container)",
+    "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+    "cores": 12,
+    "ram": "15.2 GB",
+    "gpu": {
+      "name": "none detected",
+      "vram_mb": "",
+      "driver": "",
+      "used_mb": ""
+    },
+    "python": "3.11.18",
+    "onnxruntime": "1.26.0",
+    "providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "opencv": "4.11.0",
+    "opencv_cuda_devices": 0,
+    "numpy": "1.26.4",
+    "branch": "chore/local-performance-benchmark",
+    "commit": "6965140b2",
+    "started_utc": "2026-12-21T11:30:58Z"
+  },
+  "args": {
+    "warmup": 10,
+    "iterations": 50
+  },
+  "remote_url": "https://cw2p7ou3cqor7t-8000.proxy.runpod.net",
+  "reid_file": "osnet_ain_x1_0.onnx",
+  "media": {
+    "synthetic": false,
+    "person_source": "cam1_person.mp4 (720x576)",
+    "vehicle_source": "cam3_vehicle_anpr.mp4 (1280x720)"
+  },
+  "models": {
+    "remote": [
+      {
+        "model": "YOLOX-s Object Detection (remote)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 591.091724139992,
+          "p50_ms": 545.0276235001184,
+          "p95_ms": 936.1896724999946,
+          "fps": 1.6917848096333077,
+          "n": 50
+        },
+        "notes": "HTTP round trip from this machine, JPEG upload included; server-side compute 7.6 ms mean, the rest is JPEG encode, upload, the worker's JPEG decode and the network"
+      },
+      {
+        "model": "Person Re-ID (remote)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 463.2614993199968,
+          "p50_ms": 435.97755600001165,
+          "p95_ms": 629.0988879999189,
+          "fps": 2.158608046357965,
+          "n": 50
+        },
+        "notes": "HTTP round trip from this machine, JPEG upload included; server-side compute 7.1 ms mean, the rest is JPEG encode, upload, the worker's JPEG decode and the network"
+      },
+      {
+        "model": "Face Detection + Recognition (YuNet + SFace) (remote)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider + CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 433.07463655999976,
+          "p50_ms": 401.96268250008416,
+          "p95_ms": 631.9458984000103,
+          "fps": 2.309070805769657,
+          "n": 50
+        },
+        "notes": "HTTP round trip from this machine, JPEG upload included; server-side compute 4.2 ms mean, the rest is JPEG encode, upload, the worker's JPEG decode and the network"
+      },
+      {
+        "model": "Plate Detection + OCR (remote)",
+        "device": "GPU",
+        "provider": "CUDAExecutionProvider + CUDAExecutionProvider",
+        "stats": {
+          "mean_ms": 445.53047189999694,
+          "p50_ms": 425.965323000014,
+          "p95_ms": 604.48927685012,
+          "fps": 2.244515387994513,
+          "n": 50
+        },
+        "notes": "HTTP round trip from this machine, JPEG upload included; server-side compute 14.7 ms mean, the rest is JPEG encode, upload, the worker's JPEG decode and the network"
+      }
+    ]
+  },
+  "pipelines": {
+    "remote": {
+      "seeded_sightings": 300,
+      "person": {
+        "steps": [
+          {
+            "step": "JPEG encode + decode",
+            "mean_ms": 2.467579480025961,
+            "ran": 50
+          },
+          {
+            "step": "YOLOX-s detect",
+            "mean_ms": 680.3431311200211,
+            "ran": 50
+          },
+          {
+            "step": "ByteTrack update",
+            "mean_ms": 0.9848642200131508,
+            "ran": 50
+          },
+          {
+            "step": "Tight crop + JPEG",
+            "mean_ms": 2.6659786600112056,
+            "ran": 50
+          },
+          {
+            "step": "YuNet + SFace face",
+            "mean_ms": 553.9256862800039,
+            "ran": 50
+          },
+          {
+            "step": "OSNet Re-ID embed",
+            "mean_ms": 509.5442761799904,
+            "ran": 50
+          },
+          {
+            "step": "Hybrid matcher + SQLite",
+            "mean_ms": 3.5573776799856205,
+            "ran": 50
+          }
+        ],
+        "total": {
+          "mean_ms": 1753.4888936200514,
+          "p50_ms": 1555.133082999987,
+          "p95_ms": 2733.053844550079,
+          "fps": 0.57029160757073,
+          "n": 50
+        },
+        "iterations": 50,
+        "skipped": 0
+      },
+      "vehicle": {
+        "steps": [
+          {
+            "step": "JPEG encode + decode",
+            "mean_ms": 11.876661299997977,
+            "ran": 50
+          },
+          {
+            "step": "YOLOX-s detect",
+            "mean_ms": 1050.4047370999888,
+            "ran": 50
+          },
+          {
+            "step": "ByteTrack update",
+            "mean_ms": 1.5948030999879848,
+            "ran": 50
+          },
+          {
+            "step": "Vehicle crop + JPEG",
+            "mean_ms": 1.8120730400187313,
+            "ran": 50
+          },
+          {
+            "step": "Plate detect + OCR + normalize (remote)",
+            "mean_ms": 695.8529508799894,
+            "ran": 50
+          }
+        ],
+        "total": {
+          "mean_ms": 1761.5412254199828,
+          "p50_ms": 1665.347070500161,
+          "p95_ms": 2850.5267126000263,
+          "fps": 0.5676846988134394,
+          "n": 50
+        },
+        "iterations": 50,
+        "skipped": 0,
+        "no_plate_box": 0
+      }
+    }
+  },
+  "bytetrack": {
+    "model": "ByteTrack Update (CPU tracking per frame)",
+    "device": "CPU",
+    "provider": "NumPy/SciPy (CPU)",
+    "stats": {
+      "mean_ms": 0.4988519599965002,
+      "p50_ms": 0.4677685000160636,
+      "p95_ms": 1.0032260500565826,
+      "fps": 2004.602728246303,
+      "n": 50
+    },
+    "notes": "3.6 detections/frame from real YOLOX output; real byte_tracker.py with frigate.config and the IoU helper stubbed"
+  },
+  "pool_sizes": {
+    "persons": 51,
+    "vehicles": 285
+  },
+  "synthetic_parts": [],
+  "reproduce": "# local, in the GPU-worker image (CUDA and CPU). Pins scipy so the image's NumPy stays\ndocker run --rm --gpus all --entrypoint bash -v \"${PWD}:/workspace/frigate:ro\" -v \"${PWD}\\project-docs:/out\" -w /workspace/frigate -e PYTHONPATH=/tmp/sp -e PYTHONDONTWRITEBYTECODE=1 highonswift-gpu-worker:latest -c \"pip install -q --no-deps --target /tmp/sp 'scipy>=1.11,<1.14' && python3 scripts/benchmark_models.py --report /out/Performance_Benchmark_Laptop.md --json-out /out/Performance_Benchmark_Laptop.json\"\n\n# the same frames against a running RunPod worker, compared with the laptop run\npython scripts/benchmark_models.py --remote-url https://<pod>-8000.proxy.runpod.net --api-key $env:INFERENCE_API_KEY --compare-json project-docs/Performance_Benchmark_Laptop.json --report project-docs/Performance_Benchmark_RunPod.md",
+  "remote_gpu": "NVIDIA L4 24 GB (as selected in the RunPod console; the worker does not report its GPU name)",
+  "network_rtt_ms": {
+    "n": 30,
+    "min": 286.0,
+    "median": 304.0,
+    "p95": 450.0,
+    "note": "30 GET /health calls made separately right after the run, because this run's script did not yet include the probe"
+  }
+}
