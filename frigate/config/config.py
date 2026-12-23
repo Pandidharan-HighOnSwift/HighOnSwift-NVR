@@ -179,7 +179,20 @@ class RuntimeMotionConfig(MotionConfig):
             config["raw_mask"] = processed_mask
 
         super().__init__(**config)
+        self.rebuild_rasterized_mask(frame_shape)
 
+    def rebuild_rasterized_mask(self, frame_shape: tuple[int, ...]) -> None:
+        """(Re)build rasterized_mask from the current osd_exclude_top/bottom,
+        focus_box and mask fields.
+
+        Safe to call again after mutating those fields in place (e.g. from
+        the highonswift motion-roi API) instead of constructing a new
+        RuntimeMotionConfig -- a live ImprovedMotionDetector holds a
+        reference to this same config object, so updating it in place and
+        calling this means its next update_mask() picks up the change
+        without having to re-run mask-coordinate processing (which already
+        happened once in __init__ and would double-convert if repeated).
+        """
         # Rasterize only enabled masks
         enabled_coords = []
         for mask_config in self.mask.values():
@@ -190,12 +203,34 @@ class RuntimeMotionConfig(MotionConfig):
                 else:
                     enabled_coords.append(coords)
 
-        if enabled_coords:
-            self.rasterized_mask = create_mask(frame_shape, enabled_coords)
+        if self.focus_box is not None:
+            # Ignore everything except the focus box; osd_exclude_top/bottom
+            # are not applied here since the box is expected to already
+            # exclude any OSD area the caller cares about.
+            base_mask = np.zeros(frame_shape, np.uint8)
+            x1, y1, x2, y2 = self.focus_box
+            top = int(round(y1 * frame_shape[0]))
+            bottom = int(round(y2 * frame_shape[0]))
+            left = int(round(x1 * frame_shape[1]))
+            right = int(round(x2 * frame_shape[1]))
+            base_mask[top:bottom, left:right] = 255
         else:
-            empty_mask = np.zeros(frame_shape, np.uint8)
-            empty_mask[:] = 255
-            self.rasterized_mask = empty_mask
+            base_mask = np.zeros(frame_shape, np.uint8)
+            base_mask[:] = 255
+            top_rows = int(round(self.osd_exclude_top * frame_shape[0]))
+            bottom_rows = int(round(self.osd_exclude_bottom * frame_shape[0]))
+            if top_rows > 0:
+                base_mask[:top_rows, :] = 0
+            if bottom_rows > 0:
+                base_mask[frame_shape[0] - bottom_rows :, :] = 0
+
+        if enabled_coords:
+            # AND the configured exclusion polygons on top of the OSD strips
+            # or focus box -- a pixel stays watched only if both agree.
+            exclusion_mask = create_mask(frame_shape, enabled_coords)
+            base_mask = np.minimum(base_mask, exclusion_mask)
+
+        self.rasterized_mask = base_mask
 
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="ignore")
 

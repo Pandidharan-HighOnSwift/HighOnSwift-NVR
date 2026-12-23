@@ -8,6 +8,7 @@ import { IoSearch } from "react-icons/io5";
 import { LuConstruction } from "react-icons/lu";
 import {
   MdCategory,
+  MdCenterFocusStrong,
   MdChat,
   MdInsights,
   MdVideoLibrary,
@@ -25,6 +26,7 @@ export const ID_FACE_LIBRARY = 6;
 export const ID_CLASSIFICATION = 7;
 export const ID_CHAT = 8;
 export const ID_INTELLIGENCE = 9;
+export const ID_MOTION_FOCUS = 10;
 
 export default function useNavigation(
   variant: "primary" | "secondary" = "primary",
@@ -112,6 +114,15 @@ export default function useNavigation(
           // not a translation key yet: i18next shows an unknown key as is
           title: "Intelligence",
           url: "/intelligence",
+          enabled: isDesktop && isAdmin,
+        },
+        {
+          id: ID_MOTION_FOCUS,
+          variant,
+          icon: MdCenterFocusStrong,
+          // not a translation key yet: i18next shows an unknown key as is
+          title: "Motion Focus",
+          url: "/motion-focus",
           enabled: isDesktop && isAdmin,
         },
       ] as NavData[],

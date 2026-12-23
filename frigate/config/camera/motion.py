@@ -1,11 +1,31 @@
 from typing import Any
 
-from pydantic import Field, field_serializer
+from pydantic import Field, field_serializer, field_validator
 
 from ..base import FrigateBaseModel
 from .mask import MotionMaskConfig
 
-__all__ = ["MotionConfig"]
+__all__ = ["MotionConfig", "validate_focus_box_value", "FOCUS_BOX_MIN_SIZE"]
+
+# Minimum normalized width/height a focus_box must span -- guards against a
+# near-zero-area box that would starve the detector of any usable frame.
+FOCUS_BOX_MIN_SIZE = 0.05
+
+
+def validate_focus_box_value(v: list[float] | None) -> list[float] | None:
+    """Shared focus_box validation, also used by the motion-roi API router."""
+    if v is None:
+        return v
+    if len(v) != 4:
+        raise ValueError("focus_box must have exactly 4 values: [x1, y1, x2, y2]")
+    x1, y1, x2, y2 = v
+    if not (0.0 <= x1 < x2 <= 1.0):
+        raise ValueError("focus_box requires 0.0 <= x1 < x2 <= 1.0")
+    if not (0.0 <= y1 < y2 <= 1.0):
+        raise ValueError("focus_box requires 0.0 <= y1 < y2 <= 1.0")
+    if (x2 - x1) < FOCUS_BOX_MIN_SIZE or (y2 - y1) < FOCUS_BOX_MIN_SIZE:
+        raise ValueError(f"focus_box must be at least {FOCUS_BOX_MIN_SIZE} wide and tall")
+    return v
 
 
 class MotionConfig(FrigateBaseModel):
@@ -78,6 +98,30 @@ class MotionConfig(FrigateBaseModel):
     raw_mask: dict[str, MotionMaskConfig | None] = Field(
         default_factory=dict, exclude=True
     )
+    osd_exclude_top: float = Field(
+        default=0.03,
+        title="OSD exclude top",
+        description="Fraction of frame height to exclude from motion detection at the top edge, to mask a burned-in OSD/timestamp overlay. Calibrated default from scripts/calibrate_osd_margins.py.",
+        ge=0.0,
+        le=0.30,
+    )
+    osd_exclude_bottom: float = Field(
+        default=0.01,
+        title="OSD exclude bottom",
+        description="Fraction of frame height to exclude from motion detection at the bottom edge, to mask a burned-in OSD/timestamp overlay. Calibrated default from scripts/calibrate_osd_margins.py.",
+        ge=0.0,
+        le=0.30,
+    )
+    focus_box: list[float] | None = Field(
+        default=None,
+        title="Focus box",
+        description="Normalized [x1, y1, x2, y2] inclusion box. When set, motion detection is restricted to this region only and osd_exclude_top/osd_exclude_bottom are not applied (the box itself is expected to exclude any OSD area).",
+    )
+
+    @field_validator("focus_box")
+    @classmethod
+    def _validate_focus_box(cls, v: list[float] | None) -> list[float] | None:
+        return validate_focus_box_value(v)
 
     @field_serializer("mask", when_used="json")
     def serialize_mask(self, value: Any, info):
