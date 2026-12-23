@@ -63,3 +63,6 @@ scripts/dvr_feed_check.py
 dvr_snapshots/
 scripts/dvr_record_sample.py
 scripts/recordings/
+
+# Local calibration scratch output (OSD margin preview frames, etc.)
+scratch/
