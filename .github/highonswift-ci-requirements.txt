@@ -4,6 +4,7 @@ aiohttp == 3.14.*
 fastapi
 filelock
 httpx
+joserfc == 1.8.*
 librosa == 0.11.*
 norfair == 2.3.*
 numpy == 1.26.*

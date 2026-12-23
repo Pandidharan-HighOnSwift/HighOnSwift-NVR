@@ -173,9 +173,7 @@ class TestFocusBoxMask(unittest.TestCase):
 def _fake_request(camera: str, motion_config: RuntimeMotionConfig):
     camera_config = SimpleNamespace(motion=motion_config, frame_shape=FRAME_SHAPE)
     frigate_config = SimpleNamespace(cameras={camera: camera_config})
-    app = SimpleNamespace(
-        frigate_config=frigate_config, config_publisher=Mock()
-    )
+    app = SimpleNamespace(frigate_config=frigate_config, config_publisher=Mock())
     return SimpleNamespace(app=app), camera_config
 
 
@@ -188,9 +186,13 @@ class TestMotionRoiApi(unittest.TestCase):
         self._find_config_patch = patch.object(
             highonswift_motion, "find_config_file", return_value="/tmp/fake-config.yml"
         )
-        self._update_yaml_patch = patch.object(highonswift_motion, "update_yaml_file_bulk")
+        self._update_yaml_patch = patch.object(
+            highonswift_motion, "update_yaml_file_bulk"
+        )
         self._filelock_patch = patch.object(
-            highonswift_motion, "FileLock", return_value=Mock(__enter__=Mock(), __exit__=Mock())
+            highonswift_motion,
+            "FileLock",
+            return_value=Mock(__enter__=Mock(), __exit__=Mock()),
         )
         self.find_config_file_mock = self._find_config_patch.start()
         self.update_yaml_mock = self._update_yaml_patch.start()
@@ -217,7 +219,9 @@ class TestMotionRoiApi(unittest.TestCase):
         self.assertEqual(ctx.exception.status_code, 404)
 
     def test_put_sets_focus_box_rebuilds_mask_persists_and_publishes(self):
-        body = highonswift_motion.MotionRoiUpdateBody(focus_box=[0.25, 0.25, 0.75, 0.75])
+        body = highonswift_motion.MotionRoiUpdateBody(
+            focus_box=[0.25, 0.25, 0.75, 0.75]
+        )
         response = highonswift_motion.put_motion_roi(self.request, self.camera, body)
         import json
 
