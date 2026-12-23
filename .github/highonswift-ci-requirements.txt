@@ -30,6 +30,7 @@ ruamel.yaml == 0.19.*
 scipy == 1.17.*
 setproctitle == 1.3.*
 sherpa-onnx == 2.0.*
+slowapi == 0.1.*
 titlecase == 2.4.*
 # zoneinfo data, absent on Windows and some slim images
 tzdata
