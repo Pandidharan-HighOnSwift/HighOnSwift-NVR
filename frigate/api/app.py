@@ -40,6 +40,7 @@ from frigate.api.defs.request.app_body import (
     MediaSyncBody,
 )
 from frigate.api.defs.tags import Tags
+from frigate.api.highonswift_motion import router as highonswift_motion_router
 from frigate.config import FrigateConfig, GenAIConfig, GenAIProviderEnum
 from frigate.config.camera.updater import (
     CameraConfigUpdateEnum,
@@ -95,6 +96,7 @@ logger = logging.getLogger(__name__)
 
 
 router = APIRouter(tags=[Tags.app])
+router.include_router(highonswift_motion_router)
 
 # Short timeout for the /genai/probe path. The probe is interactive — fail
 # fast on hung providers rather than holding an API worker thread.
