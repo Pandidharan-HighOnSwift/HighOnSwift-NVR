@@ -53,6 +53,7 @@ from formatter import (
     to_utc_timestamp,
 )
 from PIL import Image
+from pydantic import BaseModel, Field
 from reid import (
     DEFAULT_MODEL_PATH,
     DEFAULT_THRESHOLD,
@@ -95,6 +96,15 @@ FULL_MATCH_SCORE = 0.15
 MAX_PENDING = 1000
 # backfill gives up after this many crops in a row that no worker could embed
 BACKFILL_MAX_FAILURES = 3
+# the most events a filtered search can be asked to look among
+MAX_SEARCH_EVENT_IDS = 100_000
+
+
+class SemanticSearchWithin(BaseModel):
+    q: str = Field(min_length=1, max_length=500)
+    limit: int = Field(default=20, ge=1, le=100)
+    min_score: float = Field(default=DEFAULT_MIN_SCORE, ge=-1.0, le=1.0)
+    event_ids: list[str] = Field(max_length=MAX_SEARCH_EVENT_IDS)
 
 
 def decode_bgr(data: bytes) -> np.ndarray | None:
@@ -1171,15 +1181,15 @@ def create_app(
             "sightings": sightings,
         }
 
-    @app.get("/api/analytics/semantic/search")
-    def semantic_search(
-        q: str = Query(min_length=1, max_length=500),
-        limit: int = Query(default=20, ge=1, le=100),
+    def search_sightings(
+        q: str,
+        *,
+        limit: int,
+        min_score: float,
         camera: str | None = None,
         label: str | None = None,
-        min_score: float = Query(default=DEFAULT_MIN_SCORE, ge=-1.0, le=1.0),
+        event_ids: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Sightings that look like the words in q, best match first."""
         service: AnalyticsService = app.state.service
         if not q.strip():
             raise HTTPException(status_code=400, detail="The query is empty")
@@ -1195,6 +1205,7 @@ def create_app(
             camera=camera,
             label=label,
             model=text.model,
+            event_ids=event_ids,
         )
         return {
             "query": q,
@@ -1209,6 +1220,29 @@ def create_app(
                 for match in matches
             ],
         }
+
+    @app.get("/api/analytics/semantic/search")
+    def semantic_search(
+        q: str = Query(min_length=1, max_length=500),
+        limit: int = Query(default=20, ge=1, le=100),
+        camera: str | None = None,
+        label: str | None = None,
+        min_score: float = Query(default=DEFAULT_MIN_SCORE, ge=-1.0, le=1.0),
+    ) -> dict[str, Any]:
+        """Sightings that look like the words in q, best match first."""
+        return search_sightings(
+            q, limit=limit, min_score=min_score, camera=camera, label=label
+        )
+
+    @app.post("/api/analytics/semantic/search")
+    def semantic_search_within(body: SemanticSearchWithin) -> dict[str, Any]:
+        """The same search among the events given, such as those a filter kept."""
+        return search_sightings(
+            body.q,
+            limit=body.limit,
+            min_score=body.min_score,
+            event_ids=body.event_ids,
+        )
 
     @app.post("/api/analytics/semantic/backfill")
     def semantic_backfill(

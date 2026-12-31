@@ -35,7 +35,6 @@ const Classification = lazy(() => import("@/pages/ClassificationModel"));
 const Chat = lazy(() => import("@/pages/Chat"));
 const Intelligence = lazy(() => import("@/pages/Intelligence"));
 const MotionFocus = lazy(() => import("@/pages/MotionFocus"));
-const SemanticSearch = lazy(() => import("@/pages/SemanticSearch"));
 const Logs = lazy(() => import("@/pages/Logs"));
 const AccessDenied = lazy(() => import("@/pages/AccessDenied"));
 const Replay = lazy(() => import("@/pages/Replay"));
@@ -155,7 +154,6 @@ function DefaultAppView() {
               <Route path="/chat" element={<Chat />} />
               <Route path="/intelligence" element={<Intelligence />} />
               <Route path="/motion-focus" element={<MotionFocus />} />
-              <Route path="/semantic-search" element={<SemanticSearch />} />
               <Route path="/playground" element={<UIPlayground />} />{" "}
               <Route path="/replay" element={<Replay />} />{" "}
             </Route>

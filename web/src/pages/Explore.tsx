@@ -25,6 +25,8 @@ import useSWRInfinite from "swr/infinite";
 import { useDocDomain } from "@/hooks/use-doc-domain";
 import { JINA_EMBEDDING_MODELS } from "@/lib/const";
 import { useDateLocale } from "@/hooks/use-date-locale";
+import { useIsAdmin } from "@/hooks/use-is-admin";
+import { SemanticResults, SemanticSearchBar } from "@/pages/SemanticSearch";
 
 const API_LIMIT = 25;
 
@@ -36,6 +38,26 @@ const SEARCH_FILTER_ARRAY_KEYS = [
   "attributes",
   "recognized_license_plate",
   "zones",
+];
+
+// the filters that narrow a search by description, as they do the recordings
+const RECORDING_FILTER_KEYS = [
+  "cameras",
+  "labels",
+  "sub_labels",
+  "attributes",
+  "recognized_license_plate",
+  "zones",
+  "before",
+  "after",
+  "time_range",
+  "min_score",
+  "max_score",
+  "min_speed",
+  "max_speed",
+  "has_snapshot",
+  "is_submitted",
+  "has_clip",
 ];
 
 export default function Explore() {
@@ -388,6 +410,21 @@ export default function Explore() {
     return null;
   };
 
+  // search by description, through the analytics-engine. It names people, so
+  // only admins get it, as with the Intelligence page
+  const isAdmin = useIsAdmin();
+  // the words searched for. With none, only the filters apply
+  const [description, setDescription] = useState("");
+  const recordingFilters = useMemo(
+    () =>
+      Object.fromEntries(
+        RECORDING_FILTER_KEYS.filter((key) => searchSearchParams[key]).map(
+          (key) => [key, searchSearchParams[key]],
+        ),
+      ),
+    [searchSearchParams],
+  );
+
   if (
     !defaultViewLoaded ||
     (config?.semantic_search.enabled &&
@@ -559,6 +596,26 @@ export default function Explore() {
           setDefaultView={setDefaultView}
           loadMore={loadMore}
           refresh={mutate}
+          searchBar={
+            isAdmin
+              ? (onFocusChange) => (
+                  <SemanticSearchBar
+                    query={description}
+                    onSearch={setDescription}
+                    onFocusChange={onFocusChange}
+                  />
+                )
+              : undefined
+          }
+          resultsOverride={
+            isAdmin && description ? (
+              <SemanticResults
+                query={description}
+                filters={recordingFilters}
+                timezone={timezone}
+              />
+            ) : undefined
+          }
         />
       )}
     </>

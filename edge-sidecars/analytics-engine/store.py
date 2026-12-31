@@ -2,6 +2,7 @@
 
 import sqlite3
 import threading
+from collections.abc import Collection
 from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Any
@@ -594,11 +595,12 @@ class LogStore:
         camera: str | None = None,
         label: str | None = None,
         model: str | None = None,
+        event_ids: Collection[str] | None = None,
     ) -> list[LogRow]:
         """The sightings closest to a vector, best match first.
 
         score is the cosine similarity. Give model to compare only with vectors
-        that model made.
+        that model made, and event_ids to search only among those events.
         """
         query = np.asarray(query_vec, dtype=np.float32).reshape(-1)
         norm = float(np.linalg.norm(query))
@@ -618,6 +620,10 @@ class LogStore:
                 "ORDER BY timestamp_utc DESC, event_id",
                 params,
             ).fetchall()
+        if event_ids is not None:
+            # matched here, not in SQL, which limits how many values it takes
+            wanted = set(event_ids)
+            rows = [row for row in rows if row["event_id"] in wanted]
         if not rows:
             return []
         blobs = b"".join(row["embedding_blob"] for row in rows)

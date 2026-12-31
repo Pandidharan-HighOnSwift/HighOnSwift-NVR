@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
-import useSWR from "swr";
+import { useCallback, useState } from "react";
+import useSWR, { useSWRConfig } from "swr";
 import axios from "axios";
+import { LuRefreshCw, LuSearch } from "react-icons/lu";
+import { toast } from "sonner";
 import { baseUrl } from "@/api/baseUrl";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,18 +13,26 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { analyticsApiUrl } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import { FrigateConfig } from "@/types/frigateConfig";
 
 const DEMO_QUERIES = [
   "a guy in red T-shirt",
   "person carrying backpack",
   "white car",
 ];
-const RESULT_LIMIT = 20;
+const RESULT_LIMIT = 60;
+// the most events the filters can hand to a search, as the backend allows
+const MAX_FILTERED_EVENTS = 100_000;
+const SEARCH_KEY = "semantic-search";
 // sightings indexed per backfill request, so that no request runs for long
 const BACKFILL_BATCH = 100;
+const SYNC_HINT = "Sync unindexed sightings for semantic search";
 // the tracked object cut out of its snapshot, as it was indexed
 const CROP_QUERY = "crop=1&bbox=0&timestamp=0&h=360";
 
@@ -38,7 +48,15 @@ type SearchResult = {
   clip_url: string;
 };
 
-type SearchResponse = { query: string; results: SearchResult[] };
+type SearchResponse = {
+  query: string;
+  results: SearchResult[];
+  // the filters left no events to search
+  nothingRecorded?: boolean;
+};
+
+// [SEARCH_KEY, query, filters as JSON, timezone]
+type SearchKey = [string, string, string, string | undefined];
 
 type Position = "before" | "selected" | "after";
 
@@ -244,8 +262,8 @@ function ClipPlayer({
     return (
       <div className="flex flex-col gap-2">
         <Message>
-          This clip is still being saved, or its recording is no longer kept. The
-          snapshot is shown instead.
+          This clip is still being saved, or its recording is no longer kept.
+          The snapshot is shown instead.
           <Button
             size="sm"
             className="ml-3"
@@ -467,55 +485,37 @@ function SightingDetail({
   );
 }
 
-export default function SemanticSearch() {
-  const [text, setText] = useState("");
-  const [query, setQuery] = useState("");
-  const [camera, setCamera] = useState("");
-  const [opened, setOpened] = useState<SearchResult>();
+export function SemanticSearchBar({
+  query,
+  onSearch,
+  onFocusChange,
+}: {
+  query: string;
+  onSearch: (query: string) => void;
+  onFocusChange: (focused: boolean) => void;
+}) {
+  const [text, setText] = useState(query);
   const [indexing, setIndexing] = useState(false);
-  const [indexMessage, setIndexMessage] = useState<string>();
-  const { data: config } = useSWR<FrigateConfig>("config", {
-    revalidateOnFocus: false,
-  });
+  const { mutate } = useSWRConfig();
 
-  useEffect(() => {
-    document.title = "Semantic Search - HighOnSwift";
-  }, []);
+  const searchAgain = () =>
+    void mutate((key) => Array.isArray(key) && key[0] === SEARCH_KEY);
 
-  const params = new URLSearchParams({
-    q: query,
-    limit: String(RESULT_LIMIT),
-  });
-  if (camera) {
-    params.set("camera", camera);
-  }
-  // no refresh on its own: results must not move while they are being looked at
-  const { data, error, isValidating, mutate } = useSWR<SearchResponse>(
-    query ? analyticsApiUrl(`semantic/search?${params.toString()}`) : null,
-    getData,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      shouldRetryOnError: false,
-    },
-  );
-
-  const search = (value: string) => {
+  const submit = (value: string) => {
     const wanted = value.trim();
     setText(value);
-    if (!wanted) {
-      return;
+    if (wanted && wanted === query) {
+      searchAgain();
     }
-    if (wanted === query) {
-      void mutate();
-    } else {
-      setQuery(wanted);
-    }
+    // no words leaves the recordings as the filters have them
+    onSearch(wanted);
   };
 
   const backfill = async () => {
     setIndexing(true);
-    setIndexMessage("Indexing sightings…");
+    const id = toast.loading("Indexing sightings…", {
+      position: "top-center",
+    });
     let total = 0;
     try {
       let batch: BackfillResponse;
@@ -525,81 +525,84 @@ export default function SemanticSearch() {
         );
         batch = response.data;
         total += batch.indexed;
-        setIndexMessage(`Indexing sightings… ${total} done`);
+        toast.loading(`Indexing sightings… ${total} done`, { id });
       } while (batch.indexed === BACKFILL_BATCH);
-      setIndexMessage(
+      toast.success(
         `Indexed ${total} new ${total === 1 ? "sighting" : "sightings"}.` +
           (batch.no_snapshot ? ` ${batch.no_snapshot} have no snapshot.` : "") +
           (batch.failed ? ` ${batch.failed} failed.` : ""),
+        { id },
       );
-      if (query) {
-        void mutate();
-      }
+      searchAgain();
     } catch (failure) {
-      setIndexMessage(errorText(failure));
+      toast.error(errorText(failure), { id });
     } finally {
       setIndexing(false);
     }
   };
 
   return (
-    <div className="scrollbar-container size-full overflow-y-auto p-4 md:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-primary">Semantic Search</h1>
-        <div className="flex flex-wrap items-center gap-3">
-          {indexMessage && (
-            <span role="status" className="text-sm text-muted-foreground">
-              {indexMessage}
-            </span>
-          )}
-          <Button size="sm" disabled={indexing} onClick={() => void backfill()}>
-            Index Existing Sightings
-          </Button>
-        </div>
-      </div>
-
+    <div className="w-full">
       <form
-        className="mb-3 flex flex-wrap gap-2"
+        className="flex gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          search(text);
+          submit(text);
         }}
       >
-        <Input
-          type="search"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Describe who or what you are looking for"
-          aria-label="Search sightings"
-          maxLength={500}
-          className="min-w-[16rem] max-w-xl flex-1"
-        />
-        <select
-          value={camera}
-          onChange={(event) => setCamera(event.target.value)}
-          aria-label="Camera"
-          className="rounded-md border border-input bg-background px-3 text-sm text-primary"
-        >
-          <option value="">All cameras</option>
-          {Object.keys(config?.cameras ?? {}).map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <Button type="submit" variant="select" disabled={!text.trim()}>
+        <div className="relative min-w-0 flex-1">
+          <LuSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+              if (!event.target.value) {
+                onSearch("");
+              }
+            }}
+            onFocus={() => onFocusChange(true)}
+            onBlur={() => onFocusChange(false)}
+            placeholder="Describe who or what you are looking for"
+            aria-label="Search recordings"
+            maxLength={500}
+            className="h-10 w-full pl-9 pr-11"
+          />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="absolute right-1 top-1 size-8"
+                aria-label={SYNC_HINT}
+                disabled={indexing}
+                onClick={() => void backfill()}
+              >
+                <LuRefreshCw
+                  className={cn(
+                    "size-4 text-muted-foreground",
+                    indexing && "animate-spin",
+                  )}
+                />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{SYNC_HINT}</TooltipContent>
+          </Tooltip>
+        </div>
+        <Button type="submit" variant="select" className="h-10">
           Search
         </Button>
       </form>
 
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         {DEMO_QUERIES.map((demo) => (
           <button
             key={demo}
             type="button"
-            onClick={() => search(demo)}
+            onClick={() => submit(demo)}
             className={cn(
-              "rounded-full border px-4 py-1.5 text-sm transition-colors",
+              "rounded-full border px-3 py-1 text-xs transition-colors",
               query === demo
                 ? "border-selected bg-selected text-white"
                 : "border-secondary-highlight bg-secondary text-primary hover:bg-secondary-highlight",
@@ -609,23 +612,89 @@ export default function SemanticSearch() {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
 
-      {!query ? (
-        <Message>Enter a description, or pick one of the examples.</Message>
-      ) : error ? (
+async function runSearch([, q, filterJson, timezone]: SearchKey) {
+  if (filterJson === "{}") {
+    const params = new URLSearchParams({ q, limit: String(RESULT_LIMIT) });
+    return getData<SearchResponse>(
+      analyticsApiUrl(`semantic/search?${params.toString()}`),
+    );
+  }
+  // Frigate applies the filters, as it does when there are no words, and the
+  // search then looks only among what it kept
+  const events = await axios.get<{ id: string }[]>("events", {
+    params: {
+      ...JSON.parse(filterJson),
+      timezone,
+      include_thumbnails: 0,
+      limit: MAX_FILTERED_EVENTS,
+    },
+  });
+  if (events.data.length === 0) {
+    return { query: q, results: [], nothingRecorded: true };
+  }
+  const response = await axios.post<SearchResponse>(
+    analyticsApiUrl("semantic/search"),
+    {
+      q,
+      limit: RESULT_LIMIT,
+      event_ids: events.data.map((event) => event.id),
+    },
+  );
+  return response.data;
+}
+
+export function SemanticResults({
+  query,
+  filters,
+  timezone,
+}: {
+  query: string;
+  // Explore's filters, as the events API takes them
+  filters: Record<string, unknown>;
+  timezone?: string;
+}) {
+  const [opened, setOpened] = useState<SearchResult>();
+  const filterJson = JSON.stringify(filters);
+  const filtered = filterJson !== "{}";
+  // no refresh on its own: results must not move while they are being looked at
+  const { data, error, isValidating } = useSWR<SearchResponse>(
+    [SEARCH_KEY, query, filterJson, timezone],
+    runSearch,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      shouldRetryOnError: false,
+    },
+  );
+
+  return (
+    <div className="scrollbar-container min-h-0 flex-1 overflow-y-auto px-2 pb-4 pt-2 md:px-3">
+      {error ? (
         <Message>{errorText(error)}</Message>
       ) : !data ? (
         <Message>Searching…</Message>
+      ) : data.nothingRecorded ? (
+        <Message>
+          Nothing was recorded that matches these filters, so there is nothing
+          to search.
+        </Message>
       ) : data.results.length === 0 ? (
         <Message>
-          Nothing looks like “{data.query}”. If footage was recorded before
-          search was set up, index the existing sightings first.
+          Nothing {filtered ? "within your filters " : ""}looks like “
+          {data.query}”. If footage was recorded before search was set up, sync
+          it first with the refresh button in the search bar.
         </Message>
       ) : (
         <>
           <p className="mb-3 text-sm text-muted-foreground">
-            {data.results.length} closest matches, best first. Check the picture:
-            a close match is not a confirmed one.
+            {data.results.length} closest{" "}
+            {data.results.length === 1 ? "match" : "matches"} for “{data.query}”
+            {filtered ? " within your filters" : ""}, best first. Check the
+            picture: a close match is not a confirmed one.
             {isValidating && " Refreshing…"}
           </p>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">

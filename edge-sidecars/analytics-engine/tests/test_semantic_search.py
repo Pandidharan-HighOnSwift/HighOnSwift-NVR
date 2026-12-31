@@ -225,6 +225,30 @@ def test_search_endpoint(store: LogStore) -> None:
     assert match_pct(-0.1) == 0
 
 
+def test_search_within_the_events_a_filter_kept(store: LogStore) -> None:
+    save(store, "best", QUERY)
+    save(store, "kept", at(0.8))
+    save(store, "kept-weaker", at(0.5))
+    client = client_for(store, embedding_reply)
+    url = "/api/analytics/semantic/search"
+
+    def found(event_ids: list[str], **body: Any) -> list[str]:
+        response = client.post(
+            url, json={"q": "a red car", "event_ids": event_ids, **body}
+        )
+        assert response.status_code == 200
+        return [r["event_id"] for r in response.json()["results"]]
+
+    wanted = ["kept-weaker", "kept", "never-indexed"]
+    assert found(wanted) == ["kept", "kept-weaker"]
+    assert found(wanted, limit=1) == ["kept"]
+    # a filter that kept nothing must not fall back to searching everything
+    assert found([]) == []
+    assert client.post(url, json={"q": "a red car"}).status_code == 422
+    blank = client.post(url, json={"q": "  ", "event_ids": ["best"]})
+    assert blank.status_code == 400
+
+
 def test_search_endpoint_rejects_an_empty_query(store: LogStore) -> None:
     client = client_for(store, embedding_reply)
     url = "/api/analytics/semantic/search"
