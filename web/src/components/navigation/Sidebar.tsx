@@ -7,6 +7,16 @@ import AccountSettings from "../menu/AccountSettings";
 import useNavigation from "@/hooks/use-navigation";
 import { baseUrl } from "@/api/baseUrl";
 import { useMemo } from "react";
+import { LuScanSearch } from "react-icons/lu";
+import { useIsAdmin } from "@/hooks/use-is-admin";
+
+// listed here rather than in useNavigation, so only the desktop sidebar has it
+const SEMANTIC_SEARCH = {
+  id: 100,
+  icon: LuScanSearch,
+  title: "Semantic Search",
+  url: "/semantic-search",
+};
 
 function Sidebar() {
   const basePath = useMemo(() => new URL(baseUrl).pathname, []);
@@ -15,6 +25,7 @@ function Sidebar() {
   const isBasePathMatch = useMatch(basePath);
 
   const navbarLinks = useNavigation();
+  const isAdmin = useIsAdmin();
 
   return (
     <aside className="scrollbar-container scrollbar-hidden absolute inset-y-0 left-0 z-10 flex w-[52px] flex-col justify-between overflow-y-auto border-r border-secondary-highlight bg-background_alt py-4">
@@ -38,6 +49,13 @@ function Sidebar() {
             </div>
           );
         })}
+        {isAdmin && (
+          <NavItem
+            className="mx-[10px] mb-4"
+            item={SEMANTIC_SEARCH}
+            Icon={SEMANTIC_SEARCH.icon}
+          />
+        )}
       </div>
       <div className="mb-8 flex flex-col items-center gap-4">
         <GeneralSettings />
