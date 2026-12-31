@@ -2,11 +2,13 @@
 
 import asyncio
 import glob
+import hashlib
 import logging
 import math
 import os
 import subprocess as sp
 import tempfile
+import threading
 import time
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
@@ -80,6 +82,14 @@ CLIP_STDERR_LOG_BYTES = 8192
 
 # how long a drained clip download waits for ffmpeg to exit on its own
 CLIP_FFMPEG_EXIT_TIMEOUT = 10
+
+# copies of clips that players seek in, on disk rather than in the recording
+# cache, which is a small tmpfs. Longer clips are only streamed
+SEEKABLE_CLIP_DIR = os.path.join(tempfile.gettempdir(), "frigate_seekable_clips")
+SEEKABLE_CLIP_CACHE_BYTES = 2_000_000_000
+MAX_SEEKABLE_CLIP_SEC = 1800
+SEEKABLE_CLIP_TIMEOUT_SEC = 120
+_seekable_clip_lock = threading.Lock()
 
 
 class VodStreamPreference(str, Enum):
@@ -544,6 +554,88 @@ def _run_clip_download(ffmpeg_cmd: list[str], file_path: str) -> Iterator[bytes]
         FilePath(file_path).unlink(missing_ok=True)
 
 
+def _prune_seekable_clips(folder: FilePath, keep: FilePath) -> None:
+    """Delete the least recently used clips once the copies take too much space."""
+    clips = sorted(folder.glob("*.mp4"), key=lambda p: p.stat().st_atime, reverse=True)
+    total = 0
+
+    for clip in clips:
+        total += clip.stat().st_size
+
+        if total > SEEKABLE_CLIP_CACHE_BYTES and clip != keep:
+            clip.unlink(missing_ok=True)
+
+
+def _seekable_clip(ffmpeg_path: str, playlist_path: str) -> Response:
+    """The playlist's recordings as one MP4 file, which can be served in ranges.
+
+    The file is written once for a set of recordings and reused by the requests
+    a player makes as it seeks. The playlist is deleted.
+    """
+    playlist = FilePath(playlist_path)
+    folder = FilePath(SEEKABLE_CLIP_DIR)
+
+    try:
+        name = hashlib.sha256(playlist.read_bytes()).hexdigest()
+        clip = folder / f"{name}.mp4"
+        partial = folder / f"{name}.part"
+
+        with _seekable_clip_lock:
+            if clip.exists():
+                # note the use without changing mtime, which the ETag is made
+                # from: players send it back with their next range request
+                os.utime(clip, (time.time(), clip.stat().st_mtime))
+            else:
+                folder.mkdir(parents=True, exist_ok=True)
+
+                try:
+                    sp.run(
+                        [
+                            ffmpeg_path,
+                            "-hide_banner",
+                            "-y",
+                            "-protocol_whitelist",
+                            "pipe,file",
+                            "-f",
+                            "concat",
+                            "-safe",
+                            "0",
+                            "-i",
+                            playlist_path,
+                            "-c",
+                            "copy",
+                            "-movflags",
+                            "+faststart",
+                            "-f",
+                            "mp4",
+                            str(partial),
+                        ],
+                        capture_output=True,
+                        check=True,
+                        timeout=SEEKABLE_CLIP_TIMEOUT_SEC,
+                    )
+                    os.replace(partial, clip)
+                finally:
+                    partial.unlink(missing_ok=True)
+
+                _prune_seekable_clips(folder, keep=clip)
+    except (OSError, sp.SubprocessError) as e:
+        stderr = getattr(e, "stderr", None) or b""
+        logger.error(
+            "Failed to generate clip: %s %s",
+            type(e).__name__,
+            stderr[-2000:].decode(errors="replace"),
+        )
+        return JSONResponse(
+            content={"success": False, "message": "Failed to generate clip"},
+            status_code=500,
+        )
+    finally:
+        playlist.unlink(missing_ok=True)
+
+    return FileResponse(clip, media_type="video/mp4")
+
+
 @router.get(
     "/{camera_name}/start/{start_ts}/end/{end_ts}/clip.mp4",
     dependencies=[Depends(require_camera_access)],
@@ -611,6 +703,13 @@ async def recording_clip(
         )
 
     config: FrigateConfig = request.app.frigate_config
+
+    # a video player asks for a range, which only a finished file can answer.
+    # Downloads ask for none, and are streamed as they are made
+    if "range" in request.headers and end_ts - start_ts <= MAX_SEEKABLE_CLIP_SEC:
+        return await asyncio.to_thread(
+            _seekable_clip, config.ffmpeg.ffmpeg_path, file_path
+        )
 
     ffmpeg_cmd = [
         config.ffmpeg.ffmpeg_path,

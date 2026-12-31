@@ -5,6 +5,13 @@ import threading
 from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
+
+import numpy as np
+
+# below this cosine a SigLIP text-to-image match is noise: in trials, right
+# answers scored 0.08 to 0.15 and unrelated ones about 0.01
+DEFAULT_MIN_SCORE = 0.05
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS event_logs (
@@ -65,6 +72,21 @@ CREATE TABLE IF NOT EXISTS plate_sightings (
 );
 CREATE INDEX IF NOT EXISTS idx_plate_sightings_plate ON plate_sightings (plate);
 CREATE INDEX IF NOT EXISTS idx_plate_sightings_seen ON plate_sightings (seen_at_utc);
+
+-- one semantic (SigLIP) vector of each tracked object's crop, for text search
+CREATE TABLE IF NOT EXISTS sighting_embeddings (
+    event_id TEXT PRIMARY KEY,
+    person_id TEXT,
+    camera TEXT NOT NULL,
+    label TEXT NOT NULL,
+    timestamp_utc TEXT NOT NULL,
+    model TEXT NOT NULL,
+    dim INTEGER NOT NULL,
+    -- little-endian float32, unit length
+    embedding_blob BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sighting_embeddings_camera
+    ON sighting_embeddings (camera);
 """
 
 PLATE_COLUMNS = (
@@ -120,6 +142,12 @@ def display_time(utc_timestamp: str, tz: tzinfo | None = None) -> str:
     """An ISO-8601 UTC timestamp as "14:32:10 on 17 Dec 2026" in tz."""
     moment = datetime.fromisoformat(utc_timestamp.replace("Z", "+00:00"))
     return moment.astimezone(tz).strftime("%H:%M:%S on %d %b %Y")
+
+
+def media_urls(event_id: str) -> dict[str, str]:
+    """Where Frigate serves an event's snapshot and clip."""
+    base = f"/api/events/{quote(event_id, safe='')}"
+    return {"snapshot_url": f"{base}/snapshot.jpg", "clip_url": f"{base}/clip.mp4"}
 
 
 class LogStore:
@@ -405,6 +433,11 @@ class LogStore:
                 "last_camera = ? WHERE person_id = ? AND last_seen_at_utc <= ?",
                 (seen_at_utc, camera, person_id, seen_at_utc),
             )
+            # the crop is often embedded before the person is known
+            self._db.execute(
+                "UPDATE sighting_embeddings SET person_id = ? WHERE event_id = ?",
+                (person_id, event_id),
+            )
         return True
 
     def end_sighting(self, event_id: str, ended_at_utc: str) -> None:
@@ -470,6 +503,156 @@ class LogStore:
             }
             for row in rows
         ]
+
+    def get_person_timeline(self, person_id: str) -> list[LogRow]:
+        """All sightings of a person in the order they happened, oldest first.
+
+        match_source says whether the face or the body (Re-ID) identified them.
+        """
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT event_id, camera, seen_at_utc, matched_by, "
+                "length(embedding_blob) AS body_bytes FROM person_sightings "
+                "WHERE person_id = ? ORDER BY seen_at_utc, id",
+                (person_id,),
+            ).fetchall()
+        timeline = []
+        for row in rows:
+            # a first sighting matched nothing: name what it was recorded from
+            by_face = row["matched_by"] == "face" or (
+                row["matched_by"] != "reid" and not row["body_bytes"]
+            )
+            timeline.append(
+                {
+                    "event_id": row["event_id"],
+                    "camera": row["camera"],
+                    "timestamp_utc": row["seen_at_utc"],
+                    "label": "person",
+                    "match_source": "Face" if by_face else "Re-ID",
+                    **media_urls(row["event_id"]),
+                }
+            )
+        return timeline
+
+    # semantic search
+
+    def save_embedding(
+        self,
+        *,
+        event_id: str,
+        camera: str,
+        label: str,
+        timestamp_utc: str,
+        model: str,
+        embedding: Any,
+        person_id: str | None = None,
+    ) -> None:
+        """Store an event's semantic vector, replacing any it already has.
+
+        Without person_id it is taken from the event's person sighting, if any.
+        """
+        vector = np.asarray(embedding, dtype="<f4").reshape(-1)
+        norm = float(np.linalg.norm(vector))
+        if not np.isfinite(norm) or norm == 0.0:
+            raise ValueError("the embedding cannot be normalized")
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO sighting_embeddings (event_id, person_id, camera, label, "
+                "timestamp_utc, model, dim, embedding_blob) "
+                "VALUES (?, COALESCE(?, (SELECT person_id FROM person_sightings "
+                "WHERE event_id = ?)), ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT (event_id) DO UPDATE SET "
+                "person_id = COALESCE(excluded.person_id, person_id), "
+                "camera = excluded.camera, label = excluded.label, "
+                "timestamp_utc = excluded.timestamp_utc, model = excluded.model, "
+                "dim = excluded.dim, embedding_blob = excluded.embedding_blob",
+                (
+                    event_id,
+                    person_id,
+                    event_id,
+                    camera,
+                    label,
+                    timestamp_utc,
+                    model,
+                    vector.size,
+                    (vector / norm).astype("<f4").tobytes(),
+                ),
+            )
+
+    def has_embedding(self, event_id: str) -> bool:
+        with self._lock:
+            row = self._db.execute(
+                "SELECT 1 FROM sighting_embeddings WHERE event_id = ?", (event_id,)
+            ).fetchone()
+        return row is not None
+
+    def search_embeddings(
+        self,
+        query_vec: Any,
+        limit: int = 20,
+        min_score: float = DEFAULT_MIN_SCORE,
+        camera: str | None = None,
+        label: str | None = None,
+        model: str | None = None,
+    ) -> list[LogRow]:
+        """The sightings closest to a vector, best match first.
+
+        score is the cosine similarity. Give model to compare only with vectors
+        that model made.
+        """
+        query = np.asarray(query_vec, dtype=np.float32).reshape(-1)
+        norm = float(np.linalg.norm(query))
+        if not np.isfinite(norm) or norm == 0.0 or limit < 1:
+            return []
+        clauses = ["dim = ?"]
+        params: list[Any] = [query.size]
+        for column, value in (("camera", camera), ("label", label), ("model", model)):
+            if value is not None:
+                clauses.append(f"{column} = ?")
+                params.append(value)
+        columns = ("event_id", "person_id", "camera", "label", "timestamp_utc")
+        with self._lock:
+            rows = self._db.execute(
+                f"SELECT {', '.join(columns)}, embedding_blob "
+                f"FROM sighting_embeddings WHERE {' AND '.join(clauses)} "
+                "ORDER BY timestamp_utc DESC, event_id",
+                params,
+            ).fetchall()
+        if not rows:
+            return []
+        blobs = b"".join(row["embedding_blob"] for row in rows)
+        matrix = np.frombuffer(blobs, dtype="<f4").reshape(len(rows), query.size)
+        scores = matrix @ (query / norm)
+        kept = np.flatnonzero(scores >= min_score)
+        # stable, so equal scores stay newest first
+        best = kept[np.argsort(-scores[kept], kind="stable")][:limit]
+        return [
+            {
+                **{column: rows[index][column] for column in columns},
+                "score": float(scores[index]),
+            }
+            for index in best
+        ]
+
+    def unindexed_sightings(self) -> list[LogRow]:
+        """Logged events without a semantic vector, newest first."""
+        with self._lock:
+            rows = self._db.execute(
+                # entries such as "<event>:plate" belong to the event they name.
+                # With MIN, SQLite takes the other columns from the earliest row
+                "SELECT event_id, camera, label, MIN(seen) AS timestamp_utc FROM ("
+                "SELECT CASE WHEN instr(event_id, ':') > 0 "
+                "THEN substr(event_id, 1, instr(event_id, ':') - 1) "
+                "ELSE event_id END AS event_id, camera, label, "
+                "started_at_utc AS seen FROM event_logs "
+                "UNION ALL SELECT event_id, camera, 'person', seen_at_utc "
+                "FROM person_sightings "
+                "UNION ALL SELECT event_id, camera, vehicle_label, seen_at_utc "
+                "FROM plate_sightings) "
+                "WHERE event_id NOT IN (SELECT event_id FROM sighting_embeddings) "
+                "GROUP BY event_id ORDER BY timestamp_utc DESC, event_id"
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def journeys(
         self, *, limit: int = 50, active_since_utc: str | None = None

@@ -5,6 +5,8 @@ import io
 import json
 import logging
 import os
+import queue
+import threading
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -72,8 +74,10 @@ from remote_client import (
     RemoteInferenceClient,
     TrackGate,
 )
-from store import LogRow, LogStore
+from store import DEFAULT_MIN_SCORE, LogRow, LogStore, media_urls
 
+# a Frigate event id in, the JPEG of its tracked object's crop out
+GetCrop = Callable[[str], bytes | None]
 EmbedPerson = Callable[[LogRow], np.ndarray | None]
 # a Frigate event id in, the BGR image of its tracked object out
 GetImage = Callable[[str], np.ndarray | None]
@@ -85,6 +89,12 @@ OBJECT_CROP_QUERY = "crop=1&bbox=0&timestamp=0&quality=90"
 SEEN_AGAIN_MIN_SECONDS = 2.0
 # snapshots tried per event before waiting for it to end
 SEEN_AGAIN_MAX_TRIES = 3
+# the cosine shown as a 100% search match. SigLIP scores are small
+FULL_MATCH_SCORE = 0.15
+# crops waiting to be embedded before new ones are left for backfill
+MAX_PENDING = 1000
+# backfill gives up after this many crops in a row that no worker could embed
+BACKFILL_MAX_FAILURES = 3
 
 
 def decode_bgr(data: bytes) -> np.ndarray | None:
@@ -97,12 +107,22 @@ def decode_bgr(data: bytes) -> np.ndarray | None:
     return np.ascontiguousarray(rgb[:, :, ::-1])
 
 
+def make_crop_source(frigate_url: str) -> GetCrop:
+    """A GetCrop that downloads an event's object crop from Frigate."""
+
+    def get_crop(event_id: str) -> bytes | None:
+        path = f"/api/events/{quote(event_id, safe='')}/snapshot.jpg"
+        return fetch_image(f"{frigate_url.rstrip('/')}{path}?{OBJECT_CROP_QUERY}")
+
+    return get_crop
+
+
 def make_image_source(frigate_url: str) -> GetImage:
     """A GetImage that downloads an event's object crop from Frigate."""
+    get_crop = make_crop_source(frigate_url)
 
     def get_image(event_id: str) -> np.ndarray | None:
-        path = f"/api/events/{quote(event_id, safe='')}/snapshot.jpg"
-        data = fetch_image(f"{frigate_url.rstrip('/')}{path}?{OBJECT_CROP_QUERY}")
+        data = get_crop(event_id)
         return decode_bgr(data) if data else None
 
     return get_image
@@ -129,6 +149,89 @@ def face_quality(face: Any) -> float | None:
         if value is not None:
             return float(value)
     return None
+
+
+def match_pct(score: float) -> int:
+    """A cosine similarity as 0 to 100 for display. Not a probability."""
+    return round(min(max(score / FULL_MATCH_SCORE, 0.0), 1.0) * 100)
+
+
+class SemanticIndexer:
+    """Embeds sightings' crops on its own thread, so MQTT never waits for it."""
+
+    def __init__(
+        self, store: LogStore, remote: RemoteInferenceClient, get_crop: GetCrop
+    ) -> None:
+        self._store = store
+        self._remote = remote
+        self._get_crop = get_crop
+        self._queue: queue.Queue[dict[str, str] | None] = queue.Queue(MAX_PENDING)
+        self._pending: set[str] = set()
+        self._lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+
+    def submit(
+        self, *, event_id: str, camera: str, label: str, timestamp_utc: str
+    ) -> None:
+        """Queue an event once. Does nothing if it is queued or indexed."""
+        sighting = {
+            "event_id": event_id,
+            "camera": camera,
+            "label": label,
+            "timestamp_utc": timestamp_utc,
+        }
+        with self._lock:
+            if event_id in self._pending or self._store.has_embedding(event_id):
+                return
+            try:
+                self._queue.put_nowait(sighting)
+            except queue.Full:
+                logger.warning(
+                    "semantic queue is full: %s waits for backfill", event_id
+                )
+                return
+            self._pending.add(event_id)
+            if self._thread is None:
+                self._thread = threading.Thread(target=self._run, daemon=True)
+                self._thread.start()
+
+    def index(self, sighting: dict[str, str]) -> str:
+        """Embed and store one sighting: "indexed", "no_snapshot" or "no_worker"."""
+        crop = self._get_crop(sighting["event_id"])
+        if crop is None:
+            return "no_snapshot"
+        result = self._remote.embed_image(crop)
+        if result is None:
+            return "no_worker"
+        self._store.save_embedding(
+            **sighting, model=result.model, embedding=result.vector
+        )
+        return "indexed"
+
+    def _run(self) -> None:
+        while (sighting := self._queue.get()) is not None:
+            try:
+                self.index(sighting)
+            except Exception:
+                logger.exception("could not index event %s", sighting["event_id"])
+            finally:
+                with self._lock:
+                    self._pending.discard(sighting["event_id"])
+                self._queue.task_done()
+        self._queue.task_done()
+
+    def wait(self) -> None:
+        """Block until everything queued has been handled."""
+        self._queue.join()
+
+    def close(self) -> None:
+        if self._thread is None:
+            return
+        try:
+            self._queue.put(None, timeout=1)
+        except queue.Full:
+            return  # the thread is a daemon, and backfill picks up what is left
+        self._thread.join(timeout=5)
 
 
 class AlertHub:
@@ -170,7 +273,12 @@ class AnalyticsService:
         remote: RemoteInferenceClient | None = None,
         face_matcher: EnrolledFaceMatcher | None = None,
         gate: TrackGate | None = None,
+        indexer: SemanticIndexer | None = None,
     ) -> None:
+        # fills the semantic search index, None when it cannot
+        self.indexer = indexer
+        # running events already sent to the index
+        self._indexed_early: set[str] = set()
         self.store = store
         self.hub = hub
         self.tz = tz
@@ -618,6 +726,45 @@ class AnalyticsService:
             )
         return entry
 
+    def _index_sighting(
+        self,
+        event: dict[str, Any],
+        camera: str,
+        label: str,
+        start: float,
+        *,
+        final: bool,
+    ) -> None:
+        """Queue an object's crop for semantic search, once per event.
+
+        On its first good snapshot, else when it ends: never on every update.
+        """
+        event_id = event["id"]
+        indexed_early = event_id in self._indexed_early
+        if final:
+            self._indexed_early.discard(event_id)
+        if self.indexer is None or not event.get("has_snapshot"):
+            return
+        if event.get("false_positive"):
+            return
+        if label not in VEHICLE_LABELS and category_for_label(label) is None:
+            return
+        try:
+            if not final:
+                moment = float(event.get("frame_time") or start)
+                if indexed_early or moment - start < SEEN_AGAIN_MIN_SECONDS:
+                    return
+                self._indexed_early.add(event_id)
+            self.indexer.submit(
+                event_id=event_id,
+                camera=camera,
+                label=label,
+                timestamp_utc=to_utc_timestamp(start),
+            )
+        except Exception:
+            # the event is still logged as usual
+            logger.exception("could not queue event %s for search", event_id)
+
     def ingest(self, payload: bytes | str) -> LogRow | None:
         """Handle one frigate/events message.
 
@@ -642,6 +789,8 @@ class AnalyticsService:
         except (ValueError, KeyError, TypeError, AttributeError):
             logger.warning("skipping a malformed frigate/events message")
             return None
+
+        self._index_sighting(event, camera, label, start, final=kind == "end")
 
         if kind == "update":
             if label == PERSON_LABEL:
@@ -767,6 +916,7 @@ def create_app(
     get_image: GetImage | None = None,
     remote: RemoteInferenceClient | None = None,
     face_matcher: EnrolledFaceMatcher | None = None,
+    get_crop: GetCrop | None = None,
 ) -> FastAPI:
     """Build the app. Settings come from the environment unless passed in.
 
@@ -776,6 +926,9 @@ def create_app(
 
     With REMOTE_INFERENCE_URL, Re-ID and plates run on the GPU worker, falling
     back to those local models, and enrolled faces are recognized.
+
+    Semantic search needs a worker too. Sightings are indexed as they arrive
+    when the worker settings come from the environment, or with get_crop.
 
     Run it with: uvicorn app:create_app --factory
     """
@@ -832,6 +985,14 @@ def create_app(
         )
     if get_image is None and (face_hidden or plate_recognizer or remote.enabled):
         get_image = make_image_source(frigate_url)
+    # a caller that brings its own client also says where crops come from
+    if get_crop is None and owns_remote:
+        get_crop = make_crop_source(frigate_url)
+    indexer = (
+        SemanticIndexer(store, remote, get_crop)
+        if get_crop is not None and remote.enabled
+        else None
+    )
     gate = TrackGate(
         float(os.environ.get("REMOTE_INFER_COOLDOWN_SEC") or DEFAULT_COOLDOWN_SEC)
     )
@@ -879,6 +1040,8 @@ def create_app(
             if listener is not None:
                 listener.stop()
             service.loop = None
+            if indexer is not None:
+                indexer.close()
             if owns_remote:
                 remote.close()
             if owns_store:
@@ -897,6 +1060,7 @@ def create_app(
         remote,
         face_matcher,
         gate,
+        indexer,
     )
     app.state.listener = None
 
@@ -968,6 +1132,117 @@ def create_app(
             "person_id": person_id,
             "total_sightings": len(sightings),
             "sightings": sightings,
+        }
+
+    @app.get("/api/analytics/persons/{person_id}/timeline")
+    def person_timeline(
+        person_id: str, anchor_event_id: str | None = None
+    ) -> dict[str, Any]:
+        """A person's sightings oldest first, placed around the one clicked."""
+        service: AnalyticsService = app.state.service
+        sightings = service.store.get_person_timeline(person_id)
+        if not sightings:
+            raise HTTPException(status_code=404, detail="Unknown person")
+        anchor = None
+        if anchor_event_id is not None:
+            # a log entry such as "<event>:face_hidden" stands for its event
+            wanted = anchor_event_id.split(":")[0]
+            anchor = next(
+                (i for i, s in enumerate(sightings) if s["event_id"] == wanted), None
+            )
+            if anchor is None:
+                raise HTTPException(
+                    status_code=404, detail="Not a sighting of this person"
+                )
+        for index, sighting in enumerate(sightings):
+            sighting["is_selected"] = index == anchor
+            sighting["position"] = (
+                None
+                if anchor is None
+                else "before"
+                if index < anchor
+                else "after"
+                if index > anchor
+                else "selected"
+            )
+        return {
+            "person_id": person_id,
+            "total_sightings": len(sightings),
+            "sightings": sightings,
+        }
+
+    @app.get("/api/analytics/semantic/search")
+    def semantic_search(
+        q: str = Query(min_length=1, max_length=500),
+        limit: int = Query(default=20, ge=1, le=100),
+        camera: str | None = None,
+        label: str | None = None,
+        min_score: float = Query(default=DEFAULT_MIN_SCORE, ge=-1.0, le=1.0),
+    ) -> dict[str, Any]:
+        """Sightings that look like the words in q, best match first."""
+        service: AnalyticsService = app.state.service
+        if not q.strip():
+            raise HTTPException(status_code=400, detail="The query is empty")
+        text = service.remote.embed_text(q) if service.remote else None
+        if text is None:
+            raise HTTPException(
+                status_code=503, detail="No GPU worker can embed the query"
+            )
+        matches = service.store.search_embeddings(
+            text.vector,
+            limit=limit,
+            min_score=min_score,
+            camera=camera,
+            label=label,
+            model=text.model,
+        )
+        return {
+            "query": q,
+            "model": text.model,
+            "results": [
+                {
+                    **match,
+                    "score": round(match["score"], 4),
+                    "match_pct": match_pct(match["score"]),
+                    **media_urls(match["event_id"]),
+                }
+                for match in matches
+            ],
+        }
+
+    @app.post("/api/analytics/semantic/backfill")
+    def semantic_backfill(
+        limit: int = Query(default=1000, ge=1, le=10000),
+    ) -> dict[str, int]:
+        """Index logged events that have no vector yet, newest first.
+
+        limit caps the vectors made in one call. remaining counts what is left,
+        including events whose snapshot Frigate no longer has.
+        """
+        if indexer is None:
+            raise HTTPException(status_code=503, detail="No GPU worker is configured")
+        indexed = no_snapshot = failed = in_a_row = 0
+        for sighting in app.state.service.store.unindexed_sightings():
+            outcome = indexer.index(sighting)
+            if outcome == "indexed":
+                indexed += 1
+                in_a_row = 0
+            elif outcome == "no_snapshot":
+                no_snapshot += 1
+            else:
+                failed += 1
+                in_a_row += 1
+            if indexed >= limit or in_a_row >= BACKFILL_MAX_FAILURES:
+                break
+        if failed and not indexed:
+            raise HTTPException(
+                status_code=503, detail="No GPU worker can embed the snapshots"
+            )
+        return {
+            "indexed": indexed,
+            "no_snapshot": no_snapshot,
+            "failed": failed,
+            "remaining": len(app.state.service.store.unindexed_sightings()),
         }
 
     @app.websocket("/ws/alerts")
