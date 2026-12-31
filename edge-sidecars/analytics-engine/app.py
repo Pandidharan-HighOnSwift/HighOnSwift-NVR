@@ -98,6 +98,8 @@ MAX_PENDING = 1000
 BACKFILL_MAX_FAILURES = 3
 # the most events a filtered search can be asked to look among
 MAX_SEARCH_EVENT_IDS = 100_000
+# the log category of an object entering a zone
+CATEGORY_ZONE = "zone"
 
 
 class SemanticSearchWithin(BaseModel):
@@ -105,6 +107,33 @@ class SemanticSearchWithin(BaseModel):
     limit: int = Field(default=20, ge=1, le=100)
     min_score: float = Field(default=DEFAULT_MIN_SCORE, ge=-1.0, le=1.0)
     event_ids: list[str] = Field(max_length=MAX_SEARCH_EVENT_IDS)
+
+
+def event_zones(event: dict[str, Any]) -> list[str]:
+    """The zones an event has entered or is in now, in the order first seen."""
+    names: list[Any] = []
+    for key in ("entered_zones", "current_zones"):
+        value = event.get(key)
+        if isinstance(value, list):
+            names.extend(value)
+    return list(dict.fromkeys(n for n in names if isinstance(n, str) and n))
+
+
+def is_zone_label(label: str) -> bool:
+    """Whether zone alerts are raised for this object: people, animals, vehicles."""
+    return label in VEHICLE_LABELS or category_for_label(label) is not None
+
+
+def format_zone_message(label: str, zone: str, person_id: str | None = None) -> str:
+    """Such as "Person #P-004 entered Restricted Area" or "Vehicle entered Gate"."""
+    if label in VEHICLE_LABELS:
+        subject = "Vehicle"
+    elif label == PERSON_LABEL and person_id:
+        subject = f"Person #{person_id}"
+    else:
+        subject = label.capitalize()
+    # named as Frigate names a zone that has no friendly name
+    return f"{subject} entered {zone.replace('_', ' ').title()}"
 
 
 def decode_bgr(data: bytes) -> np.ndarray | None:
@@ -244,6 +273,12 @@ class SemanticIndexer:
         self._thread.join(timeout=5)
 
 
+def with_zones(store: LogStore, rows: list[LogRow]) -> list[LogRow]:
+    """Sighting rows, each with the zones its event was in."""
+    zones = store.zones_for([row["event_id"] for row in rows])
+    return [{**row, "zones": zones[row["event_id"]]} for row in rows]
+
+
 class AlertHub:
     """The WebSocket clients that receive new log entries."""
 
@@ -313,10 +348,14 @@ class AnalyticsService:
         self._unlinked: dict[str, LogRow] = {}
         # the last face reading of each running event, with its snapshot time
         self._faces: dict[str, tuple[Any, Any]] = {}
+        # for each running event, the zones already alerted
+        self._zones_alerted: dict[str, set[str]] = {}
         # set while the app runs, so MQTT's thread can reach the event loop
         self.loop: asyncio.AbstractEventLoop | None = None
 
     def _broadcast(self, message: dict[str, Any]) -> None:
+        # every alert says which zones it is about, taken from its log entry
+        message.setdefault("zones", (message.get("entry") or {}).get("zones", []))
         if self.loop is not None:
             asyncio.run_coroutine_threadsafe(self.hub.broadcast(message), self.loop)
 
@@ -505,12 +544,8 @@ class AnalyticsService:
             "started_at_utc": to_utc_timestamp(start),
             "ended_at_utc": to_utc_timestamp(moment),
             "snapshot_url": self._snapshot_path(event),
-            "metadata_json": json.dumps(
-                {
-                    "score": event.get("top_score"),
-                    "zones": event.get("entered_zones") or [],
-                }
-            ),
+            "metadata_json": json.dumps({"score": event.get("top_score")}),
+            "zones": event_zones(event),
         }
         match = self._reidentify(candidate, event, returning_only=True, in_view=True)
         if match is None:
@@ -564,6 +599,7 @@ class AnalyticsService:
                         "score": event.get("top_score"),
                     }
                 ),
+                zones=event_zones(event),
             )
         except Exception:
             logger.exception("face-hidden check failed for event %s", track_id)
@@ -623,6 +659,7 @@ class AnalyticsService:
                 ended_at_utc=to_utc_timestamp(moment),
                 snapshot_url=self._snapshot_path(event),
                 metadata_json=json.dumps(metadata),
+                zones=event_zones(event),
             )
             if entry is not None and person_id is None:
                 self._unlinked[track_id] = entry
@@ -726,6 +763,7 @@ class AnalyticsService:
                         "confidence": sighting["confidence"],
                     }
                 ),
+                zones=event_zones(event),
             )
         except Exception:
             logger.exception("ANPR failed for event %s", event_id)
@@ -775,6 +813,76 @@ class AnalyticsService:
             # the event is still logged as usual
             logger.exception("could not queue event %s for search", event_id)
 
+    def _alert_zones(
+        self, event: dict[str, Any], camera: str, label: str, start: float
+    ) -> LogRow | None:
+        """Log and broadcast each zone the object has newly entered.
+
+        Returns the first entry made, or None. A zone is alerted once per event.
+        """
+        zones = event_zones(event)
+        if not zones or event.get("false_positive") or not is_zone_label(label):
+            return None
+        event_id = event["id"]
+        first: LogRow | None = None
+        try:
+            alerted = self._zones_alerted.setdefault(event_id, set())
+            moment = to_utc_timestamp(float(event.get("frame_time") or start))
+            person_id = self._event_person.get(event_id)
+            for zone in zones:
+                if zone in alerted:
+                    continue
+                # None when it was logged before this service last started
+                entry = self.store.add(
+                    event_id=f"{event_id}:zone:{zone}",
+                    category=CATEGORY_ZONE,
+                    camera=camera,
+                    label=label,
+                    message=format_zone_message(label, zone, person_id),
+                    started_at_utc=moment,
+                    ended_at_utc=moment,
+                    snapshot_url=self._snapshot_path(event),
+                    metadata_json=json.dumps({"track_id": event_id}),
+                    zones=[zone],
+                )
+                alerted.add(zone)
+                if entry is None:
+                    continue
+                first = first or entry
+                self._broadcast(
+                    {"type": "zone_alert", "message": entry["message"], "entry": entry}
+                )
+        except Exception:
+            # the event is still logged as usual
+            logger.exception("zone alert failed for event %s", event_id)
+        return first
+
+    def _close_zones(self, event: dict[str, Any], label: str) -> None:
+        """When an event ends, bring its entries up to date.
+
+        Entries logged while it ran may lack zones it entered later, and a zone
+        alert may lack the person, who is often only known by now.
+        """
+        event_id = event["id"]
+        alerted = self._zones_alerted.pop(event_id, set())
+        zones = event_zones(event)
+        person_id = self._event_person.get(event_id)
+        try:
+            if zones:
+                for suffix in ("", ":plate", ":face_hidden", ":face_recognized"):
+                    self.store.update(f"{event_id}{suffix}", zones=zones)
+            if label == PERSON_LABEL and person_id:
+                for zone in alerted:
+                    self.store.update(
+                        f"{event_id}:zone:{zone}",
+                        message=format_zone_message(label, zone, person_id),
+                        metadata_json=json.dumps(
+                            {"track_id": event_id, "person_id": person_id}
+                        ),
+                    )
+        except Exception:
+            logger.exception("could not update the zones of event %s", event_id)
+
     def ingest(self, payload: bytes | str) -> LogRow | None:
         """Handle one frigate/events message.
 
@@ -782,12 +890,13 @@ class AnalyticsService:
         seen before, on another camera or this one, is logged as cross_camera, as
         soon as they are recognised. A person's snapshots are also checked for a hidden face
         and, with the GPU worker, an enrolled one. A vehicle is read for its
-        number plate. Returns the log entry the message created, or None when it
-        created none.
+        number plate. A person, animal or vehicle entering a zone is logged and
+        alerted at once. Returns the log entry the message created, the event's
+        own before a zone's, or None when it created none.
         """
         try:
             message = json.loads(payload)
-            if message.get("type") not in ("update", "end"):
+            if message.get("type") not in ("new", "update", "end"):
                 return None
             kind = message["type"]
             event = message["after"]
@@ -800,6 +909,10 @@ class AnalyticsService:
             logger.warning("skipping a malformed frigate/events message")
             return None
 
+        # an object may already be in a zone when it is first reported
+        if kind == "new":
+            return self._alert_zones(event, camera, label, start)
+
         self._index_sighting(event, camera, label, start, final=kind == "end")
 
         if kind == "update":
@@ -807,15 +920,21 @@ class AnalyticsService:
                 seen_again = self._check_seen_again(event, camera, start)
                 face_hidden = self._check_face_hidden(event, camera, start)
                 recognized = self._check_face_recognized(event, camera, start)
-                return seen_again or face_hidden or recognized
+                # last, as the checks above may have found who this is
+                zone = self._alert_zones(event, camera, label, start)
+                return seen_again or face_hidden or recognized or zone
+            zone = self._alert_zones(event, camera, label, start)
             # without the worker, plates are only read once the event ends
             if label in VEHICLE_LABELS and self.remote and self.remote.available:
-                return self._read_plate(event, camera, start, label, final=False)
-            return None
+                plate = self._read_plate(event, camera, start, label, final=False)
+                return plate or zone
+            return zone
         if label in VEHICLE_LABELS:
             entry = self._read_plate(event, camera, start, label)
+            zone = self._alert_zones(event, camera, label, start)
+            self._close_zones(event, label)
             self.gate.forget(event_id)
-            return entry
+            return entry or zone
 
         category = category_for_label(label)
         if category is None:
@@ -834,12 +953,8 @@ class AnalyticsService:
             started_at_utc=to_utc_timestamp(start),
             ended_at_utc=to_utc_timestamp(end),
             snapshot_url=self._snapshot_path(event),
-            metadata_json=json.dumps(
-                {
-                    "score": event.get("top_score"),
-                    "zones": event.get("entered_zones") or [],
-                }
-            ),
+            metadata_json=json.dumps({"score": event.get("top_score")}),
+            zones=event_zones(event),
         )
         if entry is not None:
             match = None
@@ -866,11 +981,13 @@ class AnalyticsService:
             self.face_hidden.forget(event_id)
         if category == CATEGORY_PERSON:
             self._check_face_recognized(event, camera, start, final=True)
+        zone = self._alert_zones(event, camera, label, start)
+        self._close_zones(event, label)
         self._link_recognized(event_id)
         self._event_person.pop(event_id, None)
         self._faces.pop(event_id, None)
         self.gate.forget(event_id)
-        return entry
+        return entry or zone
 
 
 class MqttListener:
@@ -1087,7 +1204,7 @@ def create_app(
         category: str | None = Query(
             default=None,
             pattern="^(person|animal|face_hidden|face_recognized|vehicle_plate|"
-            "cross_camera)$",
+            "cross_camera|zone)$",
         ),
         camera: str | None = None,
         limit: int = Query(default=100, ge=1, le=500),
@@ -1106,10 +1223,11 @@ def create_app(
         offset: int = Query(default=0, ge=0),
     ) -> dict[str, Any]:
         """Number plate sightings, newest first. plate matches part of a plate."""
-        rows = app.state.service.store.query_plates(
+        store = app.state.service.store
+        rows = store.query_plates(
             plate=plate, camera=camera, limit=limit, offset=offset
         )
-        return {"plates": rows}
+        return {"plates": with_zones(store, rows)}
 
     @app.get("/api/analytics/journeys")
     def journeys(
@@ -1141,7 +1259,7 @@ def create_app(
         return {
             "person_id": person_id,
             "total_sightings": len(sightings),
-            "sightings": sightings,
+            "sightings": with_zones(service.store, sightings),
         }
 
     @app.get("/api/analytics/persons/{person_id}/timeline")
@@ -1178,7 +1296,7 @@ def create_app(
         return {
             "person_id": person_id,
             "total_sightings": len(sightings),
-            "sightings": sightings,
+            "sightings": with_zones(service.store, sightings),
         }
 
     def search_sightings(

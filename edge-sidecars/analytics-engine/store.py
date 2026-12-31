@@ -1,8 +1,9 @@
 """SQLite (WAL) store for structured event logs."""
 
+import json
 import sqlite3
 import threading
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,9 @@ CREATE TABLE IF NOT EXISTS event_logs (
     started_at_utc TEXT NOT NULL,
     ended_at_utc TEXT NOT NULL,
     snapshot_url TEXT,
-    metadata_json TEXT NOT NULL DEFAULT '{}'
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    -- the names of the zones the object was in, as a JSON list
+    zones TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS idx_event_logs_category ON event_logs (category);
 CREATE INDEX IF NOT EXISTS idx_event_logs_camera ON event_logs (camera);
@@ -123,9 +126,12 @@ COLUMNS = (
     "ended_at_utc",
     "snapshot_url",
     "metadata_json",
+    "zones",
 )
 
-UPDATABLE_COLUMNS = frozenset({"category", "message", "ended_at_utc", "metadata_json"})
+UPDATABLE_COLUMNS = frozenset(
+    {"category", "message", "ended_at_utc", "metadata_json", "zones"}
+)
 
 # columns added after the first release: (table, column, definition). A database
 # from an earlier version gets each one it lacks, keeping all of its rows
@@ -134,6 +140,7 @@ ADDED_COLUMNS = (
     ("person_sightings", "face_score", "REAL"),
     ("person_sightings", "matched_by", "TEXT"),
     ("person_identities", "display_name", "TEXT"),
+    ("event_logs", "zones", "TEXT NOT NULL DEFAULT '[]'"),
 )
 
 LogRow = dict[str, Any]
@@ -143,6 +150,13 @@ def display_time(utc_timestamp: str, tz: tzinfo | None = None) -> str:
     """An ISO-8601 UTC timestamp as "14:32:10 on 17 Dec 2026" in tz."""
     moment = datetime.fromisoformat(utc_timestamp.replace("Z", "+00:00"))
     return moment.astimezone(tz).strftime("%H:%M:%S on %d %b %Y")
+
+
+def log_row(row: sqlite3.Row) -> LogRow:
+    """A stored log entry, with its zones as a list."""
+    entry = dict(row)
+    entry["zones"] = json.loads(entry["zones"])
+    return entry
 
 
 def media_urls(event_id: str) -> dict[str, str]:
@@ -204,13 +218,14 @@ class LogStore:
         ended_at_utc: str,
         snapshot_url: str | None = None,
         metadata_json: str = "{}",
+        zones: Sequence[str] = (),
     ) -> LogRow | None:
         """Store a log entry. Returns it, or None if the event was already logged."""
         with self._lock, self._db:
             cursor = self._db.execute(
                 "INSERT OR IGNORE INTO event_logs (event_id, category, camera, "
                 "label, message, started_at_utc, ended_at_utc, snapshot_url, "
-                "metadata_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "metadata_json, zones) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     event_id,
                     category,
@@ -221,6 +236,7 @@ class LogStore:
                     ended_at_utc,
                     snapshot_url,
                     metadata_json,
+                    json.dumps(list(zones)),
                 ),
             )
             if cursor.rowcount == 0:
@@ -229,12 +245,14 @@ class LogStore:
                 f"SELECT {', '.join(COLUMNS)} FROM event_logs WHERE id = ?",
                 (cursor.lastrowid,),
             ).fetchone()
-        return dict(row)
+        return log_row(row)
 
-    def update(self, event_id: str, **changes: str) -> LogRow | None:
+    def update(self, event_id: str, **changes: Any) -> LogRow | None:
         """Change a stored entry. Returns it, or None if the event is not logged."""
         if not changes or not UPDATABLE_COLUMNS.issuperset(changes):
             raise ValueError(f"cannot update {sorted(changes)}")
+        if "zones" in changes:
+            changes["zones"] = json.dumps(list(changes["zones"]))
         assignments = ", ".join(f"{column} = ?" for column in changes)
         with self._lock, self._db:
             self._db.execute(
@@ -245,7 +263,22 @@ class LogStore:
                 f"SELECT {', '.join(COLUMNS)} FROM event_logs WHERE event_id = ?",
                 (event_id,),
             ).fetchone()
-        return dict(row) if row else None
+        return log_row(row) if row else None
+
+    def zones_for(self, event_ids: Collection[str]) -> dict[str, list[str]]:
+        """The zones of each event, over all the entries it has."""
+        found: dict[str, list[str]] = {}
+        with self._lock:
+            for event_id in set(event_ids):
+                # the event's own entry, and those named "<event>:..."
+                rows = self._db.execute(
+                    "SELECT zones FROM event_logs WHERE event_id = ? "
+                    "OR (event_id >= ? AND event_id < ?) ORDER BY id",
+                    (event_id, f"{event_id}:", f"{event_id};"),
+                ).fetchall()
+                names = [name for row in rows for name in json.loads(row["zones"])]
+                found[event_id] = list(dict.fromkeys(names))
+        return found
 
     def query(
         self,
@@ -276,7 +309,7 @@ class LogStore:
                 "ORDER BY started_at_utc DESC, id DESC LIMIT ? OFFSET ?",
                 (*params, limit, offset),
             ).fetchall()
-        return [dict(row) for row in rows]
+        return [log_row(row) for row in rows]
 
     # number plates
 
