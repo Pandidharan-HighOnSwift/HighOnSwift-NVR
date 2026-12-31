@@ -9,3 +9,8 @@ opencv-python-headless == 4.11.0.*
 onnxruntime-gpu[cuda,cudnn] == 1.26.*
 # without its onnx extra, which would install a second, CPU-only onnxruntime
 fast-plate-ocr == 1.1.*
+# semantic search (SigLIP 2). torch from 2.11 on needs CUDA 13, see above
+torch == 2.10.*
+transformers == 5.27.*
+sentencepiece == 0.2.*
+protobuf

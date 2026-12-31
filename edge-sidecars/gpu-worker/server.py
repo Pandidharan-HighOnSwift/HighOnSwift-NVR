@@ -22,6 +22,8 @@ from models import (
     load_models,
 )
 from PIL import Image
+from pydantic import BaseModel
+from semantic_embedder import EmbedderUnavailable, SemanticEmbedder
 
 logger = logging.getLogger("gpu-worker.server")
 
@@ -30,11 +32,20 @@ MAX_IMAGE_BYTES = 5_000_000
 OPEN_PATHS = frozenset({"/health"})
 
 
-def decode_jpeg(upload: UploadFile) -> np.ndarray:
-    """The uploaded JPEG as a BGR image."""
+class TextQuery(BaseModel):
+    query: str
+
+
+def read_upload(upload: UploadFile) -> bytes:
     data = upload.file.read(MAX_IMAGE_BYTES + 1)
     if len(data) > MAX_IMAGE_BYTES:
         raise HTTPException(413, "image is larger than 5 MB")
+    return data
+
+
+def decode_jpeg(upload: UploadFile) -> np.ndarray:
+    """The uploaded JPEG as a BGR image."""
+    data = read_upload(upload)
     try:
         with Image.open(io.BytesIO(data), formats=["JPEG"]) as opened:
             rgb = np.asarray(opened.convert("RGB"))
@@ -52,14 +63,30 @@ def elapsed_ms(started: float) -> float:
     return round((time.perf_counter() - started) * 1000, 2)
 
 
+def embedding_response(
+    embedder: SemanticEmbedder, embed: Callable[[], list[float]]
+) -> dict[str, Any]:
+    try:
+        embedding = embed()
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
+    except EmbedderUnavailable as error:
+        raise HTTPException(503, str(error)) from error
+    # read after embedding, which may have switched to the fallback model
+    return {"embedding": embedding, "dim": len(embedding), "model": embedder.model_id}
+
+
 def create_app(
-    models: ModelRegistry | None = None, api_key: str | None = None
+    models: ModelRegistry | None = None,
+    api_key: str | None = None,
+    embedder: SemanticEmbedder | None = None,
 ) -> FastAPI:
     """Build the app, loading the models and INFERENCE_API_KEY unless given."""
     key = os.environ.get("INFERENCE_API_KEY", "") if api_key is None else api_key
     if not key:
         logger.warning("INFERENCE_API_KEY is not set: the API accepts any caller")
     registry = models or load_models()
+    semantic = embedder or SemanticEmbedder()
     app = FastAPI(title="HighOnSwift GPU worker")
 
     @app.middleware("http")
@@ -81,6 +108,7 @@ def create_app(
             "gpu_available": CUDA in providers,
             "providers": providers,
             "models": registry.status(),
+            "semantic": semantic.status(),
         }
 
     # plain functions, so inference runs in the thread pool
@@ -143,5 +171,14 @@ def create_app(
             "confidence": result.confidence,
             "latency_ms": elapsed_ms(started),
         }
+
+    @app.post("/infer/embed-image")
+    def infer_embed_image(file: Annotated[UploadFile, File()]) -> dict[str, Any]:
+        data = read_upload(file)
+        return embedding_response(semantic, lambda: semantic.embed_image(data))
+
+    @app.post("/infer/embed-text")
+    def infer_embed_text(body: TextQuery) -> dict[str, Any]:
+        return embedding_response(semantic, lambda: semantic.embed_text(body.query))
 
     return app
