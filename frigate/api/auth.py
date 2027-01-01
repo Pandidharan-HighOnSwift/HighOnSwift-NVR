@@ -122,6 +122,7 @@ def require_admin_by_default():
         "/jobs/export/",  # /jobs/export/{export_id}
         "/vod/",  # /vod/{camera_name}/...
         "/notifications/",  # /notifications/pubkey, /notifications/register
+        "/highonswift/zones/",  # /highonswift/zones/{camera} (camera-scoped)
     )
 
     async def admin_checker(request: Request):

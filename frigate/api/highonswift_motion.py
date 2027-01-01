@@ -16,7 +16,11 @@ from fastapi.responses import JSONResponse
 from filelock import FileLock, Timeout
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
-from frigate.api.auth import allow_any_authenticated, require_role
+from frigate.api.auth import (
+    allow_any_authenticated,
+    require_camera_access,
+    require_role,
+)
 from frigate.api.defs.tags import Tags
 from frigate.config.camera.camera import CameraConfig
 from frigate.config.camera.motion import validate_focus_box_value
@@ -215,8 +219,14 @@ class ZonesUpdateBody(BaseModel):
         return v
 
 
-# admin only, reading included: a zone change can silence its alerts
-ZONE_ACCESS = [Depends(require_role(["admin"]))]
+async def _camera_access(camera: str, request: Request) -> None:
+    """A role limited to some cameras may only reach the zones of those."""
+    await require_camera_access(camera, request=request)
+
+
+# any signed-in user may view, save and delete zones. auth.py exempts these
+# routes from the admin-by-default check
+ZONE_ACCESS = [Depends(allow_any_authenticated()), Depends(_camera_access)]
 
 
 def _get_camera_config(request: Request, camera: str) -> CameraConfig:

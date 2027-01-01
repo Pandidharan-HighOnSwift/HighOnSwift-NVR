@@ -25,7 +25,6 @@ import useSWRInfinite from "swr/infinite";
 import { useDocDomain } from "@/hooks/use-doc-domain";
 import { JINA_EMBEDDING_MODELS } from "@/lib/const";
 import { useDateLocale } from "@/hooks/use-date-locale";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 import { SemanticResults, SemanticSearchBar } from "@/pages/SemanticSearch";
 
 const API_LIMIT = 25;
@@ -410,9 +409,7 @@ export default function Explore() {
     return null;
   };
 
-  // search by description, through the analytics-engine. It names people, so
-  // only admins get it, as with the Intelligence page
-  const isAdmin = useIsAdmin();
+  // search by description, through the analytics-engine, open to every role
   // the words searched for. With none, only the filters apply
   const [description, setDescription] = useState("");
   const recordingFilters = useMemo(
@@ -596,19 +593,15 @@ export default function Explore() {
           setDefaultView={setDefaultView}
           loadMore={loadMore}
           refresh={mutate}
-          searchBar={
-            isAdmin
-              ? (onFocusChange) => (
-                  <SemanticSearchBar
-                    query={description}
-                    onSearch={setDescription}
-                    onFocusChange={onFocusChange}
-                  />
-                )
-              : undefined
-          }
+          searchBar={(onFocusChange) => (
+            <SemanticSearchBar
+              query={description}
+              onSearch={setDescription}
+              onFocusChange={onFocusChange}
+            />
+          )}
           resultsOverride={
-            isAdmin && description ? (
+            description ? (
               <SemanticResults
                 query={description}
                 filters={recordingFilters}

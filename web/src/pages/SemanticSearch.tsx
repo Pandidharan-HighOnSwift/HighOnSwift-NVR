@@ -18,8 +18,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAllowedCameras } from "@/hooks/use-allowed-cameras";
 import { analyticsApiUrl } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { FrigateConfig } from "@/types/frigateConfig";
+import { isReplayCamera } from "@/utils/cameraUtil";
 
 const DEMO_QUERIES = [
   "a guy in red T-shirt",
@@ -388,6 +391,19 @@ function Fact({
   );
 }
 
+// the cameras a role is limited to, comma separated, or "" when it sees them
+// all. The analytics-engine knows nothing of roles, so the page applies this
+function useCameraLimit(): string {
+  const allowed = useAllowedCameras();
+  const { data: config } = useSWR<FrigateConfig>("config", {
+    revalidateOnFocus: false,
+  });
+  const limited = Object.keys(config?.cameras ?? {}).some(
+    (name) => !isReplayCamera(name) && !allowed.includes(name),
+  );
+  return limited ? allowed.join(",") : "";
+}
+
 // one search result, and every other time the same person was seen
 function SightingDetail({
   result,
@@ -397,7 +413,8 @@ function SightingDetail({
   results: SearchResult[];
 }) {
   const [activeId, setActiveId] = useState(result.event_id);
-  const { data: timeline, error } = useSWR<Timeline>(
+  const cameraLimit = useCameraLimit();
+  const { data: everywhere, error } = useSWR<Timeline>(
     result.person_id
       ? analyticsApiUrl(
           `persons/${encodeURIComponent(result.person_id)}/timeline?anchor_event_id=${encodeURIComponent(result.event_id)}`,
@@ -406,6 +423,19 @@ function SightingDetail({
     getData,
     { revalidateOnFocus: false },
   );
+
+  let timeline = everywhere;
+  if (everywhere && cameraLimit) {
+    const cameras = cameraLimit.split(",");
+    const sightings = everywhere.sightings.filter((s) =>
+      cameras.includes(s.camera),
+    );
+    timeline = {
+      ...everywhere,
+      total_sightings: sightings.length,
+      sightings,
+    };
+  }
 
   const sighting = timeline?.sightings.find((s) => s.event_id === activeId);
   // the clicked result stands in until the timeline has loaded
@@ -658,8 +688,14 @@ export function SemanticResults({
   timezone?: string;
 }) {
   const [opened, setOpened] = useState<SearchResult>();
-  const filterJson = JSON.stringify(filters);
-  const filtered = filterJson !== "{}";
+  const cameraLimit = useCameraLimit();
+  // with a limit the search goes by way of Frigate's events, which enforces it
+  const filterJson = JSON.stringify(
+    cameraLimit && !filters.cameras
+      ? { ...filters, cameras: cameraLimit }
+      : filters,
+  );
+  const filtered = Object.keys(filters).length > 0;
   // no refresh on its own: results must not move while they are being looked at
   const { data, error, isValidating } = useSWR<SearchResponse>(
     [SEARCH_KEY, query, filterJson, timezone],
