@@ -533,7 +533,7 @@ def test_face_hidden_is_logged_and_pushed_after_confirmation(store):
     assert second["message"] == (
         "Face hidden detected at front_gate at 14:00:05 on 09 Dec 2026"
     )
-    assert alert == {"type": "face_hidden", "entry": second}
+    assert alert == {"type": "face_hidden", "entry": second, "zones": []}
     assert second["event_id"] == "p1:face_hidden"
     assert second["snapshot_url"] == "/api/events/p1/snapshot.jpg"
     assert [log["event_id"] for log in logs] == ["p1:face_hidden"]
@@ -632,7 +632,12 @@ def test_vehicle_plates_are_logged_and_pushed(store, label):
     )
     assert entry["category"] == "vehicle_plate"
     assert entry["label"] == label
-    assert alert == {"type": "vehicle_plate", "plate": "TN 09 AB 1234", "entry": entry}
+    assert alert == {
+        "type": "vehicle_plate",
+        "plate": "TN 09 AB 1234",
+        "entry": entry,
+        "zones": [],
+    }
     assert logs == [entry]
 
 

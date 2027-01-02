@@ -428,7 +428,12 @@ def test_a_recognized_person_is_logged_once_and_not_sent_again(store, faces_dir)
         "Person (Alice) recognized at gate at 14:00:05 on 09 Dec 2026"
     )
     assert entry["started_at_utc"] == "2026-12-09T08:30:05.000Z"
-    assert alert == {"type": "face_recognized", "name": "Alice", "entry": entry}
+    assert alert == {
+        "type": "face_recognized",
+        "name": "Alice",
+        "entry": entry,
+        "zones": [],
+    }
     # once the event ended and the person was known, the entry was linked to them
     linked = json.loads(logs[0]["metadata_json"])
     assert linked.pop("person_id") == "P-001"

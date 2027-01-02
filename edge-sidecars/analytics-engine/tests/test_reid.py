@@ -892,6 +892,7 @@ def test_each_sighting_has_a_local_display_time_and_a_snapshot(client):
         "snapshot_url",
         "matched_by",
         "display_name",
+        "zones",
     }
     # 04:44:02Z is 10:14:02 in Kolkata
     assert sightings[-1]["display_time"] == "10:14:02 on 09 Dec 2026"
