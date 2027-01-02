@@ -10,7 +10,8 @@ RUN apt-get update \
 WORKDIR /app
 COPY gpu-worker/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY gpu-worker/models.py gpu-worker/server.py analytics-engine/anpr.py ./
+COPY gpu-worker/models.py gpu-worker/server.py gpu-worker/semantic_embedder.py \
+    analytics-engine/anpr.py ./
 
 # the last two let the NVIDIA container runtime hand over the GPU and its driver
 ENV MODELS_DIR=/workspace/models \

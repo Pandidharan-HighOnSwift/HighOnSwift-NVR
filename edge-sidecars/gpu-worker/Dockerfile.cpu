@@ -1,0 +1,28 @@
+# The GPU worker without CUDA, for machines with no NVIDIA GPU such as a Mac.
+# It builds for linux/amd64 and linux/arm64. From edge-sidecars/:
+#   docker buildx build -f gpu-worker/Dockerfile.cpu \
+#     --platform linux/amd64,linux/arm64 -t highonswift-gpu-worker:cpu .
+FROM python:3.11-slim-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+# PyPI's Linux torch brings CUDA with it; this index has the CPU build only
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+    "torch==2.10.*"
+
+# the versions of the GPU image, with the CPU build of ONNX Runtime
+COPY gpu-worker/requirements.txt .
+RUN sed -i -e '/^onnxruntime/d' -e '/^torch /d' requirements.txt \
+    && pip install --no-cache-dir -r requirements.txt "onnxruntime==1.26.*"
+
+COPY gpu-worker/models.py gpu-worker/server.py gpu-worker/semantic_embedder.py \
+    analytics-engine/anpr.py ./
+
+ENV MODELS_DIR=/workspace/models \
+    PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+CMD ["uvicorn", "server:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

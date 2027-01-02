@@ -1,0 +1,95 @@
+# The demo stack: prebuilt images with every model inside, for macOS (Apple
+# Silicon or Intel), Windows and Linux. Nothing is compiled here. Use it through
+# the demo script, which also creates the camera config:
+#
+#   bash demo.sh start       (macOS, Linux)
+#   .\demo.ps1 start         (Windows)
+#
+# On Windows or Linux with an NVIDIA GPU the script adds
+# docker-compose.demo.nvidia.yml.
+#
+# Optional settings, from the shell or an .env file:
+#   DEMO_UI_PORT              Web UI port on this machine (default 8080)
+#   WORKER_CPUS               CPUs for the local AI worker (default 3)
+#   DEMO_HARDWARE             cpu or gpu, to override what the script detects
+#   REMOTE_INFERENCE_URL      A GPU worker on RunPod, used before the local one
+#   REMOTE_INFERENCE_API_KEY  That worker's INFERENCE_API_KEY
+name: highonswift-demo
+
+services:
+  frigate:
+    image: ${HOS_NVR_IMAGE:-ghcr.io/pandidharan-highonswift/highonswift-nvr:demo}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "512mb"
+    environment:
+      TZ: ${ANALYTICS_TZ:-Asia/Kolkata}
+      # the config folder is a folder of this checkout: do not change its owner
+      FRIGATE_RUN_AS_ROOT: "true"
+      # two detector processes, each with these threads, see demo/config.yml
+      HOS_DETECTORS: "2"
+      HIGHONSWIFT_DETECTOR_THREADS: ${HIGHONSWIFT_DETECTOR_THREADS:-4}
+    # this machine only. Port 5000 is taken by AirPlay on a Mac, and the API
+    # behind it has no login
+    ports:
+      - "127.0.0.1:${DEMO_UI_PORT:-8080}:5000"
+      - "127.0.0.1:8971:8971"
+      - "127.0.0.1:8554:8554"
+      - "127.0.0.1:8555:8555/tcp"
+      - "127.0.0.1:8555:8555/udp"
+    volumes:
+      - ./demo/runtime/config:/config
+      - ./demo:/demo:ro
+      - ./test-videos:/media/test-videos:ro
+      # Docker volumes: much faster than folders of the checkout on a Mac
+      - media:/media/frigate
+      - database:/db
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - mqtt
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  analytics-engine:
+    image: ${HOS_ANALYTICS_IMAGE:-ghcr.io/pandidharan-highonswift/highonswift-analytics:demo}
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      TZ: ${ANALYTICS_TZ:-Asia/Kolkata}
+      MQTT_HOST: mosquitto
+      FRIGATE_API_URL: http://frigate:5000
+      REMOTE_INFERENCE_URL: ${REMOTE_INFERENCE_URL:-}
+      REMOTE_INFERENCE_API_KEY: ${REMOTE_INFERENCE_API_KEY:-}
+      REMOTE_INFER_COOLDOWN_SEC: ${REMOTE_INFER_COOLDOWN_SEC:-3.0}
+      LOCAL_WORKER_URL: http://gpu-worker:8000
+      REID_THRESHOLD: ${REID_THRESHOLD:-0.65}
+    ports:
+      - "127.0.0.1:8100:8000"
+    volumes:
+      - analytics-data:/data
+      # one <name>.jpg per person to recognize
+      - ./enrolled-faces:/data/enrolled_faces:ro
+
+  # Face recognition and search by description. No NVIDIA GPU needed
+  gpu-worker:
+    image: ${HOS_WORKER_IMAGE:-ghcr.io/pandidharan-highonswift/highonswift-gpu-worker:demo-cpu}
+    restart: unless-stopped
+    # indexing snapshots would otherwise take every core from detection
+    cpus: "${WORKER_CPUS:-3}"
+    environment:
+      OMP_NUM_THREADS: "${WORKER_CPUS:-3}"
+
+volumes:
+  media:
+  database:
+  analytics-data:

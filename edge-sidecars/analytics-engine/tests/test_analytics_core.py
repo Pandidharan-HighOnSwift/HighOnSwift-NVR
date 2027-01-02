@@ -35,6 +35,7 @@ def end_message(
     start: float | None = None,
     end: float | None = None,
     msg_type: str = "end",
+    zones: tuple[str, ...] = ("porch",),
 ) -> str:
     start = start if start is not None else epoch(2026, 12, 9, 8, 30, 0)
     end = end if end is not None else start + 75
@@ -49,7 +50,7 @@ def end_message(
                 "start_time": start,
                 "end_time": end,
                 "top_score": 0.91,
-                "entered_zones": ["porch"],
+                "entered_zones": list(zones),
                 "has_snapshot": True,
             },
         }
@@ -189,13 +190,19 @@ def test_logs_endpoint_returns_and_filters_ingested_events(client):
     )
 
     logs = client.get("/api/analytics/logs").json()["logs"]
-    assert [log["event_id"] for log in logs] == ["a1", "p1"]
-    person = logs[1]
+    detections = [log for log in logs if log["category"] != "zone"]
+    assert [log["event_id"] for log in detections] == ["a1", "p1"]
+    assert {log["event_id"] for log in logs if log["category"] == "zone"} == {
+        "a1:zone:porch",
+        "p1:zone:porch",
+    }
+    person = detections[1]
     assert person["category"] == "person"
     assert person["started_at_utc"] == "2026-12-09T08:30:00.000Z"
     assert person["ended_at_utc"] == "2026-12-09T08:31:15.000Z"
     assert person["snapshot_url"] == "/api/events/p1/snapshot.jpg"
-    assert json.loads(person["metadata_json"]) == {"score": 0.91, "zones": ["porch"]}
+    assert json.loads(person["metadata_json"]) == {"score": 0.91}
+    assert person["zones"] == ["porch"]
     assert person["message"] == (
         "Person detected at front_door from 14:00:00 to 14:01:15 on 09 Dec 2026"
     )
@@ -203,7 +210,10 @@ def test_logs_endpoint_returns_and_filters_ingested_events(client):
     animals = client.get("/api/analytics/logs", params={"category": "animal"})
     assert [log["event_id"] for log in animals.json()["logs"]] == ["a1"]
     cameras = client.get("/api/analytics/logs", params={"camera": "front_door"})
-    assert [log["event_id"] for log in cameras.json()["logs"]] == ["p1"]
+    assert {log["event_id"] for log in cameras.json()["logs"]} == {
+        "p1",
+        "p1:zone:porch",
+    }
 
 
 def test_logs_endpoint_rejects_an_unknown_category(client):
@@ -213,9 +223,9 @@ def test_logs_endpoint_rejects_an_unknown_category(client):
 
 def test_ingest_skips_unfinished_unlogged_and_malformed_events(client):
     service = client.app.state.service
-    assert service.ingest(end_message("n1", msg_type="new")) is None
-    assert service.ingest(end_message("u1", msg_type="update")) is None
-    assert service.ingest(end_message("c1", label="car")) is None
+    assert service.ingest(end_message("n1", msg_type="new", zones=())) is None
+    assert service.ingest(end_message("u1", msg_type="update", zones=())) is None
+    assert service.ingest(end_message("c1", label="car", zones=())) is None
     assert service.ingest("not json") is None
     assert service.ingest(json.dumps({"type": "end", "after": {}})) is None
     assert client.get("/api/analytics/logs").json() == {"logs": []}
@@ -230,10 +240,11 @@ def test_websocket_receives_new_log_entries(client):
         assert websocket.receive_json() == {"type": "connected"}
 
         service = client.app.state.service
-        service.ingest(end_message("p1", "person", "front_door"))
+        person = end_message("p1", "person", "front_door", zones=())
+        service.ingest(person)
         # a repeat of the same event is not broadcast again
-        assert service.ingest(end_message("p1", "person", "front_door")) is None
-        service.ingest(end_message("a1", "cat", "garage"))
+        assert service.ingest(person) is None
+        service.ingest(end_message("a1", "cat", "garage", zones=()))
 
         first = websocket.receive_json()
         second = websocket.receive_json()

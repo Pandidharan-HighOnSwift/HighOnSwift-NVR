@@ -148,7 +148,16 @@ def get_ort_session_options(
     )
 
     if model_type not in ENRICHMENT_FOR_MODEL_TYPE:
-        return None
+        # an object detector. Without a limit it uses every core for each frame,
+        # which starves video decoding when detection runs on the CPU
+        threads = int(os.environ.get("HIGHONSWIFT_DETECTOR_THREADS") or 0)
+        if not cpu or threads <= 0:
+            return None
+
+        sess_options = ort.SessionOptions()
+        sess_options.intra_op_num_threads = threads
+        sess_options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        return sess_options
 
     sess_options = ort.SessionOptions()
 

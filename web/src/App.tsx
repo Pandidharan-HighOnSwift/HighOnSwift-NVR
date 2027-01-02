@@ -35,6 +35,7 @@ const Classification = lazy(() => import("@/pages/ClassificationModel"));
 const Chat = lazy(() => import("@/pages/Chat"));
 const Intelligence = lazy(() => import("@/pages/Intelligence"));
 const MotionFocus = lazy(() => import("@/pages/MotionFocus"));
+const Zones = lazy(() => import("@/pages/Zones"));
 const Logs = lazy(() => import("@/pages/Logs"));
 const AccessDenied = lazy(() => import("@/pages/AccessDenied"));
 const Replay = lazy(() => import("@/pages/Replay"));
@@ -142,6 +143,7 @@ function DefaultAppView() {
               <Route index element={<Live />} />
               <Route path="/review" element={<Events />} />
               <Route path="/explore" element={<Explore />} />
+              <Route path="/zones" element={<Zones />} />
               <Route path="/export" element={<Exports />} />
               <Route path="/settings" element={<Settings />} />
             </Route>

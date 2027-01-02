@@ -23,6 +23,7 @@ export type LogEntry = {
   // path on Frigate's API, or null when the event has no snapshot
   snapshot_url: string | null;
   metadata_json: string;
+  zones?: string[];
 };
 
 export type PlateSighting = {
@@ -245,8 +246,10 @@ export function logDetail(log: LogEntry): Detail {
   if (typeof metadata.score === "number") {
     facts.push(["Detection score", formatPercent(metadata.score)]);
   }
-  if (metadata.zones?.length) {
-    facts.push(["Zones", metadata.zones.join(", ")]);
+  // entries logged before zones had their own column keep them in the metadata
+  const zones = log.zones?.length ? log.zones : metadata.zones;
+  if (zones?.length) {
+    facts.push(["Zones", zones.join(", ")]);
   }
   return {
     title: CATEGORY_TITLES[log.category] ?? "Event",

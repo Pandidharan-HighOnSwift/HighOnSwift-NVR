@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import useSWR, { SWRConfiguration } from "swr";
+import { ZoneBadges } from "@/components/intelligence/AlertToastListener";
 import DetailDialog from "@/components/intelligence/DetailDialog";
 import {
   Dialog,
@@ -55,6 +56,9 @@ const FALLBACK_REFRESH_MS = 30000;
 type OpenDetail = (detail: Detail) => void;
 type OpenPerson = (personId: string) => void;
 
+// the zones an entry or sighting was in, which lib/analytics does not list
+type WithZones = { zones?: string[] };
+
 // how a sighting was linked to its person: by their face, by their body
 // (Re-ID), or it was the first one. null for sightings from before it was kept
 type MatchedBy = "face" | "reid" | "new";
@@ -70,7 +74,7 @@ type PersonSighting = {
   snapshot_url: string | null;
   matched_by: MatchedBy | null;
   display_name: string | null;
-};
+} & WithZones;
 
 type PersonSightings = {
   person_id: string;
@@ -334,6 +338,10 @@ function EventLogs({
                 <td className="px-3 py-2 text-primary">
                   {again && <SeenAgainBadge />}
                   {log.message}
+                  <ZoneBadges
+                    zones={(log as LogEntry & WithZones).zones}
+                    className="mt-1"
+                  />
                   {personId && (
                     <div className="mt-1">
                       <ViewSightingsCue />
@@ -623,6 +631,10 @@ function VehicleSightings({ onOpen }: { onOpen: OpenDetail }) {
                   </td>
                   <td className="px-3 py-2 capitalize text-muted-foreground">
                     {sighting.vehicle_label}
+                    <ZoneBadges
+                      zones={(sighting as PlateSighting & WithZones).zones}
+                      className="mt-1 normal-case"
+                    />
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
                     {formatTimestamp(sighting.seen_at_utc)}
@@ -758,6 +770,7 @@ function SightingHistoryList({
                   {index === last && (
                     <SightingBadge>First sighting</SightingBadge>
                   )}
+                  <ZoneBadges zones={sighting.zones} />
                 </div>
                 <div className="text-sm text-primary">
                   {sighting.display_time}

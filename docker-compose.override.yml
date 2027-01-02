@@ -15,6 +15,8 @@ services:
       REMOTE_INFERENCE_API_KEY: ${REMOTE_INFERENCE_API_KEY:-}
     volumes:
       - ./test-videos:/media/test-videos:ro
+      # the image has its own copy of this, which would need a rebuild to change
+      - ./docker/main/rootfs/usr/local/nginx/conf/nginx.conf:/usr/local/nginx/conf/nginx.conf:ro
 
   # Internal MQTT broker for frigate/events. No ports are published.
   mosquitto:
@@ -36,6 +38,8 @@ services:
     environment:
       TZ: ${ANALYTICS_TZ:-Asia/Kolkata}
       MQTT_HOST: mosquitto
+      # snapshots come from here. The `frigate` alias only exists with -DummyDvr
+      FRIGATE_API_URL: http://devcontainer:5000
       # the RunPod GPU worker. Leave the URL empty to infer on this machine
       REMOTE_INFERENCE_URL: ${REMOTE_INFERENCE_URL:-}
       REMOTE_INFERENCE_API_KEY: ${REMOTE_INFERENCE_API_KEY:-}
@@ -67,6 +71,10 @@ services:
       REID_MODEL_FILE: ${REID_MODEL:-osnet_ain_x1_0}.onnx
     volumes:
       - ./models:/workspace/models:ro
+      # the semantic search model, downloaded on first use (about 1.5 GB). Kept
+      # so that recreating the container does not download it again
+      - semantic-models:/root/.cache/huggingface
 
 volumes:
   analytics-data:
+  semantic-models:

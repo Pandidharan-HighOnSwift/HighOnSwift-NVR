@@ -1,0 +1,19 @@
+# Added to docker-compose.demo.yml on Windows or Linux with an NVIDIA GPU. The
+# demo script does that on its own. Video decoding and detection then run on the
+# GPU. The AI worker stays on the processor: next to detection it would nearly
+# fill a 4 GB card and slow detection down.
+services:
+  frigate:
+    image: ${HOS_NVR_GPU_IMAGE:-ghcr.io/pandidharan-highonswift/highonswift-nvr:demo-nvidia}
+    environment:
+      # "video" is needed for decoding on the GPU
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+      # one detector on the GPU is enough, and saves GPU memory
+      HOS_DETECTORS: "1"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

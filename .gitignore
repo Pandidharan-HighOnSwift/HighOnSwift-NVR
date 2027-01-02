@@ -66,3 +66,6 @@ scripts/recordings/
 
 # Local calibration scratch output (OSD margin preview frames, etc.)
 scratch/
+
+# the demo stack writes its config here
+demo/runtime/

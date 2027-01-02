@@ -42,6 +42,12 @@ NO_WORKER_STATUSES = frozenset({404, 502, 503, 504})
 MAX_TRACKS = 1000
 # the Re-ID model of a worker that does not name one, as none did before
 UNNAMED_REID_MODEL = Path(DEFAULT_MODEL_PATH).stem
+# a worker loads the semantic model on its first call. Callers are not the MQTT
+# thread, so they can wait
+EMBED_TIMEOUT_SEC = 60.0
+EMBED_IMAGE_PATH = "/infer/embed-image"
+EMBED_TEXT_PATH = "/infer/embed-text"
+SEMANTIC_PATHS = frozenset({EMBED_IMAGE_PATH, EMBED_TEXT_PATH})
 
 # an encoded person crop in, its embedding out
 LocalReid = Callable[[bytes], np.ndarray | None]
@@ -65,6 +71,14 @@ class FaceInference:
 class PlateInference:
     reading: PlateReading | None
     remote: bool
+
+
+@dataclass(frozen=True)
+class Embedding:
+    """A semantic vector. Only vectors of the same model can be compared."""
+
+    vector: np.ndarray
+    model: str
 
 
 def encode_jpeg(image: np.ndarray | bytes) -> bytes:
@@ -110,6 +124,13 @@ def _parse_anpr(body: Any) -> PlateInference:
         raw_text = str(body.get("raw_text") or plate)
         reading = PlateReading(plate, raw_text, float(body["confidence"]))
     return PlateInference(reading, remote=True)
+
+
+def _parse_embedding(body: Any) -> Embedding:
+    vector = l2_normalize(body["embedding"])
+    if not vector.any() or not np.isfinite(vector).all():
+        raise ValueError("unusable embedding")
+    return Embedding(vector, str(body["model"]))
 
 
 @dataclass
@@ -213,23 +234,33 @@ class RemoteInferenceClient:
     def _post(
         self,
         path: str,
-        image: np.ndarray | bytes,
+        image: np.ndarray | bytes | None,
         parse: Callable[[Any], Any],
         form: dict[str, str] | None = None,
+        *,
+        json_body: dict[str, str] | None = None,
+        timeout: float | None = None,
     ) -> Any:
-        """A worker's parsed answer, or None when the local model must do it."""
+        """A worker's parsed answer, or None when the local model must do it.
+
+        Sends image as a file, or json_body where there is no image.
+        """
         jpeg: bytes | None = None
         for index, worker in enumerate(self._workers):
             now = self._clock()
             if now < max(worker.retry_at, worker.path_retry_at.get(path, 0.0)):
                 continue
             try:
-                jpeg = jpeg or encode_jpeg(image)
-                response = worker.http.post(
-                    path,
-                    files={"file": ("image.jpg", jpeg, "image/jpeg")},
-                    data=form,
-                )
+                options: dict[str, Any] = {}
+                if image is None:
+                    options["json"] = json_body
+                else:
+                    jpeg = jpeg or encode_jpeg(image)
+                    options["files"] = {"file": ("image.jpg", jpeg, "image/jpeg")}
+                    options["data"] = form
+                if timeout is not None:
+                    options["timeout"] = timeout
+                response = worker.http.post(path, **options)
                 response.raise_for_status()
                 return parse(response.json())
             except _WrongModel as error:
@@ -242,7 +273,12 @@ class RemoteInferenceClient:
                     RETRY_AFTER_SEC,
                 )
             except httpx.TransportError as error:
-                worker.retry_at = self._clock() + RETRY_AFTER_SEC
+                # a model that is slow to load must not take Re-ID and plates
+                # down with it
+                if path in SEMANTIC_PATHS and isinstance(error, httpx.ReadTimeout):
+                    worker.path_retry_at[path] = self._clock() + RETRY_AFTER_SEC
+                else:
+                    worker.retry_at = self._clock() + RETRY_AFTER_SEC
                 logger.warning(
                     "%s %s failed (%s), using local inference for %d s",
                     worker.name,
@@ -282,6 +318,28 @@ class RemoteInferenceClient:
 
     # CrossCameraMatcher's snapshot embedder calls this name
     embed = infer_reid
+
+    # semantic search. This service carries no SigLIP model: the local CPU
+    # fallback is the worker at LOCAL_WORKER_URL, which runs on CPU without a GPU
+
+    def embed_image(self, image_bytes: bytes) -> Embedding | None:
+        """The semantic vector of a JPEG or PNG, or None when no worker can."""
+        return self._post(
+            EMBED_IMAGE_PATH, image_bytes, _parse_embedding, timeout=EMBED_TIMEOUT_SEC
+        )
+
+    def embed_text(self, query: str) -> Embedding | None:
+        """The semantic vector of a search query, or None when no worker can."""
+        query = query.strip()
+        if not query:
+            raise ValueError("query is empty")
+        return self._post(
+            EMBED_TEXT_PATH,
+            None,
+            _parse_embedding,
+            json_body={"query": query},
+            timeout=EMBED_TIMEOUT_SEC,
+        )
 
     def infer_face(self, image: np.ndarray) -> FaceInference | None:
         """The face in a BGR person crop, or None when neither side can look."""

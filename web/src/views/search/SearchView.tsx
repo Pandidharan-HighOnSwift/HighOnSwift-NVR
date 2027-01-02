@@ -8,7 +8,14 @@ import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { FrigateConfig } from "@/types/frigateConfig";
 import { SearchFilter, SearchResult, SearchSource } from "@/types/search";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { isDesktop, isMobileOnly } from "react-device-detect";
 import { LuImage, LuSearchX, LuText } from "react-icons/lu";
 import useSWR from "swr";
@@ -55,6 +62,10 @@ type SearchViewProps = {
   refresh: () => void;
   setColumns: (columns: number) => void;
   setDefaultView: (name: string) => void;
+  // a search bar to put left of the filters, told when it has the keyboard
+  searchBar?: (onFocusChange: (focused: boolean) => void) => ReactNode;
+  // shown in place of the recordings, such as that search bar's results
+  resultsOverride?: ReactNode;
 };
 export default function SearchView({
   search,
@@ -74,6 +85,8 @@ export default function SearchView({
   refresh,
   setColumns,
   setDefaultView,
+  searchBar,
+  resultsOverride,
 }: SearchViewProps) {
   const { t } = useTranslation(["views/explore"]);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -373,7 +386,8 @@ export default function SearchView({
 
   const onKeyboardShortcut = useCallback(
     (key: string | null, modifiers: KeyModifiers) => {
-      if (inputFocused) {
+      // with the recordings hidden, there is nothing for a shortcut to act on
+      if (inputFocused || resultsOverride) {
         return false;
       }
 
@@ -405,6 +419,7 @@ export default function SearchView({
       uniqueResults,
       exploreEvents,
       inputFocused,
+      resultsOverride,
       onSelectAllObjects,
       goToPrevious,
       goToNext,
@@ -538,46 +553,68 @@ export default function SearchView({
             ? "justify-between"
             : "justify-center",
           isMobileOnly && "mb-2 h-auto flex-wrap gap-2 space-y-0",
+          searchBar &&
+            "h-auto justify-between gap-2 space-y-0 lg:h-auto lg:flex-wrap lg:items-start",
         )}
       >
-        {(canGoBack || config?.semantic_search?.enabled) && (
-          <div
-            className={cn(
-              "z-[41] flex w-full flex-row items-start gap-2 lg:absolute lg:top-0 lg:w-1/3",
-            )}
-          >
+        {searchBar ? (
+          <div className="flex w-full min-w-0 items-start gap-2 lg:w-auto lg:min-w-[18rem] lg:flex-1">
             {canGoBack && (
               <Button
-                className="flex shrink-0 items-center gap-2.5 rounded-lg"
+                className="shrink-0 rounded-lg"
                 aria-label={t("label.back", { ns: "common" })}
                 onClick={() => navigate(-1)}
               >
                 <IoMdArrowRoundBack className="size-5 text-secondary-foreground" />
-                {isDesktop && (
-                  <div className="text-primary">
-                    {t("button.back", { ns: "common" })}
-                  </div>
-                )}
               </Button>
             )}
-            {config?.semantic_search?.enabled && (
-              <div className="min-w-0 flex-1">
-                <InputWithTags
-                  inputFocused={inputFocused}
-                  setInputFocused={setInputFocused}
-                  filters={searchFilter ?? {}}
-                  setFilters={setSearchFilter}
-                  search={search}
-                  setSearch={setSearch}
-                  allSuggestions={suggestionsValues}
-                />
-              </div>
-            )}
+            <div className="min-w-0 flex-1">{searchBar(setInputFocused)}</div>
           </div>
+        ) : (
+          (canGoBack || config?.semantic_search?.enabled) && (
+            <div
+              className={cn(
+                "z-[41] flex w-full flex-row items-start gap-2 lg:absolute lg:top-0 lg:w-1/3",
+              )}
+            >
+              {canGoBack && (
+                <Button
+                  className="flex shrink-0 items-center gap-2.5 rounded-lg"
+                  aria-label={t("label.back", { ns: "common" })}
+                  onClick={() => navigate(-1)}
+                >
+                  <IoMdArrowRoundBack className="size-5 text-secondary-foreground" />
+                  {isDesktop && (
+                    <div className="text-primary">
+                      {t("button.back", { ns: "common" })}
+                    </div>
+                  )}
+                </Button>
+              )}
+              {config?.semantic_search?.enabled && (
+                <div className="min-w-0 flex-1">
+                  <InputWithTags
+                    inputFocused={inputFocused}
+                    setInputFocused={setInputFocused}
+                    filters={searchFilter ?? {}}
+                    setFilters={setSearchFilter}
+                    search={search}
+                    setSearch={setSearch}
+                    allSuggestions={suggestionsValues}
+                  />
+                </div>
+              )}
+            </div>
+          )
         )}
 
         {hasExistingSearch && (
-          <ScrollArea className="w-full whitespace-nowrap lg:ml-[35%]">
+          <ScrollArea
+            className={cn(
+              "w-full whitespace-nowrap lg:ml-[35%]",
+              searchBar && "lg:ml-auto lg:w-auto lg:max-w-full",
+            )}
+          >
             <div className="flex flex-row gap-2">
               {selectedObjects.length == 0 ? (
                 <>
@@ -621,7 +658,11 @@ export default function SearchView({
 
       <div
         ref={contentRef}
-        className="no-scrollbar flex flex-1 flex-wrap content-start gap-2 overflow-y-auto"
+        // hidden rather than removed, so that loading more keeps working after
+        className={cn(
+          "no-scrollbar flex flex-1 flex-wrap content-start gap-2 overflow-y-auto",
+          resultsOverride && "hidden",
+        )}
       >
         {uniqueResults?.length == 0 && !isLoading && (
           <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center">
@@ -754,7 +795,9 @@ export default function SearchView({
           </>
         )}
       </div>
-      {searchFilter &&
+      {resultsOverride}
+      {!resultsOverride &&
+        searchFilter &&
         Object.keys(searchFilter).length === 0 &&
         !searchTerm &&
         defaultView == "summary" && (

@@ -1,10 +1,19 @@
 """SQLite (WAL) store for structured event logs."""
 
+import json
 import sqlite3
 import threading
+from collections.abc import Collection, Sequence
 from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
+
+import numpy as np
+
+# below this cosine a SigLIP text-to-image match is noise: in trials, right
+# answers scored 0.08 to 0.15 and unrelated ones about 0.01
+DEFAULT_MIN_SCORE = 0.05
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS event_logs (
@@ -17,7 +26,9 @@ CREATE TABLE IF NOT EXISTS event_logs (
     started_at_utc TEXT NOT NULL,
     ended_at_utc TEXT NOT NULL,
     snapshot_url TEXT,
-    metadata_json TEXT NOT NULL DEFAULT '{}'
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    -- the names of the zones the object was in, as a JSON list
+    zones TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS idx_event_logs_category ON event_logs (category);
 CREATE INDEX IF NOT EXISTS idx_event_logs_camera ON event_logs (camera);
@@ -65,6 +76,21 @@ CREATE TABLE IF NOT EXISTS plate_sightings (
 );
 CREATE INDEX IF NOT EXISTS idx_plate_sightings_plate ON plate_sightings (plate);
 CREATE INDEX IF NOT EXISTS idx_plate_sightings_seen ON plate_sightings (seen_at_utc);
+
+-- one semantic (SigLIP) vector of each tracked object's crop, for text search
+CREATE TABLE IF NOT EXISTS sighting_embeddings (
+    event_id TEXT PRIMARY KEY,
+    person_id TEXT,
+    camera TEXT NOT NULL,
+    label TEXT NOT NULL,
+    timestamp_utc TEXT NOT NULL,
+    model TEXT NOT NULL,
+    dim INTEGER NOT NULL,
+    -- little-endian float32, unit length
+    embedding_blob BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sighting_embeddings_camera
+    ON sighting_embeddings (camera);
 """
 
 PLATE_COLUMNS = (
@@ -100,9 +126,12 @@ COLUMNS = (
     "ended_at_utc",
     "snapshot_url",
     "metadata_json",
+    "zones",
 )
 
-UPDATABLE_COLUMNS = frozenset({"category", "message", "ended_at_utc", "metadata_json"})
+UPDATABLE_COLUMNS = frozenset(
+    {"category", "message", "ended_at_utc", "metadata_json", "zones"}
+)
 
 # columns added after the first release: (table, column, definition). A database
 # from an earlier version gets each one it lacks, keeping all of its rows
@@ -111,6 +140,7 @@ ADDED_COLUMNS = (
     ("person_sightings", "face_score", "REAL"),
     ("person_sightings", "matched_by", "TEXT"),
     ("person_identities", "display_name", "TEXT"),
+    ("event_logs", "zones", "TEXT NOT NULL DEFAULT '[]'"),
 )
 
 LogRow = dict[str, Any]
@@ -120,6 +150,19 @@ def display_time(utc_timestamp: str, tz: tzinfo | None = None) -> str:
     """An ISO-8601 UTC timestamp as "14:32:10 on 17 Dec 2026" in tz."""
     moment = datetime.fromisoformat(utc_timestamp.replace("Z", "+00:00"))
     return moment.astimezone(tz).strftime("%H:%M:%S on %d %b %Y")
+
+
+def log_row(row: sqlite3.Row) -> LogRow:
+    """A stored log entry, with its zones as a list."""
+    entry = dict(row)
+    entry["zones"] = json.loads(entry["zones"])
+    return entry
+
+
+def media_urls(event_id: str) -> dict[str, str]:
+    """Where Frigate serves an event's snapshot and clip."""
+    base = f"/api/events/{quote(event_id, safe='')}"
+    return {"snapshot_url": f"{base}/snapshot.jpg", "clip_url": f"{base}/clip.mp4"}
 
 
 class LogStore:
@@ -175,13 +218,14 @@ class LogStore:
         ended_at_utc: str,
         snapshot_url: str | None = None,
         metadata_json: str = "{}",
+        zones: Sequence[str] = (),
     ) -> LogRow | None:
         """Store a log entry. Returns it, or None if the event was already logged."""
         with self._lock, self._db:
             cursor = self._db.execute(
                 "INSERT OR IGNORE INTO event_logs (event_id, category, camera, "
                 "label, message, started_at_utc, ended_at_utc, snapshot_url, "
-                "metadata_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "metadata_json, zones) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     event_id,
                     category,
@@ -192,6 +236,7 @@ class LogStore:
                     ended_at_utc,
                     snapshot_url,
                     metadata_json,
+                    json.dumps(list(zones)),
                 ),
             )
             if cursor.rowcount == 0:
@@ -200,12 +245,14 @@ class LogStore:
                 f"SELECT {', '.join(COLUMNS)} FROM event_logs WHERE id = ?",
                 (cursor.lastrowid,),
             ).fetchone()
-        return dict(row)
+        return log_row(row)
 
-    def update(self, event_id: str, **changes: str) -> LogRow | None:
+    def update(self, event_id: str, **changes: Any) -> LogRow | None:
         """Change a stored entry. Returns it, or None if the event is not logged."""
         if not changes or not UPDATABLE_COLUMNS.issuperset(changes):
             raise ValueError(f"cannot update {sorted(changes)}")
+        if "zones" in changes:
+            changes["zones"] = json.dumps(list(changes["zones"]))
         assignments = ", ".join(f"{column} = ?" for column in changes)
         with self._lock, self._db:
             self._db.execute(
@@ -216,7 +263,22 @@ class LogStore:
                 f"SELECT {', '.join(COLUMNS)} FROM event_logs WHERE event_id = ?",
                 (event_id,),
             ).fetchone()
-        return dict(row) if row else None
+        return log_row(row) if row else None
+
+    def zones_for(self, event_ids: Collection[str]) -> dict[str, list[str]]:
+        """The zones of each event, over all the entries it has."""
+        found: dict[str, list[str]] = {}
+        with self._lock:
+            for event_id in set(event_ids):
+                # the event's own entry, and those named "<event>:..."
+                rows = self._db.execute(
+                    "SELECT zones FROM event_logs WHERE event_id = ? "
+                    "OR (event_id >= ? AND event_id < ?) ORDER BY id",
+                    (event_id, f"{event_id}:", f"{event_id};"),
+                ).fetchall()
+                names = [name for row in rows for name in json.loads(row["zones"])]
+                found[event_id] = list(dict.fromkeys(names))
+        return found
 
     def query(
         self,
@@ -247,7 +309,7 @@ class LogStore:
                 "ORDER BY started_at_utc DESC, id DESC LIMIT ? OFFSET ?",
                 (*params, limit, offset),
             ).fetchall()
-        return [dict(row) for row in rows]
+        return [log_row(row) for row in rows]
 
     # number plates
 
@@ -405,6 +467,11 @@ class LogStore:
                 "last_camera = ? WHERE person_id = ? AND last_seen_at_utc <= ?",
                 (seen_at_utc, camera, person_id, seen_at_utc),
             )
+            # the crop is often embedded before the person is known
+            self._db.execute(
+                "UPDATE sighting_embeddings SET person_id = ? WHERE event_id = ?",
+                (person_id, event_id),
+            )
         return True
 
     def end_sighting(self, event_id: str, ended_at_utc: str) -> None:
@@ -470,6 +537,161 @@ class LogStore:
             }
             for row in rows
         ]
+
+    def get_person_timeline(self, person_id: str) -> list[LogRow]:
+        """All sightings of a person in the order they happened, oldest first.
+
+        match_source says whether the face or the body (Re-ID) identified them.
+        """
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT event_id, camera, seen_at_utc, matched_by, "
+                "length(embedding_blob) AS body_bytes FROM person_sightings "
+                "WHERE person_id = ? ORDER BY seen_at_utc, id",
+                (person_id,),
+            ).fetchall()
+        timeline = []
+        for row in rows:
+            # a first sighting matched nothing: name what it was recorded from
+            by_face = row["matched_by"] == "face" or (
+                row["matched_by"] != "reid" and not row["body_bytes"]
+            )
+            timeline.append(
+                {
+                    "event_id": row["event_id"],
+                    "camera": row["camera"],
+                    "timestamp_utc": row["seen_at_utc"],
+                    "label": "person",
+                    "match_source": "Face" if by_face else "Re-ID",
+                    **media_urls(row["event_id"]),
+                }
+            )
+        return timeline
+
+    # semantic search
+
+    def save_embedding(
+        self,
+        *,
+        event_id: str,
+        camera: str,
+        label: str,
+        timestamp_utc: str,
+        model: str,
+        embedding: Any,
+        person_id: str | None = None,
+    ) -> None:
+        """Store an event's semantic vector, replacing any it already has.
+
+        Without person_id it is taken from the event's person sighting, if any.
+        """
+        vector = np.asarray(embedding, dtype="<f4").reshape(-1)
+        norm = float(np.linalg.norm(vector))
+        if not np.isfinite(norm) or norm == 0.0:
+            raise ValueError("the embedding cannot be normalized")
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO sighting_embeddings (event_id, person_id, camera, label, "
+                "timestamp_utc, model, dim, embedding_blob) "
+                "VALUES (?, COALESCE(?, (SELECT person_id FROM person_sightings "
+                "WHERE event_id = ?)), ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT (event_id) DO UPDATE SET "
+                "person_id = COALESCE(excluded.person_id, person_id), "
+                "camera = excluded.camera, label = excluded.label, "
+                "timestamp_utc = excluded.timestamp_utc, model = excluded.model, "
+                "dim = excluded.dim, embedding_blob = excluded.embedding_blob",
+                (
+                    event_id,
+                    person_id,
+                    event_id,
+                    camera,
+                    label,
+                    timestamp_utc,
+                    model,
+                    vector.size,
+                    (vector / norm).astype("<f4").tobytes(),
+                ),
+            )
+
+    def has_embedding(self, event_id: str) -> bool:
+        with self._lock:
+            row = self._db.execute(
+                "SELECT 1 FROM sighting_embeddings WHERE event_id = ?", (event_id,)
+            ).fetchone()
+        return row is not None
+
+    def search_embeddings(
+        self,
+        query_vec: Any,
+        limit: int = 20,
+        min_score: float = DEFAULT_MIN_SCORE,
+        camera: str | None = None,
+        label: str | None = None,
+        model: str | None = None,
+        event_ids: Collection[str] | None = None,
+    ) -> list[LogRow]:
+        """The sightings closest to a vector, best match first.
+
+        score is the cosine similarity. Give model to compare only with vectors
+        that model made, and event_ids to search only among those events.
+        """
+        query = np.asarray(query_vec, dtype=np.float32).reshape(-1)
+        norm = float(np.linalg.norm(query))
+        if not np.isfinite(norm) or norm == 0.0 or limit < 1:
+            return []
+        clauses = ["dim = ?"]
+        params: list[Any] = [query.size]
+        for column, value in (("camera", camera), ("label", label), ("model", model)):
+            if value is not None:
+                clauses.append(f"{column} = ?")
+                params.append(value)
+        columns = ("event_id", "person_id", "camera", "label", "timestamp_utc")
+        with self._lock:
+            rows = self._db.execute(
+                f"SELECT {', '.join(columns)}, embedding_blob "
+                f"FROM sighting_embeddings WHERE {' AND '.join(clauses)} "
+                "ORDER BY timestamp_utc DESC, event_id",
+                params,
+            ).fetchall()
+        if event_ids is not None:
+            # matched here, not in SQL, which limits how many values it takes
+            wanted = set(event_ids)
+            rows = [row for row in rows if row["event_id"] in wanted]
+        if not rows:
+            return []
+        blobs = b"".join(row["embedding_blob"] for row in rows)
+        matrix = np.frombuffer(blobs, dtype="<f4").reshape(len(rows), query.size)
+        scores = matrix @ (query / norm)
+        kept = np.flatnonzero(scores >= min_score)
+        # stable, so equal scores stay newest first
+        best = kept[np.argsort(-scores[kept], kind="stable")][:limit]
+        return [
+            {
+                **{column: rows[index][column] for column in columns},
+                "score": float(scores[index]),
+            }
+            for index in best
+        ]
+
+    def unindexed_sightings(self) -> list[LogRow]:
+        """Logged events without a semantic vector, newest first."""
+        with self._lock:
+            rows = self._db.execute(
+                # entries such as "<event>:plate" belong to the event they name.
+                # With MIN, SQLite takes the other columns from the earliest row
+                "SELECT event_id, camera, label, MIN(seen) AS timestamp_utc FROM ("
+                "SELECT CASE WHEN instr(event_id, ':') > 0 "
+                "THEN substr(event_id, 1, instr(event_id, ':') - 1) "
+                "ELSE event_id END AS event_id, camera, label, "
+                "started_at_utc AS seen FROM event_logs "
+                "UNION ALL SELECT event_id, camera, 'person', seen_at_utc "
+                "FROM person_sightings "
+                "UNION ALL SELECT event_id, camera, vehicle_label, seen_at_utc "
+                "FROM plate_sightings) "
+                "WHERE event_id NOT IN (SELECT event_id FROM sighting_embeddings) "
+                "GROUP BY event_id ORDER BY timestamp_utc DESC, event_id"
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def journeys(
         self, *, limit: int = 50, active_since_utc: str | None = None
