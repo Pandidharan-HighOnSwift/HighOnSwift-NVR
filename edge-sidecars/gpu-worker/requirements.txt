@@ -6,7 +6,9 @@ pillow == 13.0.*
 opencv-python-headless == 4.11.0.*
 # CUDA 12 with its libraries from pip. Releases from 1.27 on may need CUDA 13,
 # so move this pin only after checking the hosts' driver
-onnxruntime-gpu[cuda,cudnn] == 1.26.*
+onnxruntime-gpu[cuda,cudnn] == 1.26.* ; platform_machine == "x86_64"
+# ARM, such as a Mac with Apple Silicon, has no GPU build
+onnxruntime == 1.26.* ; platform_machine != "x86_64"
 # without its onnx extra, which would install a second, CPU-only onnxruntime
 fast-plate-ocr == 1.1.*
 # semantic search (SigLIP 2). torch from 2.11 on needs CUDA 13, see above

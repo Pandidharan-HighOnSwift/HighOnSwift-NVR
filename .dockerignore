@@ -14,3 +14,12 @@ core
 web/dist/
 web/node_modules/
 web/.npm
+
+
+# large local folders that no image copies
+test-videos/
+dummy-dvr-videos/
+models/
+project-docs/
+scratch/
+demo/runtime/

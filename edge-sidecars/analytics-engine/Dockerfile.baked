@@ -1,0 +1,22 @@
+# Analytics engine with its models baked in, for a machine that has no models
+# folder. From edge-sidecars/analytics-engine/:
+#   docker build -t highonswift-analytics:base .
+#   docker build -f Dockerfile.baked --build-context models=<repo>/models \
+#     -t <registry>/highonswift-analytics:demo .
+# Anyone who can pull this image can read these model files.
+ARG BASE=highonswift-analytics:base
+FROM ${BASE}
+
+COPY --from=models \
+    osnet_ain_x1_0.onnx \
+    osnet_x0_25.onnx \
+    face_detection_yunet_2023mar.onnx \
+    plate_detector.onnx \
+    cct_xs_v2_global.onnx \
+    cct_xs_v2_global_plate_config.yaml \
+    /models/
+
+# the plate reader is given its files, so it does not download them
+ENV REID_MODEL_PATH=/models/osnet_ain_x1_0.onnx \
+    PLATE_OCR_ONNX_PATH=/models/cct_xs_v2_global.onnx \
+    PLATE_OCR_CONFIG_PATH=/models/cct_xs_v2_global_plate_config.yaml

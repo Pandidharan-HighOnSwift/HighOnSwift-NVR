@@ -1,0 +1,57 @@
+# The starting config of the demo stack. demo.sh copies it to
+# demo/runtime/config/config.yml and adds the cameras there, so that what is
+# changed in the UI does not change this file.
+
+mqtt:
+  enabled: true
+  host: mosquitto
+  port: 1883
+
+database:
+  path: /db/frigate.db
+
+telemetry:
+  version_check: false
+
+detect:
+  enabled: true
+  tracker_type: bytetrack
+
+objects:
+  track:
+    - person
+    - car
+    - bicycle
+    - motorcycle
+    - dog
+    - cat
+
+record:
+  enabled: true
+
+snapshots:
+  enabled: true
+
+ffmpeg:
+  hwaccel_args: auto
+
+# YOLOX-s (built into the image) through ONNX Runtime on the CPU. Two detector
+# processes, each limited to a few threads (docker-compose.demo.yml), handle
+# about twice as many frames here as one using every core
+models:
+  - scene: default
+    devices:
+      - onnx
+      - onnx
+    model_type: yolox
+    width: 640
+    height: 640
+    input_tensor: nchw
+    input_pixel_format: bgr
+    input_dtype: float_denorm
+    path: /yolox-model/yolox_s.onnx
+    labelmap_path: /labelmap/coco-80.txt
+
+cameras: {}
+
+version: 0.19-0
